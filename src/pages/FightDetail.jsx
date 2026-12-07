@@ -9,6 +9,7 @@ import FighterAvatar from '@/components/shared/FighterAvatar';
 import DisciplineBadge from '@/components/shared/DisciplineBadge';
 import StatusBadge from '@/components/shared/StatusBadge';
 import BoutStatistics from '@/components/shared/BoutStatistics';
+import UfcLiveTicker from '@/components/shared/UfcLiveTicker';
 import { fightOutcome } from '@/lib/fightOutcome';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -120,7 +121,7 @@ export default function FightDetail() {
   const { id } = useParams();
   const [isAdmin, setIsAdmin] = useState(false);
 
-  const { data: fight, isPending: fightLoading } = useQuery({
+  const { data: fight, dataUpdatedAt: fightUpdatedAt, isPending: fightLoading } = useQuery({
     queryKey: ['fight', id],
     queryFn: () => base44.entities.Fight.filter({ id }, 'order', 1).then(([row]) => row ?? null),
     refetchInterval: query => ['scheduled', 'live'].includes(query.state.data?.status) ? 30000 : false,
@@ -143,7 +144,7 @@ export default function FightDetail() {
   });
   const cardTime = Date.parse(event?.early_prelims_at || event?.prelims_at || event?.date);
   const isEventWindow = () => {
-    const sinceCardStart = Date.now() - cardTime;
+    const sinceCardStart = Math.max(Date.now(), fightUpdatedAt) - cardTime;
     return sinceCardStart >= -15 * 60000 && sinceCardStart < 8 * 3600000;
   };
   const watchUpdates = fight?.status === 'live'
@@ -179,6 +180,9 @@ export default function FightDetail() {
   const isResultsFeed = fight.card_source_url?.startsWith('https://www.ufcalendar.com/events/');
   const isUfc = event?.organization?.toUpperCase() === 'UFC'
     || fight.card_source_url?.startsWith('https://www.ufcalendar.com/events/ufc-');
+  const liveEvent = /^https:\/\/www\.ufcalendar\.com\/events\/(ufc-[a-z0-9-]+)$/.exec(fight.card_source_url ?? '')?.[1];
+  const showLiveTicker = import.meta.env.VITE_UFC_LIVE_ENABLED === 'true' && liveEvent && watchUpdates
+    && !isCompleted && !fightEvents.some(entry => entry.type === 'fight_end');
   const outcome = fightOutcome(fight);
   const aWon = outcome?.corner === 'a';
   const bWon = outcome?.corner === 'b';
@@ -326,9 +330,11 @@ export default function FightDetail() {
         </div>
 
         {tickerError && <p role="status" className="mb-2 text-sm text-muted-foreground">Fight updates are temporarily unavailable.</p>}
+        {showLiveTicker && <UfcLiveTicker event={liveEvent} fight={fight.id}
+          names={[fight.fighter_a_name, fight.fighter_b_name]} />}
         {fightEvents.length > 0 ? (
           <CommentaryTicker events={[...fightEvents].reverse()} />
-        ) : (
+        ) : !showLiveTicker && (
           <div className="flex flex-col items-center justify-center py-10 gap-2 rounded-xl border border-border/40 bg-card/30">
             <Radio className="w-8 h-8 text-muted-foreground/20" />
             <p className="text-sm text-muted-foreground">{isResultsFeed
