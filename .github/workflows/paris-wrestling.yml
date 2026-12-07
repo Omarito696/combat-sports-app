@@ -1,0 +1,26 @@
+name: Import Paris 2024 wrestling medal bouts
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: paris-wrestling-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    env:
+      FIGHT_CATALOG_SERVER_KEY: ${{ secrets.FIGHT_CATALOG_SERVER_KEY }}
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/import-paris-wrestling.js --publish

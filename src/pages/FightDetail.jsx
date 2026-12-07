@@ -318,6 +318,9 @@ export default function FightDetail() {
       {isCompleted && <BoutStatistics statistics={fight.statistics} names={[fight.fighter_a_name, fight.fighter_b_name]} />}
       {isResultsFeed && <a className="text-xs text-muted-foreground hover:underline"
         href={fight.card_source_url} target="_blank" rel="noreferrer">Card and result source · UFCalendar</a>}
+      {fight.result_source_type === 'wikipedia' && fight.result_source_url && <a
+        className="text-xs text-muted-foreground hover:underline" href={fight.result_source_url}
+        target="_blank" rel="noreferrer">Result source · Wikipedia</a>}
 
       {/* Live Commentary Section */}
       <section>
