@@ -7,6 +7,7 @@ import { fightOutcome } from '../src/lib/fightOutcome.js';
 const env = { ...loadEnv('development', process.cwd(), ''), ...process.env };
 const publish = process.argv.includes('--publish');
 const refresh = process.argv.includes('--refresh');
+const fightNight = process.argv.includes('--fight-night');
 const statsOnly = process.argv.includes('--stats');
 const profilesOnly = process.argv.includes('--profiles');
 const source = 'sports_db';
@@ -41,6 +42,14 @@ export function detailRequestBudget(remaining, now) {
   if (remaining === null) return 2;
   const daysInMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0)).getUTCDate();
   return Math.max(0, Math.min(2, remaining - (daysInMonth - now.getUTCDate())));
+}
+
+export function fightNightCard(events, now) {
+  return events.find(event => {
+    const startsAt = Date.parse(event.early_prelims_at ?? event.prelims_at ?? event.date);
+    const hoursSinceStart = (now.getTime() - startsAt) / 3_600_000;
+    return hoursSinceStart >= 0.5 && hoursSinceStart < 7;
+  });
 }
 
 function fighterRow(fighter, division, profile) {
@@ -201,7 +210,32 @@ async function syncProfiles(client, ids) {
 async function sync() {
   if (!env.UFCALENDAR_API_KEY) throw new Error('UFCALENDAR_API_KEY is missing.');
   const client = await writer();
-  const ids = process.argv.slice(2).filter(arg => !['--publish', '--refresh', '--stats', '--profiles'].includes(arg));
+  const ids = process.argv.slice(2).filter(arg => !['--publish', '--refresh', '--fight-night', '--stats', '--profiles'].includes(arg));
+  if (fightNight) {
+    if (!client || refresh || statsOnly || profilesOnly || ids.length) {
+      throw new Error('Use --fight-night only with --publish.');
+    }
+    const now = new Date();
+    const events = await checked(client.from('event')
+      .select('date,early_prelims_at,prelims_at,card_source_url')
+      .eq('organization', 'UFC').in('status', ['upcoming', 'live'])
+      .like('card_source_url', `${origin}/events/%`)
+      .gte('date', new Date(now.getTime() - 7 * 3_600_000).toISOString())
+      .lte('date', new Date(now.getTime() + 7 * 3_600_000).toISOString())
+      .order('date'));
+    const event = fightNightCard(events, now);
+    if (!event) {
+      console.log('No UFC card in the fight-night window. UFCalendar calls: 0.');
+      return;
+    }
+    const usage = await get('usage');
+    const available = usage.requests_limit - usage.requests_used;
+    if (!Number.isFinite(available) || !detailRequestBudget(available - 1, now)) {
+      console.log('Skipping fight-night update to preserve the daily refresh quota.');
+      return;
+    }
+    ids.push(event.card_source_url.slice(`${origin}/events/`.length));
+  }
   if (statsOnly && profilesOnly) throw new Error('Choose one backfill mode per run.');
   if (statsOnly) return syncStats(client, ids);
   if (profilesOnly) return syncProfiles(client, ids);
@@ -253,7 +287,7 @@ async function sync() {
     }
     // Enrich one listed athlete per card to keep the free-tier refresh bounded.
     const lead = bouts[0]?.fighter_a;
-    const profile = lead && !refresh ? await get(`fighters/${encodeURIComponent(lead.slug)}`) : null;
+    const profile = lead && !refresh && !fightNight ? await get(`fighters/${encodeURIComponent(lead.slug)}`) : null;
     if (profile) fighters.set(lead.id, fighterRow(lead, bouts[0].weight_class, profile));
     const disrupted = ['cancelled', 'postponed'].includes(status);
     const fights = bouts.map(bout => fightRow(disrupted && !bout.result

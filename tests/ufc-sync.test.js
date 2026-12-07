@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { detailRequestBudget, fightRow, removedBoutIds, resultTickerRows } from '../scripts/sync-ufc.js';
+import { detailRequestBudget, fightNightCard, fightRow, removedBoutIds, resultTickerRows } from '../scripts/sync-ufc.js';
 import { DISPLAY_TIER, verifyUpcomingFight } from '../src/lib/verification.js';
 
 const url = 'https://www.ufcalendar.com/events/example';
@@ -13,6 +13,15 @@ test('scheduled refresh reserves one request per remaining UTC day', () => {
   assert.equal(detailRequestBudget(6, now), 1);
   assert.equal(detailRequestBudget(9, now), 2);
   assert.equal(detailRequestBudget(2, new Date('2026-11-30T23:59:00Z')), 2);
+});
+
+test('fight-night checks follow the earliest session and stop seven hours after it starts', () => {
+  const now = new Date('2026-12-13T03:15:00Z');
+  const future = { date: '2026-12-13T03:30:00Z' };
+  const stale = { date: '2026-12-12T20:15:00Z' };
+  const active = { date: '2026-12-13T04:30:00Z', early_prelims_at: '2026-12-13T02:00:00Z' };
+  assert.equal(fightNightCard([future, stale, active], now), active);
+  assert.equal(fightNightCard([future, stale], now), undefined);
 });
 
 test('a completed bout on a different UFC card does not hide a rematch', () => {
