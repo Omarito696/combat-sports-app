@@ -177,7 +177,8 @@ export default function FightDetail() {
   const isCompleted = fight.status === 'completed';
   const isLive = fight.status === 'live';
   const isResultsFeed = fight.card_source_url?.startsWith('https://www.ufcalendar.com/events/');
-  const isUfc = isResultsFeed || event?.organization?.toUpperCase() === 'UFC';
+  const isUfc = event?.organization?.toUpperCase() === 'UFC'
+    || fight.card_source_url?.startsWith('https://www.ufcalendar.com/events/ufc-');
   const outcome = fightOutcome(fight);
   const aWon = outcome?.corner === 'a';
   const bWon = outcome?.corner === 'b';
@@ -337,7 +338,7 @@ export default function FightDetail() {
         )}
 
         {/* Admin commentary input */}
-        {isAdmin && event && !isUfc && (
+        {isAdmin && event && !isUfc && !isResultsFeed && (
           <div className="mt-4">
             <AddCommentaryForm key={id} fight={fight} />
           </div>

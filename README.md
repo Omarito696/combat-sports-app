@@ -42,6 +42,8 @@ The workflow also checks for an ongoing UFC card every two hours. It checks the 
 
 The workflow also accepts space-separated `bout_ids` for up to two completed bouts or `fighter_ids` for up to six fighters already in the UFC catalog. Profile refreshes use one request per fighter and preserve existing values where the source omits a field. Leave the other inputs blank.
 
+For a targeted PFL card refresh, dispatch the same workflow with one or two event slugs in `pfl_event_slugs`. Each card uses one shared UFCalendar request and imports the event, linked fighters, bouts, and settled results. PFL imports retain existing profiles for fighters already in the catalog. The scheduled jobs continue to refresh UFC.
+
 Near the monthly cap, the scheduled run holds back one request per remaining UTC day for schedule discovery. It refreshes card details when quota permits, prioritizing a live or recently completed event.
 
 ## Checks

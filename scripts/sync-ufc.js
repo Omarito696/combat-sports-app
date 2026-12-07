@@ -10,6 +10,8 @@ const refresh = process.argv.includes('--refresh');
 const fightNight = process.argv.includes('--fight-night');
 const statsOnly = process.argv.includes('--stats');
 const profilesOnly = process.argv.includes('--profiles');
+const pfl = process.argv.includes('--pfl');
+const promotion = pfl ? 'PFL' : 'UFC';
 const source = 'sports_db';
 const origin = 'https://www.ufcalendar.com';
 let providerCalls = 0;
@@ -56,7 +58,7 @@ function fighterRow(fighter, division, profile) {
   const record = profile?.records?.pro_mma;
   const cm = inches => typeof inches === 'number' && inches > 0 ? Math.round(inches * 254) / 100 : null;
   return {
-    id: idFor('fighter', fighter.id), name: fighter.name, discipline: 'MMA', organization: 'UFC',
+    id: idFor('fighter', fighter.id), name: fighter.name, discipline: 'MMA', organization: promotion,
     nickname: fighter.nickname, nationality: fighter.nationality, country_code: fighter.country_code,
     ...(division ? { weight_class: division } : {}),
     ...(profile ? {
@@ -210,7 +212,10 @@ async function syncProfiles(client, ids) {
 async function sync() {
   if (!env.UFCALENDAR_API_KEY) throw new Error('UFCALENDAR_API_KEY is missing.');
   const client = await writer();
-  const ids = process.argv.slice(2).filter(arg => !['--publish', '--refresh', '--fight-night', '--stats', '--profiles'].includes(arg));
+  const ids = process.argv.slice(2).filter(arg => !['--publish', '--refresh', '--fight-night', '--stats', '--profiles', '--pfl'].includes(arg));
+  if (pfl && (!ids.length || !refresh || fightNight || statsOnly || profilesOnly)) {
+    throw new Error('Use --pfl --refresh with one or two explicit PFL event slugs.');
+  }
   if (fightNight) {
     if (!client || refresh || statsOnly || profilesOnly || ids.length) {
       throw new Error('Use --fight-night only with --publish.');
@@ -273,8 +278,8 @@ async function sync() {
   }
   for (const slug of new Set(ids)) {
     const event = await get(`events/${slug}`);
-    if ((typeof event.org === 'object' ? event.org?.slug : event.org) !== 'ufc' || !Array.isArray(event.card)) {
-      throw new Error('Expected a UFC event with a full card.');
+    if ((typeof event.org === 'object' ? event.org?.slug : event.org) !== promotion.toLowerCase() || !Array.isArray(event.card)) {
+      throw new Error(`Expected a ${promotion} event with a full card.`);
     }
     const status = ({ announced: 'upcoming', scheduled: 'upcoming', upcoming: 'upcoming',
       live: 'live', completed: 'completed', cancelled: 'cancelled', postponed: 'postponed' })[event.status];
@@ -302,10 +307,16 @@ async function sync() {
         .eq('id', eventId).maybeSingle()) : null;
       const date = event.starts_at ?? previous?.date;
       if (!date) throw new Error('UFCalendar event has no known date.');
-      await upsert(client, 'fighter', [...fighters.values()].filter(row => !profile || row.id !== idFor('fighter', lead.id)));
+      const fighterRows = [...fighters.values()].filter(row => !profile || row.id !== idFor('fighter', lead.id));
+      if (pfl && fighterRows.length) {
+        // UFCalendar fighter IDs span promotions. Preserve existing profiles when adding PFL bouts.
+        await checked(client.from('fighter').upsert(fighterRows, { ignoreDuplicates: true }));
+      } else {
+        await upsert(client, 'fighter', fighterRows);
+      }
       if (profile) await upsert(client, 'fighter', [fighters.get(lead.id)]);
       await upsert(client, 'event', [{
-        id: eventId, name: event.title, discipline: 'MMA', organization: 'UFC',
+        id: eventId, name: event.title, discipline: 'MMA', organization: promotion,
         date, status, venue: event.venue?.name ?? null,
         main_card_at: event.main_card_at ?? null, prelims_at: event.prelims_at ?? null,
         early_prelims_at: event.early_prelims_at ?? null,
