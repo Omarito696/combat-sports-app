@@ -34,7 +34,7 @@ Add `--publish` only when you intend to expose the selected data through the pub
 
 Use `--refresh` to check the current or next card and the latest completed card in the past three days. When there is no recent result to refresh, the second slot rotates through later announced cards. It uses at most three UFCalendar requests per run and skips profile lookups. The GitHub Actions UFC catalog workflow runs this mode daily after the workflow is on the default branch and the repository has the `VITE_SUPABASE_URL` variable plus `UFCALENDAR_API_KEY` and `FIGHT_CATALOG_SERVER_KEY` secrets. Use a Supabase server key for the latter. Keep both keys out of frontend configuration. Reserve free-tier requests for manual backfills and avoid repeated workflow dispatches.
 
-For detailed statistics, run `node scripts/sync-ufc.js --stats <UFCalendar bout ID> --publish` after importing the completed bout. Pass up to two IDs. Publishing uses two calls for a finish and three for a decision. The daily card refresh preserves previously published stats and does not spend quota on the stats backfill.
+For detailed statistics, run `node scripts/sync-ufc.js --stats <UFCalendar bout ID> --publish` after importing the completed bout. Pass up to two IDs. Publishing uses two calls for a finish and three for a decision. When a refresh imports a completed card and enough quota remains, it also checks up to one bout whose stats have never been checked. A manual stats run can retry a bout after the provider adds data.
 
 The UFC ticker reads automated confirmed results. During the event window or while a bout is live, it checks the app database every five seconds. These checks use no UFCalendar requests.
 
@@ -42,7 +42,7 @@ The workflow also checks for an ongoing UFC card every two hours. It checks the 
 
 The workflow also accepts space-separated `bout_ids` for up to two completed bouts or `fighter_ids` for up to six fighters already in the UFC catalog. Profile refreshes use one request per fighter and preserve existing values where the source omits a field. Leave the other inputs blank.
 
-For a targeted PFL card refresh, dispatch the same workflow with one or two event slugs in `pfl_event_slugs`. Each card uses one shared UFCalendar request and imports the event, linked fighters, bouts, and settled results. PFL imports retain existing profiles for fighters already in the catalog. The scheduled jobs continue to refresh UFC.
+For a targeted PFL card refresh, dispatch the same workflow with one or two event slugs in `pfl_event_slugs`. Each card uses one shared UFCalendar request to import the event, linked fighters, bouts, and settled results. PFL imports retain existing profiles for fighters already in the catalog. Use `pfl_fighter_ids` to enrich up to six imported PFL profiles. Fight-night checks include imported PFL events between three and seven hours after their first session starts, subject to the shared quota. These checks import settled results.
 
 Near the monthly cap, the scheduled run holds back one request per remaining UTC day for schedule discovery. It refreshes card details when quota permits, prioritizing a live or recently completed event.
 
