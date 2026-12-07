@@ -344,7 +344,7 @@ async function sync() {
         const missingIds = new Set(missing.map(row => row.id));
         const candidate = bouts.find(bout => missingIds.has(idFor('fight', bout.id)));
         if (candidate) {
-          const statistics = await readStats(candidate.id, !pfl && /decision/i.test(candidate.result?.method ?? ''));
+          const statistics = await readStats(candidate.id, /decision/i.test(candidate.result?.method ?? ''));
           await checked(client.from('fight').update({ statistics }).eq('id', idFor('fight', candidate.id)));
           checkedStats = true;
           console.log(`Checked stats for ${promotion} bout ${candidate.id}: ${statistics.totals.length} totals, ${statistics.rounds.length} round rows, ${statistics.scorecards.length} judges.`);
