@@ -12,6 +12,7 @@ test('scheduled refresh reserves one request per remaining UTC day', () => {
   assert.equal(detailRequestBudget(5, now), 0);
   assert.equal(detailRequestBudget(6, now), 1);
   assert.equal(detailRequestBudget(9, now), 2);
+  assert.equal(detailRequestBudget(10, now, 4), 1);
   assert.equal(detailRequestBudget(2, new Date('2026-11-30T23:59:00Z')), 2);
 });
 

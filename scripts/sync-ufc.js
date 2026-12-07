@@ -38,10 +38,10 @@ async function get(path) {
   return payload.data;
 }
 
-export function detailRequestBudget(remaining, now) {
+export function detailRequestBudget(remaining, now, reservedForFightNight = 0) {
   if (remaining === null) return 2;
   const daysInMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0)).getUTCDate();
-  return Math.max(0, Math.min(2, remaining - (daysInMonth - now.getUTCDate())));
+  return Math.max(0, Math.min(2, remaining - (daysInMonth - now.getUTCDate()) - reservedForFightNight));
 }
 
 export function fightNightCard(events, now) {
@@ -258,10 +258,13 @@ async function sync() {
     const laterCards = live ? upcoming : upcoming.slice(1);
     const day = Math.floor(now.getTime() / 86_400_000);
     const secondary = changed ?? completed ?? (laterCards.length ? laterCards[day % laterCards.length] : null);
-    const budget = detailRequestBudget(remainingRequests, now);
+    const nextCardTime = new Date(active?.starts_at);
+    const daysUntilCard = (nextCardTime - now) / 86_400_000;
+    const reserve = nextCardTime.getUTCMonth() === now.getUTCMonth() && daysUntilCard >= -1 && daysUntilCard <= 7 ? 4 : 0;
+    const budget = detailRequestBudget(remainingRequests, now, reserve);
     const priority = live ? [active, secondary] : [changed ?? completed, active, secondary];
     ids.push(...[...new Set(priority.map(event => event?.slug).filter(Boolean))].slice(0, budget));
-    if (!budget) console.log('Skipping card details to reserve requests for the remaining daily schedule checks.');
+    if (!budget) console.log('Skipping card details to preserve the scheduled refresh quota.');
   } else if (!ids.length) {
     for (const status of ['upcoming', 'completed']) {
       const events = await get(`events?org=ufc&status=${status}&limit=1`);
