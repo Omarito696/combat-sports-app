@@ -40,17 +40,21 @@ async function get(path) {
   return payload.data;
 }
 
-export function detailRequestBudget(remaining, now, reservedForFightNight = 0) {
-  if (remaining === null) return 2;
+export function spareRequests(remaining, now, reserved = 0) {
+  if (!Number.isFinite(remaining)) return 0;
   const daysInMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0)).getUTCDate();
-  return Math.max(0, Math.min(2, remaining - (daysInMonth - now.getUTCDate()) - reservedForFightNight));
+  return Math.max(0, remaining - (daysInMonth - now.getUTCDate()) - reserved);
 }
 
-export function fightNightCard(events, now) {
+export function detailRequestBudget(remaining, now, reservedForFightNight = 0) {
+  return remaining === null ? 2 : Math.min(2, spareRequests(remaining, now, reservedForFightNight));
+}
+
+export function fightNightCard(events, now, isPfl = false) {
   return events.find(event => {
     const startsAt = Date.parse(event.early_prelims_at ?? event.prelims_at ?? event.date);
     const hoursSinceStart = (now.getTime() - startsAt) / 3_600_000;
-    return hoursSinceStart >= 0.5 && hoursSinceStart < 7;
+    return hoursSinceStart >= (isPfl ? 3 : 0.5) && hoursSinceStart < 7;
   });
 }
 
@@ -182,7 +186,9 @@ async function syncStats(client, ids) {
       .select('method,status').eq('id', id).maybeSingle()) : null;
     if (client && fight?.status !== 'completed') throw new Error(`Import completed bout ${boutId} before its statistics.`);
     const statistics = await readStats(boutId, !client || /decision/i.test(fight.method ?? ''));
-    if (client) await checked(client.from('fight').update({ statistics }).eq('id', id).select('id').single());
+    if (client && (statistics.totals.length || statistics.rounds.length || statistics.scorecards.length)) {
+      await checked(client.from('fight').update({ statistics }).eq('id', id).select('id').single());
+    }
     console.log(`${client ? 'Synced' : 'Verified'} bout ${boutId}: ${statistics.totals.length} totals, ${statistics.rounds.length} round rows, ${statistics.scorecards.length} judges.`);
   }
   console.log(`UFCalendar calls: ${providerCalls}.`);
@@ -196,8 +202,8 @@ async function syncProfiles(client, ids) {
     const id = idFor('fighter', providerId);
     if (client) {
       const existing = await checked(client.from('fighter').select('id').eq('id', id)
-        .eq('organization', 'UFC').maybeSingle());
-      if (!existing) throw new Error(`Import UFC fighter ${providerId} on a card before refreshing their profile.`);
+        .eq('organization', promotion).maybeSingle());
+      if (!existing) throw new Error(`Import ${promotion} fighter ${providerId} on a card before refreshing their profile.`);
     }
     const profile = await get(`fighters/${providerId}`);
     if (String(profile.id) !== providerId) throw new Error('UFCalendar returned a different fighter ID.');
@@ -213,8 +219,8 @@ async function sync() {
   if (!env.UFCALENDAR_API_KEY) throw new Error('UFCALENDAR_API_KEY is missing.');
   const client = await writer();
   const ids = process.argv.slice(2).filter(arg => !['--publish', '--refresh', '--fight-night', '--stats', '--profiles', '--pfl'].includes(arg));
-  if (pfl && (!ids.length || !refresh || fightNight || statsOnly || profilesOnly)) {
-    throw new Error('Use --pfl --refresh with one or two explicit PFL event slugs.');
+  if (pfl && !fightNight && !profilesOnly && (!ids.length || !refresh || statsOnly)) {
+    throw new Error('Use --pfl with explicit PFL card slugs and --refresh, --profiles, or --fight-night.');
   }
   if (fightNight) {
     if (!client || refresh || statsOnly || profilesOnly || ids.length) {
@@ -223,19 +229,19 @@ async function sync() {
     const now = new Date();
     const events = await checked(client.from('event')
       .select('date,early_prelims_at,prelims_at,card_source_url')
-      .eq('organization', 'UFC').in('status', ['upcoming', 'live'])
+      .eq('organization', promotion).in('status', ['upcoming', 'live'])
       .like('card_source_url', `${origin}/events/%`)
       .gte('date', new Date(now.getTime() - 7 * 3_600_000).toISOString())
       .lte('date', new Date(now.getTime() + 7 * 3_600_000).toISOString())
       .order('date'));
-    const event = fightNightCard(events, now);
+    const event = fightNightCard(events, now, pfl);
     if (!event) {
-      console.log('No UFC card in the fight-night window. UFCalendar calls: 0.');
+      console.log(`No ${promotion} card in the fight-night window. UFCalendar calls: 0.`);
       return;
     }
     const usage = await get('usage');
     const available = usage.requests_limit - usage.requests_used;
-    if (!Number.isFinite(available) || !detailRequestBudget(available - 1, now)) {
+    if (spareRequests(available, now, pfl ? 5 : 1) < 1) {
       console.log('Skipping fight-night update to preserve the daily refresh quota.');
       return;
     }
@@ -276,6 +282,7 @@ async function sync() {
       if (events[0]?.slug) ids.push(events[0].slug);
     }
   }
+  let checkedStats = false;
   for (const slug of new Set(ids)) {
     const event = await get(`events/${slug}`);
     if ((typeof event.org === 'object' ? event.org?.slug : event.org) !== promotion.toLowerCase() || !Array.isArray(event.card)) {
@@ -330,6 +337,19 @@ async function sync() {
         .like('card_source_url', `${origin}/events/%`));
       const removed = removedBoutIds(existing, fights);
       if (removed.length) await checked(client.from('fight').update({ status: 'cancelled' }).in('id', removed));
+      if ((refresh || fightNight) && !checkedStats && status === 'completed'
+          && spareRequests(remainingRequests, new Date(), 6) >= 3) {
+        const missing = await checked(client.from('fight').select('id').eq('event_id', eventId)
+          .eq('status', 'completed').is('statistics', null));
+        const missingIds = new Set(missing.map(row => row.id));
+        const candidate = bouts.find(bout => missingIds.has(idFor('fight', bout.id)));
+        if (candidate) {
+          const statistics = await readStats(candidate.id, !pfl && /decision/i.test(candidate.result?.method ?? ''));
+          await checked(client.from('fight').update({ statistics }).eq('id', idFor('fight', candidate.id)));
+          checkedStats = true;
+          console.log(`Checked stats for ${promotion} bout ${candidate.id}: ${statistics.totals.length} totals, ${statistics.rounds.length} round rows, ${statistics.scorecards.length} judges.`);
+        }
+      }
     }
     console.log(`${publish ? 'Synced' : 'Verified'} ${slug}: ${fights.length} bouts, ${fighters.size} fighters, ${ticker.length} result entries.`);
   }

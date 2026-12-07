@@ -22,6 +22,10 @@ on:
         description: One or two space-separated UFCalendar PFL event slugs
         required: false
         type: string
+      pfl_fighter_ids:
+        description: Up to six numeric UFCalendar fighter IDs already imported for PFL
+        required: false
+        type: string
 
 concurrency:
   group: ufc-catalog
@@ -64,9 +68,10 @@ jobs:
           UFC_FIGHTER_IDS: ${{ inputs.fighter_ids }}
           UFC_FIGHT_NIGHT: ${{ github.event.schedule == '15 */2 * * *' }}
           PFL_EVENT_SLUGS: ${{ inputs.pfl_event_slugs }}
+          PFL_FIGHTER_IDS: ${{ inputs.pfl_fighter_ids }}
         run: |
           count=0
-          for input in "$UFC_EVENT_SLUG" "$UFC_BOUT_IDS" "$UFC_FIGHTER_IDS" "$PFL_EVENT_SLUGS"; do
+          for input in "$UFC_EVENT_SLUG" "$UFC_BOUT_IDS" "$UFC_FIGHTER_IDS" "$PFL_EVENT_SLUGS" "$PFL_FIGHTER_IDS"; do
             if [ -n "$input" ]; then count=$((count + 1)); fi
           done
           if [ "$count" -gt 1 ]; then
@@ -75,9 +80,13 @@ jobs:
           fi
           if [ "$UFC_FIGHT_NIGHT" = "true" ]; then
             node scripts/sync-ufc.js --publish --fight-night
+            node scripts/sync-ufc.js --publish --fight-night --pfl
           elif [ -n "$PFL_EVENT_SLUGS" ]; then
             read -r -a slugs <<< "$PFL_EVENT_SLUGS"
             node scripts/sync-ufc.js --publish --refresh --pfl "${slugs[@]}"
+          elif [ -n "$PFL_FIGHTER_IDS" ]; then
+            read -r -a ids <<< "$PFL_FIGHTER_IDS"
+            node scripts/sync-ufc.js --publish --profiles --pfl "${ids[@]}"
           elif [ -n "$UFC_BOUT_IDS" ]; then
             read -r -a ids <<< "$UFC_BOUT_IDS"
             node scripts/sync-ufc.js --publish --stats "${ids[@]}"
