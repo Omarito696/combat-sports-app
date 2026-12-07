@@ -44,6 +44,14 @@ The workflow also accepts space-separated `bout_ids` for up to two completed bou
 
 For a targeted PFL card refresh, dispatch the same workflow with one or two event slugs in `pfl_event_slugs`. Each card uses one shared UFCalendar request to import the event, linked fighters, bouts, and settled results. PFL imports retain existing profiles for fighters already in the catalog. Use `pfl_fighter_ids` to enrich up to six imported PFL profiles. Fight-night checks include imported PFL events between three and seven hours after their first session starts, subject to the shared quota. These checks import settled results.
 
+### Before enabling paid UFC live coverage
+
+Run `node --test tests/ufc-live.test.js` to replay sample WebSocket frames. The adapter in `server/ufc-live.js` accepts a server-side key for one UFC card, reconnects after a dropped connection, and hands off from the running round to the settled result. Before enabling it for app users, connect its state to the ticker's backend and test with a full provider card. Keep the key server-side.
+
+For PFL MENA 12, inspect the scheduled workflow runs during the December 11 card and compare the app's result entries with PFL's post-event report. Verify exactly one `fight_end` entry per settled bout and record any missing matchups. A successful run outside the card window only verifies that the job skips provider calls there.
+
+After the December quota resets on January 1 at 00:00 UTC, use the UFCalendar event endpoints for `ufc-fight-night-2026-12-05` and `pfl-2026-11-14` to select provider bout IDs. Refresh the 14 completed UFC bouts in batches of at most two using the workflow's `bout_ids` input. Include one decision from the PFL Dubai card to check totals, rounds, and judges' scorecards. Verify the stored stats in the app before spending quota on the rest of the PFL card.
+
 Near the monthly cap, the scheduled run holds back one request per remaining UTC day for schedule discovery. It refreshes card details when quota permits, prioritizing a live or recently completed event.
 
 ## Checks
