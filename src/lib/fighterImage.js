@@ -98,7 +98,7 @@ export async function fetchWikipediaPortrait(name) {
 export function requiresUfcHeadshot(fighter, fight) {
   return fighter?.organization?.toUpperCase() === 'UFC'
     || fight?.organization?.toUpperCase() === 'UFC'
-    || Boolean(fight?.card_source_url?.startsWith('https://www.ufcalendar.com/events/'));
+    || Boolean(fight?.card_source_url?.startsWith('https://www.ufcalendar.com/events/ufc-'));
 }
 
 export function resolveFighterImage(fighter, officialUfc = false) {
