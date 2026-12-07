@@ -46,7 +46,9 @@ For a targeted PFL card refresh, dispatch the same workflow with one or two even
 
 ### Before enabling paid UFC live coverage
 
-Run `node --test tests/ufc-live.test.js` to replay sample WebSocket frames. The adapter in `server/ufc-live.js` accepts a server-side key for one UFC card, reconnects after a dropped connection, and hands off from the running round to the settled result. Before enabling it for app users, connect its state to the ticker's backend and test with a full provider card. Keep the key server-side.
+Run `node --test tests/ufc-live*.test.js` to replay sample WebSocket frames through the relay and render the fight ticker. The relay runs one provider connection and serves updates only for its configured UFC card. The app shows the clock, available stats and actions, and the final result until it appears in the catalog.
+
+For a paid-feed test, run `node server/ufc-live-relay.js` with the server-only `UFCALENDAR_API_KEY` and the card's `UFC_LIVE_EVENT_SLUG` set. Start or build the frontend with `VITE_UFC_LIVE_ENABLED=true`. Vite forwards `/api/ufc-live` to the local relay on port 3002. For a hosted frontend, configure the same path on the app's origin to reach the running relay. Leave the frontend flag unset until testing with the server-side feed.
 
 For PFL MENA 12, inspect the scheduled workflow runs during the December 11 card and compare the app's result entries with PFL's post-event report. Verify exactly one `fight_end` entry per settled bout and record any missing matchups. A successful run outside the card window only verifies that the job skips provider calls there.
 
