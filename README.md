@@ -38,7 +38,7 @@ For detailed statistics, run `node scripts/sync-ufc.js --stats <UFCalendar bout 
 
 The UFC ticker reads automated confirmed results. During the event window or while a bout is live, it checks the app database every five seconds. These checks use no UFCalendar requests.
 
-To check confirmed results sooner on fight night, run the UFC catalog refresh workflow with the UFCalendar event slug. The targeted run uses one provider request.
+The workflow also checks for an ongoing UFC card every two hours. It checks the stored start time before calling UFCalendar, then refreshes only that card if the free quota can also cover the remaining daily schedule checks. These runs can add confirmed results during an event and the daily refresh catches results that arrive after the fight-night window. To request an extra refresh, dispatch the workflow with an event slug. That targeted run uses one provider request.
 
 The workflow also accepts space-separated `bout_ids` for up to two completed bouts or `fighter_ids` for up to six fighters already in the UFC catalog. Profile refreshes use one request per fighter and preserve existing values where the source omits a field. Leave the other inputs blank.
 

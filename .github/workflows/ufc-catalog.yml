@@ -3,6 +3,7 @@ name: UFC catalog refresh
 on:
   schedule:
     - cron: '25 11 * * *'
+    - cron: '15 */2 * * *'
   workflow_dispatch:
     inputs:
       event_slug:
@@ -57,6 +58,7 @@ jobs:
           UFC_EVENT_SLUG: ${{ inputs.event_slug }}
           UFC_BOUT_IDS: ${{ inputs.bout_ids }}
           UFC_FIGHTER_IDS: ${{ inputs.fighter_ids }}
+          UFC_FIGHT_NIGHT: ${{ github.event.schedule == '15 */2 * * *' }}
         run: |
           count=0
           for input in "$UFC_EVENT_SLUG" "$UFC_BOUT_IDS" "$UFC_FIGHTER_IDS"; do
@@ -66,7 +68,9 @@ jobs:
             echo "::error::Choose only one event, bout, or fighter input."
             exit 1
           fi
-          if [ -n "$UFC_BOUT_IDS" ]; then
+          if [ "$UFC_FIGHT_NIGHT" = "true" ]; then
+            node scripts/sync-ufc.js --publish --fight-night
+          elif [ -n "$UFC_BOUT_IDS" ]; then
             read -r -a ids <<< "$UFC_BOUT_IDS"
             node scripts/sync-ufc.js --publish --stats "${ids[@]}"
           elif [ -n "$UFC_FIGHTER_IDS" ]; then
