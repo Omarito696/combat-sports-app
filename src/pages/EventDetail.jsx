@@ -9,7 +9,7 @@ import StatusBadge from '@/components/shared/StatusBadge';
 import EmptyState from '@/components/shared/EmptyState';
 import { Skeleton } from '@/components/ui/skeleton';
 import { categorizeFights } from '@/lib/dataGating';
-import { olympicDivision } from '@/lib/olympicWrestling';
+import { olympicDivision, worldsDivision } from '@/lib/olympicWrestling';
 import { useState } from 'react';
 
 export default function EventDetail() {
@@ -29,6 +29,11 @@ export default function EventDetail() {
     queryKey: ['olympic-wrestling-metadata'],
     enabled: Boolean(division),
     queryFn: () => import('../data/olympicWrestlingMetadata.json').then(module => module.default),
+  });
+  const { data: worldsStandings } = useQuery({
+    queryKey: ['world-wrestling-standings'],
+    enabled: Boolean(worldsDivision(event)),
+    queryFn: () => import('../data/worldWrestlingStandings.json').then(module => module.default),
   });
 
   const { data: fights = [], isLoading: fightsLoading } = useQuery({
@@ -75,7 +80,7 @@ export default function EventDetail() {
   const quarantinedCount = fights.filter(fight => fight.status !== 'cancelled').length - displayableFights.length;
   const wrestlingStages = Boolean(division) || (event.discipline === 'Wrestling'
     && ['UWW', 'NCAA', 'RAF'].includes(event.organization));
-  const standings = olympicData?.standings[id];
+  const standings = olympicData?.standings[id] ?? worldsStandings?.[id];
   const filterAthlete = fighters.some(fighter => fighter.id === selectedAthlete) ? selectedAthlete : '';
   const matchesByStage = new Map();
   if (wrestlingStages) {

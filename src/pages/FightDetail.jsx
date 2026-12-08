@@ -10,6 +10,7 @@ import DisciplineBadge from '@/components/shared/DisciplineBadge';
 import StatusBadge from '@/components/shared/StatusBadge';
 import BoutStatistics from '@/components/shared/BoutStatistics';
 import UfcLiveTicker from '@/components/shared/UfcLiveTicker';
+import WrestlingLiveTicker from '@/components/shared/WrestlingLiveTicker';
 import OlympicMatchStats from '@/components/shared/OlympicMatchStats';
 import { olympicDivision } from '@/lib/olympicWrestling';
 import { fightOutcome } from '@/lib/fightOutcome';
@@ -194,6 +195,9 @@ export default function FightDetail() {
   const liveEvent = /^https:\/\/www\.ufcalendar\.com\/events\/(ufc-[a-z0-9-]+)$/.exec(fight.card_source_url ?? '')?.[1];
   const showLiveTicker = import.meta.env.VITE_UFC_LIVE_ENABLED === 'true' && liveEvent && watchUpdates
     && !isCompleted && !fightEvents.some(entry => entry.type === 'fight_end');
+  const showWrestlingLive = import.meta.env.VITE_WRESTLING_LIVE_ENABLED === 'true' && fight.discipline === 'Wrestling'
+    && (isLive || fight.status === 'scheduled' && Math.abs(Date.now() - cardTime) < 36 * 3600000)
+    && !fightEvents.some(entry => entry.type === 'fight_end');
   const outcome = fightOutcome(fight);
   const aWon = outcome?.corner === 'a';
   const bWon = outcome?.corner === 'b';
@@ -346,7 +350,7 @@ export default function FightDetail() {
         <div className="flex items-center gap-2 mb-3">
           <Radio className={cn("w-4 h-4", isLive ? "text-red-400" : "text-muted-foreground")} />
           <h2 className="font-heading text-lg font-bold uppercase tracking-wide">
-            {isResultsFeed ? 'Fight Updates' : isLive ? 'Live Commentary' : 'Fight Commentary'}
+            {showWrestlingLive ? 'Match Updates' : isResultsFeed ? 'Fight Updates' : isLive ? 'Live Commentary' : 'Fight Commentary'}
           </h2>
           {isLive && <span className="text-[10px] font-bold bg-red-500/20 text-red-400 px-2 py-0.5 rounded-full border border-red-500/30 animate-pulse">LIVE</span>}
         </div>
@@ -354,9 +358,11 @@ export default function FightDetail() {
         {tickerError && <p role="status" className="mb-2 text-sm text-muted-foreground">Fight updates are temporarily unavailable.</p>}
         {showLiveTicker && <UfcLiveTicker event={liveEvent} fight={fight.id}
           names={[fight.fighter_a_name, fight.fighter_b_name]} />}
+        {showWrestlingLive && <WrestlingLiveTicker fight={fight.id}
+          names={[fight.fighter_a_name, fight.fighter_b_name]} />}
         {fightEvents.length > 0 ? (
           <CommentaryTicker events={[...fightEvents].reverse()} />
-        ) : !showLiveTicker && (
+        ) : !showLiveTicker && !showWrestlingLive && (
           <div className="flex flex-col items-center justify-center py-10 gap-2 rounded-xl border border-border/40 bg-card/30">
             <Radio className="w-8 h-8 text-muted-foreground/20" />
             <p className="text-sm text-muted-foreground">{isResultsFeed

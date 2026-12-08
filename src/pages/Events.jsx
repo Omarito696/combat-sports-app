@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { categorizeEvents } from '@/lib/dataGating';
 import { fightAthleteKeys, loadEventFights, loadFightAthletes } from '@/lib/catalogRelations';
-import { olympicDivision, olympicStyles } from '@/lib/olympicWrestling';
+import { olympicDivision, olympicStyles, worldsDivision } from '@/lib/olympicWrestling';
 
 const STATUS_TABS = ['all', 'upcoming', 'live', 'completed'];
 
@@ -29,7 +29,8 @@ export default function Events() {
     }, '-date', 150),
   });
 
-  const olympicDivisions = eventsRaw.map(olympicDivision).filter(Boolean);
+  const readDivision = competition === 'UWW' ? worldsDivision : olympicDivision;
+  const olympicDivisions = eventsRaw.map(readDivision).filter(Boolean);
   const editions = [...new Set(olympicDivisions.map(division => division.year))].sort().reverse();
   const weights = [...new Set(olympicDivisions
     .filter(division => (!gamesEdition || division.year === gamesEdition)
@@ -37,7 +38,7 @@ export default function Events() {
     .map(division => division.weight))].sort((a, b) => parseInt(a) - parseInt(b));
   const filteredEvents = discipline === 'Wrestling' && (gamesEdition || wrestlingStyle || weight)
     ? eventsRaw.filter(event => {
-      const division = olympicDivision(event);
+      const division = readDivision(event);
       return division && (!gamesEdition || division.year === gamesEdition)
         && (!wrestlingStyle || division.style === wrestlingStyle) && (!weight || division.weight === weight);
     }) : eventsRaw;
@@ -103,7 +104,7 @@ export default function Events() {
       {discipline === 'Wrestling' && editions.length > 0 && <div className="flex flex-wrap gap-2">
         <select aria-label="Olympic edition" className="rounded border bg-card p-2 text-sm"
           value={gamesEdition} onChange={event => { setGamesEdition(event.target.value); setWeight(''); }}>
-          <option value="">All Games</option>
+          <option value="">{competition === 'UWW' ? 'All Worlds editions' : 'All Games'}</option>
           {editions.map(year => <option key={year}>{year}</option>)}
         </select>
         <select aria-label="Wrestling style" className="rounded border bg-card p-2 text-sm"

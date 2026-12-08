@@ -10,7 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { resolveFighterImage, fetchWikipediaPortrait, requiresUfcHeadshot } from '@/lib/fighterImage';
 import { format } from 'date-fns';
 import OlympicWrestlerProfile from '@/components/shared/OlympicWrestlerProfile';
-import { olympicAppearances } from '@/lib/olympicWrestling';
+import { olympicAppearances, worldsDivision } from '@/lib/olympicWrestling';
 
 function SourceLabel({ source }) {
   if (!source) return null;
@@ -167,10 +167,11 @@ export default function FighterProfile() {
     },
   });
   const olympicWrestler = profile?.discipline === 'Wrestling' && profile.organization === 'Olympics';
+  const archiveWrestler = profile?.discipline === 'Wrestling' && ['Olympics', 'UWW', 'NCAA', 'RAF'].includes(profile.organization);
   const olympicEventIds = [...new Set(fights.map(fight => fight.event_id).filter(Boolean))].sort();
   const { data: olympicEvents = [], isLoading: olympicEventsLoading } = useQuery({
     queryKey: ['olympic-appearances', olympicEventIds],
-    enabled: olympicWrestler && olympicEventIds.length > 0,
+    enabled: archiveWrestler && olympicEventIds.length > 0,
     queryFn: () => base44.entities.Event.byIds(olympicEventIds),
   });
   const { data: olympicData } = useQuery({
@@ -180,6 +181,14 @@ export default function FighterProfile() {
   });
   const olympicHistory = olympicWrestler
     ? olympicAppearances(profile.id, fights, olympicEvents, olympicData?.standings) : null;
+  const hasWorlds = archiveWrestler && olympicEvents.some(worldsDivision);
+  const { data: worldsStandings } = useQuery({
+    queryKey: ['world-wrestling-standings'],
+    enabled: hasWorlds,
+    queryFn: () => import('../data/worldWrestlingStandings.json').then(module => module.default),
+  });
+  const worldsHistory = hasWorlds
+    ? olympicAppearances(profile.id, fights, olympicEvents, worldsStandings, worldsDivision) : null;
   const titleFightWins = fights.filter(fight => fight.is_title_fight && fight.status === 'completed'
     && (fight.winner_id ? fight.winner_id === profile?.id : fight.winner_name === decodedName));
 
@@ -301,6 +310,7 @@ export default function FighterProfile() {
         <div className="space-y-4">
           {olympicHistory && ((fightsLoading || olympicEventsLoading) ? <Skeleton className="h-40 rounded-xl" />
             : <OlympicWrestlerProfile history={olympicHistory} biography={olympicData?.athletes[profile.id]} />)}
+          {worldsHistory && <OlympicWrestlerProfile history={worldsHistory} worlds />}
           {titleFightWins.length > 0 && (
             <section className="rounded-xl border border-border/40 bg-card/40 p-4">
               <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Recorded Title Fight Wins</h2>
