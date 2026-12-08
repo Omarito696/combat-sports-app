@@ -15,14 +15,16 @@ const STATUS_TABS = ['all', 'upcoming', 'live', 'completed'];
 export default function Events() {
   const [discipline, setDiscipline] = useState(null);
   const [statusTab, setStatusTab] = useState('all');
+  const [competition, setCompetition] = useState('');
   const [gamesEdition, setGamesEdition] = useState('');
   const [wrestlingStyle, setWrestlingStyle] = useState('');
   const [weight, setWeight] = useState('');
 
   const { data: eventsRaw = [], isLoading: eventsLoading } = useQuery({
-    queryKey: ['events-index', discipline, statusTab],
+    queryKey: ['events-index', discipline, statusTab, competition],
     queryFn: () => base44.entities.Event.filter({
       ...(discipline && { discipline }),
+      ...(discipline === 'Wrestling' && competition && { organization: competition }),
       ...(statusTab !== 'all' && { status: statusTab }),
     }, '-date', 150),
   });
@@ -79,6 +81,25 @@ export default function Events() {
       </div>
 
       <DisciplineFilter selected={discipline} onSelect={setDiscipline} />
+      {discipline === 'Wrestling' && <div className="flex flex-wrap items-center gap-3">
+        <select aria-label="Wrestling competition" className="rounded border bg-card p-2 text-sm"
+          value={competition} onChange={event => {
+            setCompetition(event.target.value);
+            setGamesEdition('');
+            setWrestlingStyle('');
+            setWeight('');
+          }}>
+          <option value="">All wrestling competitions</option>
+          <option value="Olympics">Olympic Games</option>
+          <option value="UWW">UWW World Championships</option>
+          <option value="NCAA">NCAA Division I</option>
+          <option value="RAF">Real American Freestyle</option>
+        </select>
+        {(!competition || competition === 'Olympics') && (statusTab === 'all' || statusTab === 'upcoming') &&
+          <a className="text-sm text-primary underline"
+            href="https://la28.org/content/dam/latwentyeight/competition-schedule-imagery/uploaded-june-9th-oly-3-1/LA28OlympicGamesCompetitionScheduleByEventV3.1.pdf#page=34"
+            target="_blank" rel="noreferrer">LA28 wrestling schedule</a>}
+      </div>}
       {discipline === 'Wrestling' && editions.length > 0 && <div className="flex flex-wrap gap-2">
         <select aria-label="Olympic edition" className="rounded border bg-card p-2 text-sm"
           value={gamesEdition} onChange={event => { setGamesEdition(event.target.value); setWeight(''); }}>

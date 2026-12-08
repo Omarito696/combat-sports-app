@@ -64,6 +64,12 @@ The app also loads `src/data/olympicWrestlingMetadata.json` on demand. Its stand
 
 Run `node scripts/import-paris-wrestling.js` to verify the archive without database writes. The **Import Paris 2024 wrestling archive** workflow publishes the historical divisions using stable event, athlete, match, and result IDs. Scores from older period-based brackets are shown by period. Walkovers may have no score. The archive records the outcomes in the source brackets, including original bouts where later medal reallocations changed the standings.
 
+## Additional wrestling competitions
+
+`scripts/data/additional-wrestling.json` contains normalized Wikipedia facts under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). It covers the 2025 UWW Senior Worlds, 2025 and 2026 NCAA Division I men's finals, and RAF event pages. Each event retains its source revision. The archive is a snapshot. Scheduled RAF matchups may change.
+
+Run `node scripts/import-paris-wrestling.js --additional` to validate this snapshot. Choose **additional** when dispatching the wrestling import workflow to publish these records. The importer preserves existing linked athlete profiles and publishes result entries only for completed matches.
+
 ## Checks
 
 - `npm test`: simulation persistence and prevention of simulated writes through the real adapter.

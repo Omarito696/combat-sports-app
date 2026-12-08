@@ -9,9 +9,9 @@ export default function OlympicMatchStats({ fight, division, earlierMatches }) {
   const columns = periods ? Math.max(...periodScores.map(scores => scores.length)) : 0;
   const margin = !periods && scores.every(score => /^\d+$/.test(score ?? ''))
     ? Math.abs(Number(scores[0]) - Number(scores[1])) : null;
-  return <section className="space-y-3 rounded-xl border p-4" aria-label="Olympic wrestling match statistics">
+  return <section className="space-y-3 rounded-xl border p-4" aria-label="Wrestling match statistics">
     <h2 className="font-semibold">Match statistics</h2>
-    <p className="text-sm">{[division?.style, fight.weight_class, fight.card_section].filter(Boolean).join(' · ')}</p>
+    <p className="text-sm">{[division?.style ?? field.style, fight.weight_class, fight.card_section].filter(Boolean).join(' · ')}</p>
     <table className="w-full text-left text-sm">
       <thead><tr>
         <th scope="col">Wrestler</th>
@@ -26,9 +26,12 @@ export default function OlympicMatchStats({ fight, division, earlierMatches }) {
           <td key={period}>{periodScores[index][period] ?? '—'}</td>) : <td>{scores[index] ?? '—'}</td>}
       </tr>)}</tbody>
     </table>
-    <p className="text-sm">{fight.method}{margin !== null && ` · ${margin}-point margin`}</p>
+    <p className="text-sm">{fight.method}{margin !== null && ` · ${margin}-point margin`}
+      {fight.finish_round != null && ` · Period ${fight.finish_round}`}
+      {fight.finish_time && ` · Recorded time ${fight.finish_time}`}
+    </p>
     {earlierMatches.length > 0 && <div className="border-t pt-3">
-      <h3 className="text-sm font-semibold">Other Olympic meetings in the archive</h3>
+      <h3 className="text-sm font-semibold">Other recorded meetings</h3>
       <ul className="mt-1 space-y-1 text-sm">
         {earlierMatches.map(match => <li key={match.id}>
           <Link className="text-primary hover:underline" to={`/fights/${match.id}`}>

@@ -73,7 +73,8 @@ export default function EventDetail() {
   const earlyPrelims = displayableFights.filter(({ fight }) => fight.card_section === 'early_prelims');
   const prelimCard = displayableFights.filter(row => !mainCard.includes(row) && !earlyPrelims.includes(row));
   const quarantinedCount = fights.filter(fight => fight.status !== 'cancelled').length - displayableFights.length;
-  const wrestlingStages = Boolean(division);
+  const wrestlingStages = Boolean(division) || (event.discipline === 'Wrestling'
+    && ['UWW', 'NCAA', 'RAF'].includes(event.organization));
   const standings = olympicData?.standings[id];
   const filterAthlete = fighters.some(fighter => fighter.id === selectedAthlete) ? selectedAthlete : '';
   const matchesByStage = new Map();
@@ -191,7 +192,8 @@ export default function EventDetail() {
               {section.startsAt && <p className="mb-3 text-sm text-muted-foreground">{format(new Date(section.startsAt), 'MMM d · h:mm a')}</p>}
               <div className="space-y-3">
                 {section.bouts.map(f => (
-                  <FightCard key={f.fight.id} fight={f.fight} verificationTier={f.verification.tier} fighters={fighters} />
+                  <FightCard key={f.fight.id} fight={f.fight} event={event}
+                    verificationTier={f.verification.tier} fighters={fighters} />
                 ))}
               </div>
             </div>

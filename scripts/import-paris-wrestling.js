@@ -4,12 +4,13 @@ import { createClient } from '@supabase/supabase-js';
 import { loadEnv } from 'vite';
 import { verifyEvent } from '../src/lib/verification.js';
 
-const archive = JSON.parse(readFileSync(new URL('./data/olympic-wrestling.json', import.meta.url)));
+const additional = process.argv.includes('--additional');
+const archiveFile = additional ? './data/additional-wrestling.json' : './data/olympic-wrestling.json';
+const archive = JSON.parse(readFileSync(new URL(archiveFile, import.meta.url)));
 const discipline = 'Wrestling';
-const organization = 'Olympics';
 const places = { 2004: 'Athens, Greece', 2008: 'Beijing, China', 2012: 'London, United Kingdom',
   2016: 'Rio de Janeiro, Brazil', 2020: 'Tokyo, Japan', 2024: 'Paris, France' };
-const stages = ['Gold medal match', 'Bronze medal match', 'Semifinal', 'Quarterfinal',
+const stages = ['Championship final', 'Gold medal match', 'Bronze medal match', 'Semifinal', 'Quarterfinal',
   'Fifth-place match', 'Repechage', 'Round of 16', 'Round of 32', 'Qualification', 'Pool stage'];
 const uuid = value => createHash('sha256').update(`paris-wrestling:${value}`).digest('hex')
   .replace(/^(.{8})(.{4}).(.{3}).(.{3})(.{12}).*$/, '$1-$2-8$3-a$4-$5');
@@ -23,22 +24,30 @@ const events = [];
 const fights = [];
 const updates = [];
 const scoreText = value => Array.isArray(value) ? value.join(' / ') || null : value == null ? null : String(value);
+const today = new Date().toISOString().slice(0, 10);
 
 for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
   const { year, title, weight, date, venue, source, bouts } = bracket;
-  const legacy = year === 2024 && title === "Men's freestyle 57 kg";
+  if (bracket.status === 'upcoming' && date < today) {
+    console.log(`Skipped expired schedule snapshot: ${bracket.name}.`);
+    continue;
+  }
+  const organization = bracket.organization ?? 'Olympics';
+  const legacy = organization === 'Olympics' && year === 2024 && title === "Men's freestyle 57 kg";
+  const eventKey = additional ? `bracket:${organization}:${year}:${title}` : `bracket:${year}:${title}`;
   const event = {
-    id: uuid(legacy ? 'medal-bouts:mens-freestyle-57kg' : `bracket:${year}:${title}`),
-    name: `${places[year].split(',')[0]} ${year} · ${title}`,
-    discipline, organization, date, venue, location: places[year], status: 'completed',
+    id: uuid(legacy ? 'medal-bouts:mens-freestyle-57kg' : eventKey),
+    name: bracket.name ?? `${places[year].split(',')[0]} ${year} · ${title}`,
+    discipline, organization, date, venue, location: bracket.location ?? places[year],
+    status: bracket.status ?? 'completed',
     date_source_url: source, date_source_type: 'wikipedia',
     card_source_url: source, card_source_type: 'wikipedia', event_confidence: 'medium',
   };
   const bracketAthletes = new Map();
   const bracketFights = bouts.toSorted((a, b) => stages.indexOf(a[0]) - stages.indexOf(b[0]))
-    .map(([stage, left, right, leftScore, rightScore, winnerIndex, method], index) => {
+    .map(([stage, left, right, leftScore, rightScore, winnerIndex, method, boutWeight, finishTime, finishPeriod, titleBout], index) => {
       const winner = [left, right][winnerIndex];
-      const legacyMedal = legacy && stage.includes('medal match') && legacyMedalKeys.get(winner.name);
+      const legacyMedal = legacy && stage.includes('medal match') && legacyMedalKeys.get(winner?.name);
       if (legacyMedal && winnerIndex === 1) {
         [left, right] = [right, left];
         [leftScore, rightScore] = [rightScore, leftScore];
@@ -46,7 +55,7 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
       const ids = [left, right].map(person => {
         const id = uuid(`athlete:${legacyNames.has(person.name) ? person.name : person.key}`);
         if (!athletes.has(id)) athletes.set(id, {
-          id, name: person.name, nationality: person.country, discipline, organization, weight_class: weight,
+          id, name: person.name, nationality: person.country, discipline, organization, weight_class: boutWeight ?? weight,
           wikipedia_url: `https://en.wikipedia.org/wiki/${encodeURIComponent(person.key)}`,
           weight_source_url: source, weight_source_type: 'wikipedia',
           wins: null, losses: null, draws: null, no_contests: null,
@@ -60,18 +69,23 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
       const fight = {
         id: uuid(legacyMedal ? `match:${legacyMedal}`
           : `match:${event.id}:${stage}:${[left.key, right.key].sort().join('|')}`),
-        event_id: event.id, discipline, weight_class: weight,
+        event_id: event.id, discipline, weight_class: boutWeight ?? weight,
         fighter_a_id: ids[0], fighter_b_id: ids[1], fighter_a_name: left.name, fighter_b_name: right.name,
-        status: 'completed', winner_id: winnerId, winner_name: winner.name, method,
-        is_main_event: stage === 'Gold medal match', order: index + 1, card_section: stage,
-        rounds: Array.isArray(leftScore) ? 3 : 2,
+        status: winner ? 'completed' : 'scheduled', winner_id: winnerId ?? null, winner_name: winner?.name ?? null, method,
+        is_main_event: stage === 'Gold medal match' || (organization === 'RAF' && index === 0),
+        is_title_fight: Boolean(titleBout), order: index + 1, card_section: stage,
+        rounds: ['NCAA', 'RAF'].includes(organization) || Array.isArray(leftScore) ? 3 : 2,
+        finish_time: finishTime ?? null, finish_round: finishPeriod ?? null,
         fighter_a_score: scoreA, fighter_b_score: scoreB,
-        result_source_url: source, result_source_type: 'wikipedia', result_confidence: 'medium',
+        result_source_url: winner ? source : null, result_source_type: winner ? 'wikipedia' : null,
+        result_confidence: winner ? 'medium' : 'low',
         card_source_url: source, card_source_type: 'wikipedia',
         statistics: { wrestling: { score_format: Array.isArray(leftScore) ? 'periods' : 'total',
-          team_a: left.code, team_b: right.code } },
+          team_a: left.code, team_b: right.code,
+          ...(additional && { competition: organization, style: bracket.style ?? title.replace(/ \d+ kg$/, '') }),
+        } },
       };
-      updates.push({
+      if (winner) updates.push({
         id: uuid(`result:${fight.id}`), fight_id: fight.id, type: 'fight_end', fighter_name: winner.name,
         description: `${winner.name} won · ${method}${scoreA != null && scoreB != null ? ` · ${left.name} ${scoreA} — ${right.name} ${scoreB}` : ''}`,
       });
@@ -94,12 +108,22 @@ if (process.argv.includes('--publish')) {
   const client = createClient(env.VITE_SUPABASE_URL, env.FIGHT_CATALOG_SERVER_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  for (const [table, rows] of [['fighter', [...athletes.values()]], ['event', events], ['fight', fights], ['fight_event', updates]]) {
+  const writes = [
+    ['fighter', [...athletes.values()], additional],
+    ['event', events.filter(row => row.status === 'completed')],
+    ['event', events.filter(row => row.status === 'upcoming'), true],
+    ['fight', fights.filter(row => row.status === 'completed')],
+    ['fight', fights.filter(row => row.status === 'scheduled'), true],
+    ['fight_event', updates],
+  ];
+  for (const [table, rows, ignoreDuplicates = false] of writes) {
     for (let offset = 0; offset < rows.length; offset += 100) {
-      const { error } = await client.from(table).upsert(rows.slice(offset, offset + 100), { defaultToNull: false });
+      const { error } = await client.from(table).upsert(rows.slice(offset, offset + 100), {
+        defaultToNull: false, ignoreDuplicates,
+      });
       if (error) throw new Error(`Cannot import ${table} at row ${offset + 1}: ${error.message}`);
     }
   }
-  console.log('Published the Olympic wrestling archive.');
+  console.log(`Published the ${additional ? 'additional' : 'Olympic'} wrestling archive.`);
 }
 console.log(`${events.length} brackets, ${fights.length} bouts, ${athletes.size} athlete profiles.`);
