@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import { DISPLAY_TIER, verifyHistoricalFight } from '../src/lib/verification.js';
+import { olympicAppearances } from '../src/lib/olympicWrestling.js';
 
 test('the historical result keeps the bracket spelling while verifying linked athlete identities', () => {
   const match = {
@@ -16,4 +18,44 @@ test('the historical result keeps the bracket spelling while verifying linked at
   };
   const athletes = [{ id: 'athlete-a', name: 'Valeria Koblova' }, { id: 'athlete-b', name: 'Opponent' }];
   assert.equal(verifyHistoricalFight(match, { status: 'completed' }, athletes).tier, DISPLAY_TIER.VERIFIED_HISTORICAL);
+});
+
+test('Olympic histories separate score formats, walkovers, styles, and final standings', () => {
+  const events = [
+    { id: 'paris', organization: 'Olympics', discipline: 'Wrestling', date: '2024-08-09',
+      name: "Paris 2024 · Men's freestyle 57 kg" },
+    { id: 'london', organization: 'Olympics', discipline: 'Wrestling', date: '2012-08-09',
+      name: "London 2012 · Men's Greco-Roman 55 kg" },
+  ];
+  const bout = { status: 'completed', fighter_a_id: 'a', fighter_b_id: 'b', winner_id: 'a', fighter_b_name: 'Opponent' };
+  const history = olympicAppearances('a', [
+    { ...bout, event_id: 'paris', method: 'Victory by points', fighter_a_score: '4', fighter_b_score: '2',
+      statistics: { wrestling: { score_format: 'total', team_a: 'JPN' } } },
+    { ...bout, event_id: 'paris', method: 'Victory by walkover', fighter_a_score: '0', fighter_b_score: '0',
+      statistics: { wrestling: { score_format: 'total' } } },
+    { ...bout, event_id: 'london', method: 'Victory by fall', fighter_a_score: '1 / 2', fighter_b_score: '0 / 0',
+      statistics: { wrestling: { score_format: 'periods' } } },
+  ], events, { paris: { rows: [{ id: 'a', rank: 1, medal: 'Gold' }] } });
+  assert.equal(history.games, 2);
+  assert.equal(history.wins, 2);
+  assert.deepEqual(history.medals, ['Gold']);
+  assert.equal(history.appearances[0].team, 'JPN');
+  assert.deepEqual(history.styles.map(({ scored, periodMatches, walkovers }) => [scored, periodMatches, walkovers]),
+    [[1, 0, 1], [0, 1, 0]]);
+  assert.equal(history.styles[0].pointsFor, 4);
+  assert.equal(history.styles[1].falls, 1);
+});
+
+test('Olympic metadata covers 108 divisions with readable, non-duplicated standing rows', () => {
+  const metadata = JSON.parse(readFileSync(new URL('../src/data/olympicWrestlingMetadata.json', import.meta.url)));
+  assert.equal(Object.keys(metadata.standings).length, 108);
+  for (const division of Object.values(metadata.standings)) {
+    assert.match(division.source, /oldid=\d+/);
+    assert.equal(new Set(division.rows.map(row => row.id)).size, division.rows.length);
+    assert.ok(division.rows.some(row => row.medal === 'Gold'));
+  }
+  for (const data of Object.values(metadata.athletes)) {
+    assert.match(data.qid, /^Q\d+$/);
+    assert.ok(data.birth || data.height);
+  }
 });

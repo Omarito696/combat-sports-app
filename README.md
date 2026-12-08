@@ -60,6 +60,8 @@ Near the monthly cap, the scheduled run holds back one request per remaining UTC
 
 The Olympic wrestling importer uses the bracket snapshot in `scripts/data/olympic-wrestling.json`. Each division includes a pinned Wikipedia source revision. The snapshot contains normalized match facts from those articles and is shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). It excludes article prose, photos, and logos. The app retains links to the source revisions on match pages.
 
+The app also loads `src/data/olympicWrestlingMetadata.json` on demand. Its standings are normalized from the published Wikipedia division tables under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Its birth dates and heights come from referenced [CC0 Wikidata statements](https://www.wikidata.org/wiki/Wikidata:Licensing) linked through the wrestler's Wikipedia article. Conflicting values and imprecise birth dates are omitted. Medal placements come from the final standings, independently of the original bracket outcomes.
+
 Run `node scripts/import-paris-wrestling.js` to verify the archive without database writes. The **Import Paris 2024 wrestling archive** workflow publishes the historical divisions using stable event, athlete, match, and result IDs. Scores from older period-based brackets are shown by period. Walkovers may have no score. The archive records the outcomes in the source brackets, including original bouts where later medal reallocations changed the standings.
 
 ## Checks

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
@@ -13,17 +13,19 @@ import FighterAvatar from '@/components/shared/FighterAvatar';
 export default function Fighters() {
   const [discipline, setDiscipline] = useState(null);
   const [search, setSearch] = useState('');
+  const [term, setTerm] = useState('');
+  useEffect(() => {
+    const timer = setTimeout(() => setTerm(search.trim()), 250);
+    return () => clearTimeout(timer);
+  }, [search]);
 
-  const { data: fighters = [], isLoading } = useQuery({
-    queryKey: ['fighters'],
-    queryFn: () => base44.entities.Fighter.list('name', 200),
-  });
-
-  const filtered = fighters.filter(f => {
-    const dMatch = !discipline || f.discipline === discipline;
-    const sMatch = !search || f.name.toLowerCase().includes(search.toLowerCase()) ||
-      (f.nickname && f.nickname.toLowerCase().includes(search.toLowerCase()));
-    return dMatch && sMatch;
+  const { data: filtered = [], isLoading } = useQuery({
+    queryKey: ['fighter-directory', discipline, term],
+    queryFn: () => {
+      const criteria = discipline ? { discipline } : {};
+      return term ? base44.entities.Fighter.searchNames(term, criteria)
+        : base44.entities.Fighter.filter(criteria, 'name', 200);
+    },
   });
 
   return (
@@ -54,7 +56,7 @@ export default function Fighters() {
           {filtered.map(fighter => (
             <Link
               key={fighter.id}
-              to={`/fighters/${encodeURIComponent(fighter.name)}`}
+              to={`/fighters/${encodeURIComponent(fighter.name)}?id=${encodeURIComponent(fighter.id)}`}
               className="group rounded-xl border border-border/60 bg-card/50 p-4 transition-all duration-300 hover:border-primary/30 hover:bg-card/80 block"
             >
               <div className="flex items-start gap-3">
@@ -75,6 +77,7 @@ export default function Fighters() {
                 </div>
               </div>
 
+              {(fighter.organization !== 'Olympics' || fighter.discipline !== 'Wrestling') &&
               <div className="flex items-center gap-4 mt-4 pt-3 border-t border-border/50">
                 <div className="text-center flex-1">
                   <p className="text-lg font-bold text-green-400">{fighter.wins || 0}</p>
@@ -94,7 +97,7 @@ export default function Fighters() {
                     <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Rank</p>
                   </div>
                 )}
-              </div>
+              </div>}
 
               {fighter.nationality && (
                 <p className="text-[10px] text-muted-foreground mt-2">{fighter.nationality}</p>

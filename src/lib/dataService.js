@@ -141,7 +141,8 @@ export async function getFighterProfile(fighterName, fighterId) {
     || null;
 
   // 2. Wikipedia (for bio + wikidata_id only — not for record/stats)
-  const wikiData = await getWikipediaData(fighterName);
+  const wikiData = db?.organization === 'Olympics' && db.discipline === 'Wrestling'
+    ? null : await getWikipediaData(fighterName);
 
   // 3. TheSportsDB — only used if we have a stored thesportsdb_id (stable match)
   //    or if DB record is missing and we have a high-confidence name match

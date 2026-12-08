@@ -9,6 +9,8 @@ import DisciplineBadge from '@/components/shared/DisciplineBadge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { resolveFighterImage, fetchWikipediaPortrait, requiresUfcHeadshot } from '@/lib/fighterImage';
 import { format } from 'date-fns';
+import OlympicWrestlerProfile from '@/components/shared/OlympicWrestlerProfile';
+import { olympicAppearances } from '@/lib/olympicWrestling';
 
 function SourceLabel({ source }) {
   if (!source) return null;
@@ -99,7 +101,7 @@ function FighterHeroImage({ fighter }) {
     const { url } = resolveFighterImage(fighter);
     if (url) {
       setImgUrl(url);
-    } else if (!strict && name) {
+    } else if (!strict && fighter?.organization !== 'Olympics' && name) {
       fetchWikipediaPortrait(name).then(wikiUrl => setImgUrl(wikiUrl));
     }
   }, [fighter?.preferred_profile_image_url, fighter?.image_url, name, strict]);
@@ -153,7 +155,7 @@ export default function FighterProfile() {
     retry: 1,
   });
 
-  const { data: fights = [] } = useQuery({
+  const { data: fights = [], isLoading: fightsLoading } = useQuery({
     queryKey: ['fighter-fights', profile?.id, decodedName],
     queryFn: async () => {
       const groups = await Promise.all(['a', 'b'].flatMap(corner => [
@@ -164,12 +166,26 @@ export default function FighterProfile() {
         .sort((a, b) => String(b.created_date).localeCompare(String(a.created_date)));
     },
   });
+  const olympicWrestler = profile?.discipline === 'Wrestling' && profile.organization === 'Olympics';
+  const olympicEventIds = [...new Set(fights.map(fight => fight.event_id).filter(Boolean))].sort();
+  const { data: olympicEvents = [], isLoading: olympicEventsLoading } = useQuery({
+    queryKey: ['olympic-appearances', olympicEventIds],
+    enabled: olympicWrestler && olympicEventIds.length > 0,
+    queryFn: () => base44.entities.Event.byIds(olympicEventIds),
+  });
+  const { data: olympicData } = useQuery({
+    queryKey: ['olympic-wrestling-metadata'],
+    enabled: olympicWrestler,
+    queryFn: () => import('../data/olympicWrestlingMetadata.json').then(module => module.default),
+  });
+  const olympicHistory = olympicWrestler
+    ? olympicAppearances(profile.id, fights, olympicEvents, olympicData?.standings) : null;
   const titleFightWins = fights.filter(fight => fight.is_title_fight && fight.status === 'completed'
     && (fight.winner_id ? fight.winner_id === profile?.id : fight.winner_name === decodedName));
 
   const TABS = [
     { id: 'overview', label: 'Overview' },
-    { id: 'fights', label: `Fights (${fights.length})` },
+    { id: 'fights', label: `${olympicWrestler ? 'Matches' : 'Fights'} (${fights.length})` },
     { id: 'news', label: 'News' },
     { id: 'videos', label: 'Videos' },
   ];
@@ -233,7 +249,7 @@ export default function FighterProfile() {
                 </div>
               )}
             </div>
-          ) : <p className="mt-3 text-xs text-muted-foreground">Career record unavailable</p>}
+          ) : !olympicWrestler && <p className="mt-3 text-xs text-muted-foreground">Career record unavailable</p>}
           {/* Data source badges */}
           <div className="flex items-center gap-1.5 mt-3 flex-wrap">
             <span className="text-[10px] text-muted-foreground">Sources:</span>
@@ -283,6 +299,8 @@ export default function FighterProfile() {
       {/* Overview */}
       {activeTab === 'overview' && (
         <div className="space-y-4">
+          {olympicHistory && ((fightsLoading || olympicEventsLoading) ? <Skeleton className="h-40 rounded-xl" />
+            : <OlympicWrestlerProfile history={olympicHistory} biography={olympicData?.athletes[profile.id]} />)}
           {titleFightWins.length > 0 && (
             <section className="rounded-xl border border-border/40 bg-card/40 p-4">
               <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Recorded Title Fight Wins</h2>
@@ -304,7 +322,7 @@ export default function FighterProfile() {
               </div>
               <p className="text-sm leading-relaxed text-foreground/80">{profile.biography}</p>
             </div>
-          ) : (
+          ) : !olympicWrestler && (
             <NoLiveData message="Biography not available from any connected source." />
           )}
         </div>
@@ -329,7 +347,9 @@ export default function FighterProfile() {
                 </span>
                 <div className="flex-1">
                   <p className="text-sm font-semibold">{opponent}</p>
-                  {fight.method && <p className="text-xs text-muted-foreground">{fight.method} · R{fight.finish_round}</p>}
+                  {fight.method && <p className="text-xs text-muted-foreground">
+                    {fight.method}{fight.finish_round != null && ` · R${fight.finish_round}`}
+                  </p>}
                 </div>
                 <DisciplineBadge discipline={fight.discipline} />
               </Link>
