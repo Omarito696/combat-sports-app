@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
 
-export default function OlympicWrestlerProfile({ history, biography }) {
+export default function OlympicWrestlerProfile({ history, biography, worlds = false }) {
   return (
-    <section className="space-y-4" aria-label="Olympic wrestling history">
+    <section className="space-y-4" aria-label={worlds ? 'World Championships history' : 'Olympic wrestling history'}>
       <div className="rounded-xl border p-4">
-        <h2 className="font-semibold">Olympic record in this archive</h2>
-        <p className="mt-2 text-sm">{history.games} Games · {history.wins} wins · {history.losses} losses</p>
+        <h2 className="font-semibold">{worlds ? 'World Championships' : 'Olympic'} record in this archive</h2>
+        <p className="mt-2 text-sm">{history.games} {worlds ? 'editions' : 'Games'} · {history.wins} wins · {history.losses} losses</p>
         {history.medals.length > 0 && <p className="mt-2 text-sm">
           {['Gold', 'Silver', 'Bronze'].map(medal => [
             medal, history.medals.filter(value => value === medal).length,

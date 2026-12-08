@@ -9,7 +9,16 @@ export function olympicDivision(event) {
   return style ? { city, year, style, weight } : null;
 }
 
-export function olympicAppearances(athleteId, fights, events, standings = {}) {
+export function worldsDivision(event) {
+  if (event?.organization !== 'UWW' || event.discipline !== 'Wrestling') return null;
+  const match = /^(\d{4}) UWW Worlds · (.+?) (\d+ kg)$/i.exec(event.name);
+  if (!match) return null;
+  const [, year, label, weight] = match;
+  const style = olympicStyles.find(value => value.toLowerCase() === label.toLowerCase());
+  return style ? { city: event.location?.split(',')[0] ?? 'World Championships', year, style, weight } : null;
+}
+
+export function olympicAppearances(athleteId, fights, events, standings = {}, readDivision = olympicDivision) {
   const eventMap = new Map(events.map(event => [event.id, event]));
   const entries = new Map();
   const byStyle = new Map();
@@ -17,7 +26,7 @@ export function olympicAppearances(athleteId, fights, events, standings = {}) {
   let losses = 0;
   for (const fight of fights) {
     const event = eventMap.get(fight.event_id);
-    const division = olympicDivision(event);
+    const division = readDivision(event);
     if (!division || fight.status !== 'completed') continue;
     const side = fight.fighter_a_id === athleteId ? 'a' : fight.fighter_b_id === athleteId ? 'b' : null;
     if (!side || !fight.winner_id) continue;

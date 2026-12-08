@@ -1,0 +1,96 @@
+import { createServer } from 'node:http';
+import { pathToFileURL } from 'node:url';
+
+const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const phases = new Set(['waiting', 'wrestling', 'break', 'finished']);
+const nonnegative = value => Number.isInteger(value) && value >= 0 ? value : null;
+const side = value => ['a', 'b'].includes(value) ? value : null;
+const label = value => typeof value === 'string' ? value.slice(0, 140) : null;
+
+export function createWrestlingLiveRelay({ load, now = Date.now, pollMs = 2000 }) {
+  let bouts = new Map();
+  let connected = false;
+  let loading = false;
+  let lastSuccess = 0;
+  async function refresh() {
+    if (loading) return;
+    loading = true;
+    try {
+      const snapshot = await load();
+      if (!Array.isArray(snapshot?.bouts)) throw new Error('Invalid wrestling feed snapshot.');
+      const latest = new Map();
+      for (const bout of snapshot.bouts) {
+        if (uuid.test(bout?.id ?? '') && phases.has(bout.phase)) latest.set(bout.id, bout);
+      }
+      bouts = latest;
+      lastSuccess = now();
+      connected = true;
+    } catch {
+      connected = false;
+    } finally {
+      loading = false;
+    }
+  }
+
+  const server = createServer((req, res) => {
+    const request = URL.parse(req.url, 'http://localhost');
+    const id = request?.searchParams.get('fight');
+    const bout = uuid.test(id ?? '') ? bouts.get(id) : undefined;
+    if (req.method !== 'GET' || request?.pathname !== '/api/wrestling-live' || !bout) {
+      res.writeHead(404).end();
+      return;
+    }
+    const currentTime = now();
+    const observed = Date.parse(bout.updatedAt);
+    const active = connected && currentTime - lastSuccess < 15_000 && Number.isFinite(observed)
+      && currentTime - observed < 30_000 && observed - currentTime < 5000;
+    const seconds = nonnegative(bout.clockRemaining);
+    const offset = bout.phase === 'wrestling' && bout.running === true
+      ? Math.max(0, Math.floor((currentTime - observed) / 1000)) : 0;
+    const final = bout.phase === 'finished';
+    const points = active || final ? { a: nonnegative(bout.points?.a), b: nonnegative(bout.points?.b) } : null;
+    const cautions = active || final ? { a: nonnegative(bout.cautions?.a), b: nonnegative(bout.cautions?.b) } : null;
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify({
+      connected: active,
+      phase: bout.phase,
+      period: active || final ? nonnegative(bout.period) : null,
+      clockRemaining: active && !final && seconds != null ? Math.max(0, seconds - offset) : null,
+      points,
+      cautions,
+      actions: (active || final) && Array.isArray(bout.actions) ? bout.actions.slice(-20).map(action => ({
+        period: nonnegative(action?.period), side: side(action?.side), label: label(action?.label),
+        clockRemaining: nonnegative(action?.clockRemaining), points: nonnegative(action?.points),
+      })) : [],
+      result: final ? { winner: side(bout.result?.winner), method: label(bout.result?.method),
+        official: bout.result?.official === true } : null,
+    }));
+  });
+  let timer;
+  server.once('listening', () => {
+    void refresh();
+    timer = setInterval(refresh, pollMs);
+    timer.unref();
+  });
+  server.once('close', () => clearInterval(timer));
+  return { server, refresh };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const url = URL.parse(process.env.WRESTLING_LIVE_FEED_URL ?? '');
+  if (url?.protocol !== 'https:') throw new Error('Set WRESTLING_LIVE_FEED_URL to an authorized HTTPS source adapter.');
+  const token = process.env.WRESTLING_LIVE_FEED_TOKEN;
+  const { server } = createWrestlingLiveRelay({
+    async load() {
+      const res = await fetch(url, {
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        signal: AbortSignal.timeout(3000),
+        redirect: 'error',
+      });
+      if (!res.ok) throw new Error('Wrestling feed unavailable.');
+      return res.json();
+    },
+  });
+  server.listen(3003, '127.0.0.1');
+  for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => server.close());
+}

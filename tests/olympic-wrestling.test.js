@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { DISPLAY_TIER, verifyHistoricalFight } from '../src/lib/verification.js';
-import { olympicAppearances } from '../src/lib/olympicWrestling.js';
+import { olympicAppearances, worldsDivision } from '../src/lib/olympicWrestling.js';
 
 test('the historical result keeps the bracket spelling while verifying linked athlete identities', () => {
   const match = {
@@ -75,4 +75,17 @@ test('additional wrestling snapshots separate announced matchups from recorded r
       }
     }
   }
+});
+
+test('World Championships standings track all editions without affecting Olympic records', () => {
+  const standings = JSON.parse(readFileSync(new URL('../src/data/worldWrestlingStandings.json', import.meta.url)));
+  assert.equal(Object.keys(standings).length, 102);
+  for (const { rows, source } of Object.values(standings)) {
+    assert.match(source, /oldid=\d+/);
+    assert.ok(rows.some(row => row.medal === 'Gold'));
+    assert.equal(new Set(rows.map(row => row.id)).size, rows.length);
+  }
+  const event = { organization: 'UWW', discipline: 'Wrestling', name: "2024 UWW Worlds · Women's freestyle 59 kg",
+    location: 'Tirana, Albania' };
+  assert.deepEqual(worldsDivision(event), { city: 'Tirana', year: '2024', style: "Women's freestyle", weight: '59 kg' });
 });

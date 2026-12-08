@@ -70,6 +70,14 @@ Run `node scripts/import-paris-wrestling.js` to verify the archive without datab
 
 Run `node scripts/import-paris-wrestling.js --additional` to validate this snapshot. Choose **additional** when dispatching the wrestling import workflow to publish these records. The importer preserves existing linked athlete profiles and publishes result entries only for completed matches.
 
+The World Championships standings for 2022–2025 come from pinned Wikipedia division tables under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). They load separately from the match snapshots and link to their own source revisions.
+
+### Wrestling live ticker
+
+`node --test tests/wrestling-live-ticker.test.js` replays a sample match through the local relay to the rendered ticker. For a real event, connect an authorized source adapter to `WRESTLING_LIVE_FEED_URL`, set `WRESTLING_LIVE_FEED_TOKEN` server-side if required, then run `node server/wrestling-live-relay.js`. The relay polls one HTTPS endpoint for the card, and the app uses its own origin's `/api/wrestling-live` route. Vite proxies that path to port 3003. Enable the frontend with `VITE_WRESTLING_LIVE_ENABLED=true` only after the feed is configured.
+
+The source adapter returns JSON with a `bouts` array. Each entry uses the app's bout UUID as `id`, an ISO timestamp in `updatedAt`, and a `phase` of `waiting`, `wrestling`, `break`, or `finished`. When supplied, `period` and `clockRemaining` are numeric, `running` indicates a running countdown, and `points` and `cautions` use corner keys `a` and `b`. Action rows may carry `period`, `side`, `label`, `clockRemaining`, and `points`. A finished entry uses `result.winner`, `result.method`, and `result.official`. Leave unknown fields empty. The relay hides stale live clocks and distinguishes provisional results from official ones.
+
 ## Checks
 
 - `npm test`: simulation persistence and prevention of simulated writes through the real adapter.
