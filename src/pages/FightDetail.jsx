@@ -10,6 +10,8 @@ import DisciplineBadge from '@/components/shared/DisciplineBadge';
 import StatusBadge from '@/components/shared/StatusBadge';
 import BoutStatistics from '@/components/shared/BoutStatistics';
 import UfcLiveTicker from '@/components/shared/UfcLiveTicker';
+import OlympicMatchStats from '@/components/shared/OlympicMatchStats';
+import { olympicDivision } from '@/lib/olympicWrestling';
 import { fightOutcome } from '@/lib/fightOutcome';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -159,6 +161,15 @@ export default function FightDetail() {
         && !query.state.data?.some(entry => entry.type === 'fight_end') ? 5000 : false;
     },
   });
+  const wrestlingMatch = Boolean(fight?.statistics?.wrestling);
+  const { data: olympicMeetings = [] } = useQuery({
+    queryKey: ['olympic-meetings', fight?.fighter_a_id, fight?.fighter_b_id],
+    enabled: wrestlingMatch && Boolean(fight?.fighter_a_id && fight?.fighter_b_id),
+    queryFn: async () => (await Promise.all([
+      base44.entities.Fight.filter({ fighter_a_id: fight.fighter_a_id, fighter_b_id: fight.fighter_b_id }),
+      base44.entities.Fight.filter({ fighter_a_id: fight.fighter_b_id, fighter_b_id: fight.fighter_a_id }),
+    ])).flat().filter(match => match.statistics?.wrestling && match.status === 'completed'),
+  });
 
   useEffect(() => {
     base44.auth.me().then(u => setIsAdmin(u?.role === 'admin')).catch(() => {});
@@ -275,7 +286,7 @@ export default function FightDetail() {
         </div>
 
         {/* Scorecards */}
-        {isCompleted && (fight.fighter_a_score || fight.fighter_b_score) && (
+        {isCompleted && !wrestlingMatch && (fight.fighter_a_score || fight.fighter_b_score) && (
           <div className="mt-4 pt-4 border-t border-border/40">
             <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground text-center mb-2">
               {fight.statistics?.wrestling?.score_format === 'periods' ? 'Points by period'
@@ -294,6 +305,8 @@ export default function FightDetail() {
           </div>
         )}
       </div>
+      {wrestlingMatch && <OlympicMatchStats fight={fight} division={olympicDivision(event)}
+        earlierMatches={olympicMeetings.filter(match => match.id !== fight.id)} />}
 
       {/* Fighter Stats Comparison */}
       {(fighterA || fighterB) && (

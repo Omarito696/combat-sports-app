@@ -8,12 +8,16 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { categorizeEvents } from '@/lib/dataGating';
 import { fightAthleteKeys, loadEventFights, loadFightAthletes } from '@/lib/catalogRelations';
+import { olympicDivision, olympicStyles } from '@/lib/olympicWrestling';
 
 const STATUS_TABS = ['all', 'upcoming', 'live', 'completed'];
 
 export default function Events() {
   const [discipline, setDiscipline] = useState(null);
   const [statusTab, setStatusTab] = useState('all');
+  const [gamesEdition, setGamesEdition] = useState('');
+  const [wrestlingStyle, setWrestlingStyle] = useState('');
+  const [weight, setWeight] = useState('');
 
   const { data: eventsRaw = [], isLoading: eventsLoading } = useQuery({
     queryKey: ['events-index', discipline, statusTab],
@@ -23,7 +27,19 @@ export default function Events() {
     }, '-date', 150),
   });
 
-  const eventIds = eventsRaw.map(event => event.id);
+  const olympicDivisions = eventsRaw.map(olympicDivision).filter(Boolean);
+  const editions = [...new Set(olympicDivisions.map(division => division.year))].sort().reverse();
+  const weights = [...new Set(olympicDivisions
+    .filter(division => (!gamesEdition || division.year === gamesEdition)
+      && (!wrestlingStyle || division.style === wrestlingStyle))
+    .map(division => division.weight))].sort((a, b) => parseInt(a) - parseInt(b));
+  const filteredEvents = discipline === 'Wrestling' && (gamesEdition || wrestlingStyle || weight)
+    ? eventsRaw.filter(event => {
+      const division = olympicDivision(event);
+      return division && (!gamesEdition || division.year === gamesEdition)
+        && (!wrestlingStyle || division.style === wrestlingStyle) && (!weight || division.weight === weight);
+    }) : eventsRaw;
+  const eventIds = filteredEvents.map(event => event.id);
   const { data: fights = [], isLoading: fightsLoading } = useQuery({
     queryKey: ['event-fights-index', eventIds],
     queryFn: () => loadEventFights(eventIds),
@@ -40,7 +56,7 @@ export default function Events() {
   const isLoading = eventsLoading || fightsLoading || fightersLoading;
 
   // Categorize all events through verification
-  const { verified, partial, needsReview } = categorizeEvents(eventsRaw, fights, fighters);
+  const { verified, partial, needsReview } = categorizeEvents(filteredEvents, fights, fighters);
   const allDisplayable = [...verified, ...partial, ...needsReview];
 
   // Build lookup for fast tier access
@@ -63,6 +79,23 @@ export default function Events() {
       </div>
 
       <DisciplineFilter selected={discipline} onSelect={setDiscipline} />
+      {discipline === 'Wrestling' && editions.length > 0 && <div className="flex flex-wrap gap-2">
+        <select aria-label="Olympic edition" className="rounded border bg-card p-2 text-sm"
+          value={gamesEdition} onChange={event => { setGamesEdition(event.target.value); setWeight(''); }}>
+          <option value="">All Games</option>
+          {editions.map(year => <option key={year}>{year}</option>)}
+        </select>
+        <select aria-label="Wrestling style" className="rounded border bg-card p-2 text-sm"
+          value={wrestlingStyle} onChange={event => { setWrestlingStyle(event.target.value); setWeight(''); }}>
+          <option value="">All styles</option>
+          {olympicStyles.map(style => <option key={style}>{style}</option>)}
+        </select>
+        <select aria-label="Wrestling weight class" className="rounded border bg-card p-2 text-sm"
+          value={weight} onChange={event => setWeight(event.target.value)}>
+          <option value="">All weights</option>
+          {weights.map(value => <option key={value}>{value}</option>)}
+        </select>
+      </div>}
 
       <div className="flex items-center gap-1 bg-muted/50 rounded-lg p-1 w-fit">
         {STATUS_TABS.map(tab => (

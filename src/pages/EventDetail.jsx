@@ -9,9 +9,12 @@ import StatusBadge from '@/components/shared/StatusBadge';
 import EmptyState from '@/components/shared/EmptyState';
 import { Skeleton } from '@/components/ui/skeleton';
 import { categorizeFights } from '@/lib/dataGating';
+import { olympicDivision } from '@/lib/olympicWrestling';
+import { useState } from 'react';
 
 export default function EventDetail() {
   const { id } = useParams();
+  const [selectedAthlete, setSelectedAthlete] = useState('');
 
   const { data: event, isLoading: eventLoading } = useQuery({
     queryKey: ['event', id],
@@ -20,6 +23,12 @@ export default function EventDetail() {
       return events[0] ?? null;
     },
     refetchInterval: query => query.state.data?.status === 'live' ? 30000 : false,
+  });
+  const division = olympicDivision(event);
+  const { data: olympicData } = useQuery({
+    queryKey: ['olympic-wrestling-metadata'],
+    enabled: Boolean(division),
+    queryFn: () => import('../data/olympicWrestlingMetadata.json').then(module => module.default),
   });
 
   const { data: fights = [], isLoading: fightsLoading } = useQuery({
@@ -64,10 +73,13 @@ export default function EventDetail() {
   const earlyPrelims = displayableFights.filter(({ fight }) => fight.card_section === 'early_prelims');
   const prelimCard = displayableFights.filter(row => !mainCard.includes(row) && !earlyPrelims.includes(row));
   const quarantinedCount = fights.filter(fight => fight.status !== 'cancelled').length - displayableFights.length;
-  const wrestlingStages = event.discipline === 'Wrestling' && event.organization === 'Olympics';
+  const wrestlingStages = Boolean(division);
+  const standings = olympicData?.standings[id];
+  const filterAthlete = fighters.some(fighter => fighter.id === selectedAthlete) ? selectedAthlete : '';
   const matchesByStage = new Map();
   if (wrestlingStages) {
     for (const match of displayableFights) {
+      if (filterAthlete && ![match.fight.fighter_a_id, match.fight.fighter_b_id].includes(filterAthlete)) continue;
       const label = match.fight.card_section || 'Matches';
       if (!matchesByStage.has(label)) matchesByStage.set(label, []);
       matchesByStage.get(label).push(match);
@@ -116,7 +128,8 @@ export default function EventDetail() {
           <div className="flex flex-wrap items-center gap-4 mt-3 text-sm text-muted-foreground">
             <span className="flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5" />
-              {format(new Date(event.date), 'EEEE, MMMM d, yyyy · h:mm a')}
+              {format(new Date(wrestlingStages ? `${event.date.slice(0, 10)}T12:00:00` : event.date),
+                wrestlingStages ? 'EEEE, MMMM d, yyyy' : 'EEEE, MMMM d, yyyy · h:mm a')}
             </span>
             {event.location && (
               <span className="flex items-center gap-1.5">
@@ -141,6 +154,31 @@ export default function EventDetail() {
           </div>
         </div>
       )}
+
+      {standings && <details className="rounded-xl border p-4" open>
+        <summary className="cursor-pointer font-semibold">Final standings</summary>
+        <table className="mt-3 w-full text-left text-sm">
+          <thead><tr><th scope="col">Place</th><th scope="col">Wrestler</th><th scope="col">Team</th></tr></thead>
+          <tbody>{standings.rows.map(row => <tr key={row.id} className="border-t">
+            <td className="py-1.5">{row.medal ?? row.rank}</td>
+            <td><Link className="hover:underline" to={`/fighters/${encodeURIComponent(row.name)}?id=${row.id}`}>
+              {row.name}
+            </Link></td>
+            <td>{row.team}</td>
+          </tr>)}</tbody>
+        </table>
+        <a className="mt-2 inline-block text-sm text-primary underline" href={standings.source}
+          target="_blank" rel="noreferrer">Standings source</a>
+      </details>}
+      {wrestlingStages && fighters.length > 0 && <label className="flex items-center gap-3 text-sm">
+        Wrestler’s path
+        <select value={filterAthlete} onChange={event => setSelectedAthlete(event.target.value)}
+          className="rounded border bg-card p-2">
+          <option value="">All wrestlers</option>
+          {[...fighters].sort((a, b) => a.name.localeCompare(b.name)).map(fighter =>
+            <option key={fighter.id} value={fighter.id}>{fighter.name}</option>)}
+        </select>
+      </label>}
 
       {/* Fight Card */}
       {displayableFights.length > 0 ? (
