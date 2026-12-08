@@ -59,3 +59,20 @@ test('Olympic metadata covers 108 divisions with readable, non-duplicated standi
     assert.ok(data.birth || data.height);
   }
 });
+
+test('additional wrestling snapshots separate announced matchups from recorded results', () => {
+  const archive = JSON.parse(readFileSync(new URL('../scripts/data/additional-wrestling.json', import.meta.url)));
+  assert.deepEqual([...new Set(archive.map(event => event.organization))], ['UWW', 'NCAA', 'RAF']);
+  for (const event of archive) {
+    assert.match(event.source, /oldid=\d+/);
+    for (const [, left, right, a, b, winner, method] of event.bouts) {
+      assert.notEqual(left.key, right.key);
+      if (event.status === 'upcoming') {
+        assert.deepEqual([a, b, winner, method], [null, null, null, null]);
+      } else {
+        assert.ok(winner === 0 || winner === 1);
+        assert.ok(method);
+      }
+    }
+  }
+});

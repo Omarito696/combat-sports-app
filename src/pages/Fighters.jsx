@@ -77,7 +77,8 @@ export default function Fighters() {
                 </div>
               </div>
 
-              {(fighter.organization !== 'Olympics' || fighter.discipline !== 'Wrestling') &&
+              {(fighter.discipline !== 'Wrestling' || fighter.record_source_url ||
+                [fighter.wins, fighter.losses, fighter.draws].some(value => value != null)) &&
               <div className="flex items-center gap-4 mt-4 pt-3 border-t border-border/50">
                 <div className="text-center flex-1">
                   <p className="text-lg font-bold text-green-400">{fighter.wins || 0}</p>
