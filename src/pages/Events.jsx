@@ -7,6 +7,7 @@ import EmptyState from '@/components/shared/EmptyState';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { categorizeEvents } from '@/lib/dataGating';
+import { fightAthleteKeys, loadEventFights, loadFightAthletes } from '@/lib/catalogRelations';
 
 const STATUS_TABS = ['all', 'upcoming', 'live', 'completed'];
 
@@ -15,26 +16,25 @@ export default function Events() {
   const [statusTab, setStatusTab] = useState('all');
 
   const { data: eventsRaw = [], isLoading: eventsLoading } = useQuery({
-    queryKey: ['events'],
-    queryFn: () => base44.entities.Event.list('-date', 100),
+    queryKey: ['events-index', discipline, statusTab],
+    queryFn: () => base44.entities.Event.filter({
+      ...(discipline && { discipline }),
+      ...(statusTab !== 'all' && { status: statusTab }),
+    }, '-date', 150),
   });
 
+  const eventIds = eventsRaw.map(event => event.id);
   const { data: fights = [], isLoading: fightsLoading } = useQuery({
-    queryKey: ['all-fights-events-page'],
-    queryFn: () => base44.entities.Fight.list('order', 100),
+    queryKey: ['event-fights-index', eventIds],
+    queryFn: () => loadEventFights(eventIds),
+    enabled: eventIds.length > 0,
   });
 
-  const fighterIds = [...new Set(fights.flatMap(fight => [fight.fighter_a_id, fight.fighter_b_id]).filter(Boolean))].sort();
-  const legacyNames = [...new Set(fights.flatMap(fight => [
-    !fight.fighter_a_id && fight.fighter_a_name, !fight.fighter_b_id && fight.fighter_b_name,
-  ]).filter(Boolean))].sort();
+  const athleteKeys = fightAthleteKeys(fights);
   const { data: fighters = [], isLoading: fightersLoading } = useQuery({
-    queryKey: ['fighters-events-page', fighterIds, legacyNames],
-    enabled: fighterIds.length > 0 || legacyNames.length > 0,
-    queryFn: async () => (await Promise.all([
-      base44.entities.Fighter.byIds(fighterIds),
-      ...legacyNames.map(name => base44.entities.Fighter.filter({ name }, 'name', 1)),
-    ])).flat(),
+    queryKey: ['fighters-events-page', athleteKeys],
+    enabled: athleteKeys.ids.length > 0 || athleteKeys.names.length > 0,
+    queryFn: () => loadFightAthletes(athleteKeys),
   });
 
   const isLoading = eventsLoading || fightsLoading || fightersLoading;

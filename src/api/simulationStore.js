@@ -6,7 +6,8 @@ export function createSimulationEntities(storage, tables) {
   function save(data) { storage.setItem(SIMULATION_KEY, JSON.stringify(data)); }
   return Object.fromEntries(Object.keys(tables).map(name => {
     const filter = async (criteria = {}, sort = 'created_date', limit = 100) => {
-      const rows = (load()[name] || []).filter(row => Object.entries(criteria).every(([k,v]) => row[k] === v));
+      const rows = (load()[name] || []).filter(row => Object.entries(criteria)
+        .every(([key, value]) => Array.isArray(value) ? value.includes(row[key]) : row[key] === value));
       const descending = sort.startsWith('-'); const field = sort.replace(/^-/, '');
       rows.sort((a,b) => (a[field] > b[field] ? 1 : a[field] < b[field] ? -1 : 0) * (descending ? -1 : 1));
       return rows.slice(0, limit);

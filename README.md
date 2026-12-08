@@ -56,6 +56,12 @@ After the December quota resets on January 1 at 00:00 UTC, use the UFCalendar ev
 
 Near the monthly cap, the scheduled run holds back one request per remaining UTC day for schedule discovery. It refreshes card details when quota permits, prioritizing a live or recently completed event.
 
+## Olympic wrestling archive
+
+The Olympic wrestling importer uses the bracket snapshot in `scripts/data/olympic-wrestling.json`. Each division includes a pinned Wikipedia source revision. The snapshot contains normalized match facts from those articles and is shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). It excludes article prose, photos, and logos. The app retains links to the source revisions on match pages.
+
+Run `node scripts/import-paris-wrestling.js` to verify the archive without database writes. The **Import Paris 2024 wrestling archive** workflow publishes the historical divisions using stable event, athlete, match, and result IDs. Scores from older period-based brackets are shown by period. Walkovers may have no score. The archive records the outcomes in the source brackets, including original bouts where later medal reallocations changed the standings.
+
 ## Checks
 
 - `npm test`: simulation persistence and prevention of simulated writes through the real adapter.
