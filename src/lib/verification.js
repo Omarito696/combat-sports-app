@@ -153,7 +153,6 @@ export function verifyUpcomingFight(fight, event, fighters, allFights = []) {
  */
 export function verifyHistoricalFight(fight, event, fighters) {
   const issues = [];
-  const fighterMap = Object.fromEntries(fighters.map(f => [f.name.toLowerCase(), f]));
 
   if (!event) {
     return { tier: DISPLAY_TIER.QUARANTINED_UNVERIFIED, valid: false, issues: ['No associated event'], displayable: false };
@@ -172,12 +171,14 @@ export function verifyHistoricalFight(fight, event, fighters) {
   }
 
   // Fighter check
-  if (!fighterMap[fight.fighter_a_name?.toLowerCase()]) issues.push(`Fighter "${fight.fighter_a_name}" not in database`);
-  if (!fighterMap[fight.fighter_b_name?.toLowerCase()]) issues.push(`Fighter "${fight.fighter_b_name}" not in database`);
+  const a = fighters.find(fighter => fight.fighter_a_id
+    ? fighter.id === fight.fighter_a_id : fighter.name.toLowerCase() === fight.fighter_a_name?.toLowerCase());
+  const b = fighters.find(fighter => fight.fighter_b_id
+    ? fighter.id === fight.fighter_b_id : fighter.name.toLowerCase() === fight.fighter_b_name?.toLowerCase());
+  if (!a) issues.push(`Fighter "${fight.fighter_a_name}" not in database`);
+  if (!b) issues.push(`Fighter "${fight.fighter_b_name}" not in database`);
 
   // Fighter record plausibility
-  const a = fighterMap[fight.fighter_a_name?.toLowerCase()];
-  const b = fighterMap[fight.fighter_b_name?.toLowerCase()];
   if (a) {
     const pa = isRecordPlausible(a);
     if (!pa.plausible) issues.push(`Fighter A record issue: ${pa.reason}`);
