@@ -305,7 +305,7 @@ export default function FightDetail() {
           </div>
         )}
       </div>
-      {wrestlingMatch && <OlympicMatchStats fight={fight} division={olympicDivision(event)}
+      {wrestlingMatch && isCompleted && <OlympicMatchStats fight={fight} division={olympicDivision(event)}
         earlierMatches={olympicMeetings.filter(match => match.id !== fight.id)} />}
 
       {/* Fighter Stats Comparison */}
@@ -337,6 +337,9 @@ export default function FightDetail() {
       {fight.result_source_type === 'wikipedia' && fight.result_source_url && <a
         className="text-xs text-muted-foreground hover:underline" href={fight.result_source_url}
         target="_blank" rel="noreferrer">Result source · Wikipedia</a>}
+      {!fight.result_source_url && fight.card_source_type === 'wikipedia' && fight.card_source_url && <a
+        className="text-xs text-muted-foreground hover:underline" href={fight.card_source_url}
+        target="_blank" rel="noreferrer">Matchup source · Wikipedia</a>}
 
       {/* Live Commentary Section */}
       <section>

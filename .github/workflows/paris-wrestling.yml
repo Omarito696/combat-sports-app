@@ -2,6 +2,14 @@ name: Import Paris 2024 wrestling archive
 
 on:
   workflow_dispatch:
+    inputs:
+      archive:
+        description: Which wrestling archive to publish
+        type: choice
+        options:
+          - olympics
+          - additional
+        default: olympics
 
 permissions:
   contents: read
@@ -23,4 +31,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: node scripts/import-paris-wrestling.js --publish
+      - env:
+          WRESTLING_ARCHIVE: ${{ inputs.archive }}
+        run: |
+          if [ "$WRESTLING_ARCHIVE" = additional ]; then
+            node scripts/import-paris-wrestling.js --publish --additional
+          else
+            node scripts/import-paris-wrestling.js --publish
+          fi

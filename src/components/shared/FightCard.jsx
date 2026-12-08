@@ -114,7 +114,8 @@ export default function FightCard({ fight, event, verificationTier, fighters = [
         {!isCompleted && event?.date && (
           <div className="mt-3 pt-3 border-t border-border/40 flex items-center justify-center gap-1.5">
             <Clock className="w-3.5 h-3.5 text-muted-foreground" />
-            <p className="text-xs text-muted-foreground">{format(parseISO(event.date), 'MMM d, yyyy · h:mm a')}</p>
+            <p className="text-xs text-muted-foreground">{format(parseISO(event.date),
+              /^\d{4}-\d{2}-\d{2}$/.test(event.date) ? 'MMM d, yyyy' : 'MMM d, yyyy · h:mm a')}</p>
           </div>
         )}
 

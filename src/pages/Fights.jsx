@@ -89,7 +89,8 @@ export default function Fights() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {filtered.map(f => {
             const tier = fightTiers[f.id];
-            return <FightCard key={f.id} fight={f} verificationTier={tier} fighters={fighters} />;
+            return <FightCard key={f.id} fight={f} event={events.find(event => event.id === f.event_id)}
+              verificationTier={tier} fighters={fighters} />;
           })}
         </div>
       ) : (
