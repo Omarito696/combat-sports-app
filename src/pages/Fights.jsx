@@ -7,6 +7,7 @@ import EmptyState from '@/components/shared/EmptyState';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { categorizeFights } from '@/lib/dataGating';
+import { fightAthleteKeys, loadFightAthletes } from '@/lib/catalogRelations';
 
 const STATUS_TABS = ['all', 'scheduled', 'live', 'completed'];
 
@@ -15,21 +16,28 @@ export default function Fights() {
   const [statusTab, setStatusTab] = useState('all');
 
   const { data: fightsRaw = [], isLoading: fightsLoading } = useQuery({
-    queryKey: ['fights'],
-    queryFn: () => base44.entities.Fight.list('-created_date', 100),
+    queryKey: ['fights-index', discipline, statusTab],
+    queryFn: () => base44.entities.Fight.filter({
+      ...(discipline && { discipline }),
+      ...(statusTab !== 'all' && { status: statusTab }),
+    }, '-created_date', 100),
   });
 
-  const { data: events = [] } = useQuery({
-    queryKey: ['events'],
-    queryFn: () => base44.entities.Event.list('name', 50),
+  const eventIds = [...new Set(fightsRaw.map(fight => fight.event_id).filter(Boolean))].sort();
+  const { data: events = [], isLoading: eventsLoading } = useQuery({
+    queryKey: ['fights-index-events', eventIds],
+    enabled: eventIds.length > 0,
+    queryFn: () => base44.entities.Event.byIds(eventIds),
   });
 
-  const { data: fighters = [] } = useQuery({
-    queryKey: ['fighters'],
-    queryFn: () => base44.entities.Fighter.list('name', 100),
+  const athleteKeys = fightAthleteKeys(fightsRaw);
+  const { data: fighters = [], isLoading: fightersLoading } = useQuery({
+    queryKey: ['fights-index-athletes', athleteKeys],
+    enabled: athleteKeys.ids.length > 0 || athleteKeys.names.length > 0,
+    queryFn: () => loadFightAthletes(athleteKeys),
   });
 
-  const isLoading = fightsLoading;
+  const isLoading = fightsLoading || eventsLoading || fightersLoading;
 
   // Categorize all fights through verification
   const { verified, needsReview } = categorizeFights(fightsRaw, events, fighters);

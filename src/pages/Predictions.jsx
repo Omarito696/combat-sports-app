@@ -22,13 +22,13 @@ export default function Predictions() {
 
   const { data: currentUser } = useQuery({ queryKey: ['me'], queryFn: () => base44.auth.me() });
 
-  const { data: fights = [] } = useQuery({
-    queryKey: ['all-fights'],
-    queryFn: () => base44.entities.Fight.list('-created_date', 200),
+  const { data: upcomingFights = [] } = useQuery({
+    queryKey: ['prediction-upcoming-fights'],
+    queryFn: () => base44.entities.Fight.filter({ status: 'scheduled' }, '-created_date', 200),
   });
 
   const { data: events = [] } = useQuery({
-    queryKey: ['events'],
+    queryKey: ['prediction-events'],
     queryFn: () => base44.entities.Event.list('-date', 100),
   });
 
@@ -38,8 +38,18 @@ export default function Predictions() {
     enabled: !!currentUser,
   });
 
-  const upcomingFights = fights.filter(f => f.status === 'scheduled');
-  const completedFights = fights.filter(f => f.status === 'completed');
+  const picks = [...new Set(myPredictions.map(prediction => prediction.fight_id).filter(Boolean))].sort();
+  const { data: pickedFights = [] } = useQuery({
+    queryKey: ['prediction-picked-fights', picks],
+    enabled: picks.length > 0,
+    queryFn: async () => {
+      const requests = [];
+      for (let offset = 0; offset < picks.length; offset += 75) {
+        requests.push(base44.entities.Fight.byIds(picks.slice(offset, offset + 75)));
+      }
+      return (await Promise.all(requests)).flat();
+    },
+  });
 
   const predictedFightIds = new Set(myPredictions.map(p => p.fight_id));
   const unpredicted = upcomingFights.filter(f => !predictedFightIds.has(f.id));
@@ -122,7 +132,7 @@ export default function Predictions() {
           {myPredictions.filter(p => !p.is_resolved).length === 0 ? (
             <p className="text-center py-10 text-sm text-muted-foreground">No pending predictions.</p>
           ) : myPredictions.filter(p => !p.is_resolved).map(pred => {
-            const fight = fights.find(f => f.id === pred.fight_id);
+            const fight = pickedFights.find(f => f.id === pred.fight_id);
             return fight ? <PredictionResultCard key={pred.id} prediction={pred} fight={fight} /> : null;
           })}
         </div>
@@ -133,7 +143,7 @@ export default function Predictions() {
           {myPredictions.filter(p => p.is_resolved).length === 0 ? (
             <p className="text-center py-10 text-sm text-muted-foreground">No resolved predictions yet.</p>
           ) : myPredictions.filter(p => p.is_resolved).map(pred => {
-            const fight = fights.find(f => f.id === pred.fight_id);
+            const fight = pickedFights.find(f => f.id === pred.fight_id);
             return fight ? <PredictionResultCard key={pred.id} prediction={pred} fight={fight} resolved /> : null;
           })}
         </div>

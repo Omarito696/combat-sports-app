@@ -10,6 +10,7 @@ import { requiresUfcHeadshot } from '@/lib/fighterImage';
 import DisciplineBadge from '@/components/shared/DisciplineBadge';
 import { cn } from '@/lib/utils';
 import { categorizeFights, categorizeEvents, filterDisplayableUpcomingFights } from '@/lib/dataGating';
+import { fightAthleteKeys, loadEventFights, loadFightAthletes } from '@/lib/catalogRelations';
 
 function FightRow({ fight, event, fighters }) {
   const navigate = useNavigate();
@@ -132,21 +133,25 @@ export default function Home() {
   const [selectedDate, setSelectedDate] = useState(today);
 
   const { data: events = [], isLoading: eventsLoading } = useQuery({
-    queryKey: ['events'],
+    queryKey: ['home-events'],
     queryFn: () => base44.entities.Event.list('-date', 50),
   });
 
+  const recentEventIds = events.filter(event => parseISO(event.date) >= addDays(today, -2)).map(event => event.id);
   const { data: fights = [], isLoading: fightsLoading } = useQuery({
-    queryKey: ['all-fights-home'],
-    queryFn: () => base44.entities.Fight.list('order', 200),
+    queryKey: ['home-event-fights', recentEventIds],
+    enabled: recentEventIds.length > 0,
+    queryFn: () => loadEventFights(recentEventIds),
   });
 
-  const { data: fighters = [] } = useQuery({
-    queryKey: ['fighters'],
-    queryFn: () => base44.entities.Fighter.list('name', 200),
+  const athleteKeys = fightAthleteKeys(fights);
+  const { data: fighters = [], isLoading: fightersLoading } = useQuery({
+    queryKey: ['home-fight-athletes', athleteKeys],
+    enabled: athleteKeys.ids.length > 0 || athleteKeys.names.length > 0,
+    queryFn: () => loadFightAthletes(athleteKeys),
   });
 
-  const isLoading = eventsLoading || fightsLoading;
+  const isLoading = eventsLoading || fightsLoading || fightersLoading;
 
   // Real outcomes must be imported from verified sources, never inferred from elapsed time.
 

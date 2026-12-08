@@ -8,7 +8,14 @@ export function createRealEntities(client, tables) {
   return Object.fromEntries(Object.entries(tables).map(([name, table]) => {
     const filter = (criteria = {}, sort = 'created_date', limit = 100) => {
       let query = client.from(table).select('*');
-      for (const [key, value] of Object.entries(criteria)) query = value === null ? query.is(key, null) : query.eq(key, value);
+      for (const [key, value] of Object.entries(criteria)) {
+        if (Array.isArray(value)) {
+          if (!value.length) return Promise.resolve([]);
+          query = query.in(key, value);
+        } else {
+          query = value === null ? query.is(key, null) : query.eq(key, value);
+        }
+      }
       return unwrap(query.order(sort.replace(/^-/, ''), { ascending: !sort.startsWith('-') }).limit(limit));
     };
     return [name, {

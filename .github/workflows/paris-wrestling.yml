@@ -1,4 +1,4 @@
-name: Import Paris 2024 wrestling medal bouts
+name: Import Paris 2024 wrestling archive
 
 on:
   workflow_dispatch:

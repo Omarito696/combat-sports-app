@@ -277,7 +277,10 @@ export default function FightDetail() {
         {/* Scorecards */}
         {isCompleted && (fight.fighter_a_score || fight.fighter_b_score) && (
           <div className="mt-4 pt-4 border-t border-border/40">
-            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground text-center mb-2">Judges' Scorecards</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground text-center mb-2">
+              {fight.statistics?.wrestling?.score_format === 'periods' ? 'Points by period'
+                : fight.statistics?.wrestling ? 'Match score' : "Judges' Scorecards"}
+            </p>
             <div className="flex justify-center gap-8 text-center">
               <div>
                 <p className="text-lg font-bold">{fight.fighter_a_score}</p>

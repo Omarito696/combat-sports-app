@@ -64,7 +64,16 @@ export default function EventDetail() {
   const earlyPrelims = displayableFights.filter(({ fight }) => fight.card_section === 'early_prelims');
   const prelimCard = displayableFights.filter(row => !mainCard.includes(row) && !earlyPrelims.includes(row));
   const quarantinedCount = fights.filter(fight => fight.status !== 'cancelled').length - displayableFights.length;
-  const sections = [
+  const wrestlingStages = event.discipline === 'Wrestling' && event.organization === 'Olympics';
+  const matchesByStage = new Map();
+  if (wrestlingStages) {
+    for (const match of displayableFights) {
+      const label = match.fight.card_section || 'Matches';
+      if (!matchesByStage.has(label)) matchesByStage.set(label, []);
+      matchesByStage.get(label).push(match);
+    }
+  }
+  const sections = wrestlingStages ? [...matchesByStage].map(([label, bouts]) => ({ label, bouts })) : [
     { label: 'Main Card', startsAt: event.main_card_at, bouts: mainCard },
     { label: mainCard.length ? 'Preliminary Card' : 'Fight Card', startsAt: event.prelims_at, bouts: prelimCard },
     { label: 'Early Prelims', startsAt: event.early_prelims_at, bouts: earlyPrelims },
