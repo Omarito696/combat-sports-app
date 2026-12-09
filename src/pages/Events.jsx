@@ -100,6 +100,9 @@ export default function Events() {
           <a className="text-sm text-primary underline"
             href="https://la28.org/content/dam/latwentyeight/competition-schedule-imagery/uploaded-june-9th-oly-3-1/LA28OlympicGamesCompetitionScheduleByEventV3.1.pdf#page=34"
             target="_blank" rel="noreferrer">LA28 wrestling schedule</a>}
+        {(!competition || competition === 'NCAA') && statusTab !== 'completed' &&
+          <a className="text-sm text-primary underline" href="https://www.levelchanger.com/takedown-live"
+            target="_blank" rel="noreferrer">College team scores · Takedown LIVE</a>}
       </div>}
       {discipline === 'Wrestling' && editions.length > 0 && <div className="flex flex-wrap gap-2">
         <select aria-label="Olympic edition" className="rounded border bg-card p-2 text-sm"
