@@ -70,7 +70,9 @@ Run `node scripts/import-paris-wrestling.js` to verify the archive without datab
 
 Run `node scripts/import-paris-wrestling.js --additional` to validate this snapshot. Choose **additional** when dispatching the wrestling import workflow to publish these records. The importer preserves existing linked athlete profiles and publishes result entries only for completed matches.
 
-The World Championships standings for 2022–2025 come from pinned Wikipedia division tables under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). They load separately from the match snapshots and link to their own source revisions.
+The World Championships standings for 2022–2026 come from pinned Wikipedia division tables under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). They load separately from the match snapshots and link to their own source revisions.
+
+The inaugural 2026 NCAA women’s finals use the Wikipedia results table with the 117 lb runner-up corrected against the [official NCAA bracket](https://fs.ncaa.org.s3.amazonaws.com/Docs/stats/wrestling_champs_records/NC_WWR.pdf#page=10).
 
 ### Wrestling live ticker
 
