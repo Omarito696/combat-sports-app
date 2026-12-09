@@ -78,6 +78,8 @@ The World Championships standings for 2022–2025 come from pinned Wikipedia div
 
 The source adapter returns JSON with a `bouts` array. Each entry uses the app's bout UUID as `id`, an ISO timestamp in `updatedAt`, and a `phase` of `waiting`, `wrestling`, `break`, or `finished`. When supplied, `period` and `clockRemaining` are numeric, `running` indicates a running countdown, and `points` and `cautions` use corner keys `a` and `b`. Action rows may carry `period`, `side`, `label`, `clockRemaining`, and `points`. A finished entry uses `result.winner`, `result.method`, and `result.official`. Leave unknown fields empty. The relay hides stale live clocks and distinguishes provisional results from official ones.
 
+For college matches, the wrestling Events filter links to [Takedown LIVE](https://www.levelchanger.com/takedown-live). Its [branded team embed](https://www.levelchanger.com/takedown-live-embed) is documented for a team's own website and requires that team's Takedown account. Its [team export documentation](https://support.levelchanger.com/hc/en-us/articles/360026991011-Frequently-Asked-Questions) describes sharing CSV reports when the scoring team supplies the data. Coverage depends on which teams broadcast. The ticker still needs an authorized source for in-app ingestion.
+
 ## Checks
 
 - `npm test`: simulation persistence and prevention of simulated writes through the real adapter.
