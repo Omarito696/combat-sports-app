@@ -1,0 +1,30 @@
+name: Review upcoming wrestling cards
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '27 9 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wrestling-card-review
+  cancel-in-progress: false
+
+jobs:
+  raf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check RAF card revisions
+        shell: bash
+        run: python3 scripts/check-wrestling-cards.py | tee wrestling-card-review.json
+      - name: Upload review report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wrestling-card-review
+          path: wrestling-card-review.json
+          retention-days: 7

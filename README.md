@@ -74,6 +74,10 @@ The World Championships standings for 2022–2026 come from pinned Wikipedia div
 
 The inaugural 2026 NCAA women’s finals use the Wikipedia results table with the 117 lb runner-up corrected against the [official NCAA bracket](https://fs.ncaa.org.s3.amazonaws.com/Docs/stats/wrestling_champs_records/NC_WWR.pdf#page=10).
 
+### Upcoming RAF card review
+
+Run `python3 scripts/check-wrestling-cards.py` to compare reviewed upcoming RAF cards with current Wikipedia revisions and check the official RAF YouTube channel feed for announcement links. The report includes possible additions and bouts absent from Wikipedia, with the organizer's card URL for verification. A missing listing can mean Wikipedia is behind. Review the organizer's announcement before editing the catalog. The GitHub Actions workflow runs daily after it reaches the default branch and retains each JSON review report for seven days.
+
 ### Wrestling live ticker
 
 `node --test tests/wrestling-live-ticker.test.js` replays a sample match through the local relay to the rendered ticker. For a real event, connect an authorized source adapter to `WRESTLING_LIVE_FEED_URL`, set `WRESTLING_LIVE_FEED_TOKEN` server-side if required, then run `node server/wrestling-live-relay.js`. The relay polls one HTTPS endpoint for the card, and the app uses its own origin's `/api/wrestling-live` route. Vite proxies that path to port 3003. Enable the frontend with `VITE_WRESTLING_LIVE_ENABLED=true` only after the feed is configured.

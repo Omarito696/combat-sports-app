@@ -32,6 +32,8 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
     console.log(`Skipped expired schedule snapshot: ${bracket.name}.`);
     continue;
   }
+  const cardSource = bracket.officialSource ?? source;
+  const cardSourceType = bracket.officialSource ? 'official_org' : 'wikipedia';
   const organization = bracket.organization ?? 'Olympics';
   const legacy = organization === 'Olympics' && year === 2024 && title === "Men's freestyle 57 kg";
   const eventKey = additional ? `bracket:${organization}:${year}:${title}` : `bracket:${year}:${title}`;
@@ -40,8 +42,8 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
     name: bracket.name ?? `${places[year].split(',')[0]} ${year} · ${title}`,
     discipline, organization, date, venue, location: bracket.location ?? places[year],
     status: bracket.status ?? 'completed',
-    date_source_url: source, date_source_type: 'wikipedia',
-    card_source_url: source, card_source_type: 'wikipedia', event_confidence: 'medium',
+    date_source_url: cardSource, date_source_type: cardSourceType,
+    card_source_url: cardSource, card_source_type: cardSourceType, event_confidence: 'medium',
   };
   const bracketAthletes = new Map();
   const bracketFights = bouts.toSorted((a, b) => stages.indexOf(a[0]) - stages.indexOf(b[0]))
@@ -57,7 +59,7 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
         if (!athletes.has(id)) athletes.set(id, {
           id, name: person.name, nationality: person.country, discipline, organization, weight_class: boutWeight ?? weight,
           wikipedia_url: `https://en.wikipedia.org/wiki/${encodeURIComponent(person.key)}`,
-          weight_source_url: source, weight_source_type: 'wikipedia',
+          weight_source_url: cardSource, weight_source_type: cardSourceType,
           wins: null, losses: null, draws: null, no_contests: null,
         });
         bracketAthletes.set(id, { id, name: person.name });
@@ -79,7 +81,7 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
         fighter_a_score: scoreA, fighter_b_score: scoreB,
         result_source_url: winner ? source : null, result_source_type: winner ? 'wikipedia' : null,
         result_confidence: winner ? 'medium' : 'low',
-        card_source_url: source, card_source_type: 'wikipedia',
+        card_source_url: cardSource, card_source_type: cardSourceType,
         statistics: { wrestling: { score_format: Array.isArray(leftScore) ? 'periods' : 'total',
           team_a: left.code, team_b: right.code,
           ...(additional && { competition: organization, style: bracket.style ?? title.replace(/ \d+ kg$/, '') }),

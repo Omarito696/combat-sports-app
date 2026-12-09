@@ -64,7 +64,12 @@ test('additional wrestling snapshots separate announced matchups from recorded r
   const archive = JSON.parse(readFileSync(new URL('../scripts/data/additional-wrestling.json', import.meta.url)));
   assert.deepEqual([...new Set(archive.map(event => event.organization))], ['UWW', 'NCAA', 'RAF']);
   for (const event of archive) {
-    assert.match(event.source, /oldid=\d+/);
+    if (event.source) assert.match(event.source, /oldid=\d+/);
+    else {
+      assert.equal(event.status, 'upcoming');
+      assert.match(event.officialSource, /^https:\/\/uww\.org\//);
+      assert.equal(event.bouts.length, 0);
+    }
     for (const [, left, right, a, b, winner, method] of event.bouts) {
       assert.notEqual(left.key, right.key);
       if (event.status === 'upcoming') {
