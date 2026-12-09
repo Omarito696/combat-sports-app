@@ -79,7 +79,7 @@ test('additional wrestling snapshots separate announced matchups from recorded r
 
 test('World Championships standings track all editions without affecting Olympic records', () => {
   const standings = JSON.parse(readFileSync(new URL('../src/data/worldWrestlingStandings.json', import.meta.url)));
-  assert.equal(Object.keys(standings).length, 102);
+  assert.equal(Object.keys(standings).length, 132);
   for (const { rows, source } of Object.values(standings)) {
     assert.match(source, /oldid=\d+/);
     assert.ok(rows.some(row => row.medal === 'Gold'));
@@ -88,4 +88,12 @@ test('World Championships standings track all editions without affecting Olympic
   const event = { organization: 'UWW', discipline: 'Wrestling', name: "2024 UWW Worlds · Women's freestyle 59 kg",
     location: 'Tirana, Albania' };
   assert.deepEqual(worldsDivision(event), { city: 'Tirana', year: '2024', style: "Women's freestyle", weight: '59 kg' });
+});
+
+test('the inaugural NCAA women’s 117 lb final uses the official runner-up', () => {
+  const archive = JSON.parse(readFileSync(new URL('../scripts/data/additional-wrestling.json', import.meta.url)));
+  const event = archive.find(row => row.name === '2026 NCAA Women’s Wrestling Finals');
+  assert.equal(event.bouts.length, 10);
+  const [, winner, runnerUp, a, b] = event.bouts.find(row => row[7] === '117 lbs');
+  assert.deepEqual([winner.name, runnerUp.name, a, b], ['Yu Sakamoto', 'Riley Rayome', 4, 3]);
 });

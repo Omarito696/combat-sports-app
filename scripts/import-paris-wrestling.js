@@ -74,7 +74,7 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
         status: winner ? 'completed' : 'scheduled', winner_id: winnerId ?? null, winner_name: winner?.name ?? null, method,
         is_main_event: stage === 'Gold medal match' || (organization === 'RAF' && index === 0),
         is_title_fight: Boolean(titleBout), order: index + 1, card_section: stage,
-        rounds: ['NCAA', 'RAF'].includes(organization) || Array.isArray(leftScore) ? 3 : 2,
+        rounds: bracket.rounds ?? (['NCAA', 'RAF'].includes(organization) || Array.isArray(leftScore) ? 3 : 2),
         finish_time: finishTime ?? null, finish_round: finishPeriod ?? null,
         fighter_a_score: scoreA, fighter_b_score: scoreB,
         result_source_url: winner ? source : null, result_source_type: winner ? 'wikipedia' : null,
