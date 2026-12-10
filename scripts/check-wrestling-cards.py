@@ -20,6 +20,7 @@ class BoutRows(HTMLParser):
     def __init__(self):
         super().__init__()
         self.rows = []
+        self.results = []
         self.row = None
         self.cell = None
 
@@ -39,8 +40,12 @@ class BoutRows(HTMLParser):
             self.cell = None
         elif tag == 'tr' and self.row is not None:
             for index, cell in enumerate(self.row[1:-1], start=1):
-                if cell.casefold() in {'vs', 'vs.', 'def', 'def.'}:
-                    self.rows.append((self.row[index - 1], self.row[index + 1]))
+                marker = cell.casefold()
+                if marker in {'vs', 'vs.', 'def', 'def.'}:
+                    pair = self.row[index - 1], self.row[index + 1]
+                    self.rows.append(pair)
+                    if marker in {'def', 'def.'} and all(pair):
+                        self.results.append(pair)
             self.row = self.cell = None
 
 
@@ -73,10 +78,14 @@ def check(event):
     observed = {pair_key(pair): pair for pair in rows.rows if all(pair)}
     baseline = {pair_key((a['name'], b['name'])): (a['name'], b['name'])
                 for _, a, b, *_ in event['bouts']}
+    pending = {pair_key((a['name'], b['name'])) for _, a, b, _, _, winner, *_ in event['bouts']
+               if winner is None}
     return {
         'event': event['name'],
         'revision': f"https://en.wikipedia.org/w/index.php?oldid={page['revid']}",
         'official_card': event.get('officialSource'),
+        'reported_results_for_review': [{'winner': a, 'opponent': b, 'known_matchup': pair_key((a, b)) in pending}
+                                        for a, b in rows.results],
         'possible_additions': [observed[key] for key in sorted(observed.keys() - baseline.keys())],
         'missing_from_page': [baseline[key] for key in sorted(baseline.keys() - observed.keys())],
     }
@@ -122,7 +131,7 @@ def main():
     parser.add_argument('--as-of', type=date.fromisoformat, default=date.today())
     args = parser.parse_args()
     events = json.loads(CATALOG.read_text(encoding='utf-8'))
-    first_day = args.as_of - timedelta(days=2)
+    first_day = args.as_of - timedelta(days=7)
     cards = [event for event in events if event['organization'] == 'RAF'
              and event['status'] == 'upcoming' and date.fromisoformat(event['date']) >= first_day]
     output = []

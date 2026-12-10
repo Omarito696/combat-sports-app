@@ -102,3 +102,19 @@ test('the inaugural NCAA women’s 117 lb final uses the official runner-up', ()
   const [, winner, runnerUp, a, b] = event.bouts.find(row => row[7] === '117 lbs');
   assert.deepEqual([winner.name, runnerUp.name, a, b], ['Yu Sakamoto', 'Riley Rayome', 4, 3]);
 });
+
+test('RAF period checkpoints stay within the recorded bout totals', () => {
+  const archive = JSON.parse(readFileSync(new URL('../scripts/data/additional-wrestling.json', import.meta.url)));
+  const card = archive.find(event => event.title === 'RAF_15');
+  const bouts = card.bouts.filter(bout => bout[11]?.period_end_scores);
+  assert.equal(bouts.length, 6);
+  for (const bout of bouts) {
+    const [, , , totalA, totalB] = bout;
+    let previous = [0, 0, 0];
+    for (const [period, a, b] of bout[11].period_end_scores) {
+      assert.ok(period > previous[0] && a >= previous[1] && b >= previous[2]);
+      assert.ok(a <= totalA && b <= totalB);
+      previous = [period, a, b];
+    }
+  }
+});
