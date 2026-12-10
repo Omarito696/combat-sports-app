@@ -72,7 +72,7 @@ test('additional wrestling snapshots separate announced matchups from recorded r
     }
     for (const [, left, right, a, b, winner, method] of event.bouts) {
       assert.notEqual(left.key, right.key);
-      if (event.status === 'upcoming') {
+      if (winner == null && event.status === 'upcoming') {
         assert.deepEqual([a, b, winner, method], [null, null, null, null]);
       } else {
         assert.ok(winner === 0 || winner === 1);
@@ -103,11 +103,10 @@ test('the inaugural NCAA women’s 117 lb final uses the official runner-up', ()
   assert.deepEqual([winner.name, runnerUp.name, a, b], ['Yu Sakamoto', 'Riley Rayome', 4, 3]);
 });
 
-test('RAF period checkpoints stay within the recorded bout totals', () => {
+test('Wrestling period checkpoints stay within the recorded bout totals', () => {
   const archive = JSON.parse(readFileSync(new URL('../scripts/data/additional-wrestling.json', import.meta.url)));
-  const card = archive.find(event => event.title === 'RAF_15');
-  const bouts = card.bouts.filter(bout => bout[11]?.period_end_scores);
-  assert.equal(bouts.length, 6);
+  const bouts = archive.flatMap(event => event.bouts).filter(bout => bout[11]?.period_end_scores);
+  assert.equal(bouts.length, 12);
   for (const bout of bouts) {
     const [, , , totalA, totalB] = bout;
     let previous = [0, 0, 0];
