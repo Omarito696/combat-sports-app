@@ -119,12 +119,11 @@ test('Wrestling period checkpoints stay within the recorded bout totals', () => 
   }
 });
 
-test('U23 Worlds medal rounds cover all styles and weight classes', () => {
+test('U23 Worlds retains full medal rounds and sources additional bouts', () => {
   const archive = JSON.parse(readFileSync(new URL('../scripts/data/additional-wrestling.json', import.meta.url)));
   const divisions = archive.filter(event => event.title.startsWith('U23 Worlds'));
   assert.equal(divisions.length, 30);
   for (const { bouts } of divisions) {
-    assert.equal(bouts.length, 5);
     assert.equal(bouts.filter(bout => bout[0] === 'Gold medal match').length, 1);
     assert.equal(bouts.filter(bout => bout[0] === 'Bronze medal match').length, 2);
     assert.equal(bouts.filter(bout => bout[0] === 'Semifinal').length, 2);
@@ -133,6 +132,9 @@ test('U23 Worlds medal rounds cover all styles and weight classes', () => {
       assert.notEqual(a, b);
       assert.equal(bout[5], Number(b > a));
       assert.match(source, /#page=\d+$/);
+      if (!['Gold medal match', 'Bronze medal match', 'Semifinal'].includes(bout[0])) {
+        assert.match(bout[11].report_source, /^https:\/\/(www\.themat\.com|wrestling\.ca)\//);
+      }
     }
   }
 });
