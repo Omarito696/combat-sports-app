@@ -69,6 +69,9 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
       const winnerId = ids[legacyMedal ? 0 : winnerIndex];
       const scoreA = scoreText(leftScore);
       const scoreB = scoreText(rightScore);
+      const officialResult = scoreDetails?.result_code ? scoreDetails.source : null;
+      const resultSource = officialResult ?? source ?? cardSource;
+      const resultSourceType = officialResult ? 'official_org' : (source ? 'wikipedia' : cardSourceType);
       const fight = {
         id: uuid(legacyMedal ? `match:${legacyMedal}`
           : `match:${event.id}:${stage}:${[left.key, right.key].sort().join('|')}`),
@@ -80,7 +83,7 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
         rounds: bracket.rounds ?? (['NCAA', 'RAF'].includes(organization) || Array.isArray(leftScore) ? 3 : 2),
         finish_time: finishTime ?? null, finish_round: finishPeriod ?? null,
         fighter_a_score: scoreA, fighter_b_score: scoreB,
-        result_source_url: winner ? source ?? cardSource : null, result_source_type: winner ? source ? 'wikipedia' : cardSourceType : null,
+        result_source_url: winner ? resultSource : null, result_source_type: winner ? resultSourceType : null,
         result_confidence: winner ? 'medium' : 'low',
         card_source_url: cardSource, card_source_type: cardSourceType,
         statistics: { wrestling: { score_format: Array.isArray(leftScore) ? 'periods' : 'total',

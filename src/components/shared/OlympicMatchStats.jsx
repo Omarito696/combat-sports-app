@@ -45,6 +45,7 @@ export default function OlympicMatchStats({ fight, division, earlierMatches }) {
         {details.classification_points && <p className="text-sm">
           Classification points · {names[0]} {details.classification_points[0]} · {names[1]} {details.classification_points[1]}
         </p>}
+        {details.result_code && <p className="text-sm">UWW result code · {details.result_code}</p>}
         <a href={details.source} target="_blank" rel="noopener noreferrer"
           className="text-sm text-primary underline underline-offset-4">Scoring source</a>
       </div>

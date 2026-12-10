@@ -129,3 +129,17 @@ test('U23 Worlds classifications are stored separately from technical scores', (
     assert.match(bout[11].source, /#page=\d+$/);
   }
 });
+
+test('Astana gold finals agree with the official classification points and durations', () => {
+  const archive = JSON.parse(readFileSync(new URL('../scripts/data/additional-wrestling.json', import.meta.url)));
+  const astana = archive.filter(event => event.name?.startsWith('2026 UWW Worlds · '));
+  assert.equal(astana.length, 30);
+  for (const event of astana) {
+    const [final] = event.bouts.filter(bout => bout[0] === 'Gold medal match');
+    const [a, b] = final[11].classification_points;
+    assert.equal(final[5], Number(b > a));
+    assert.match(final[8], /^[0-6]:[0-5]\d$/);
+    assert.match(final[11].source, /results_10_astana\.pdf#page=\d+$/);
+    if (final[11].result_code === 'VSU') assert.equal(final[6], 'Victory by technical superiority');
+  }
+});
