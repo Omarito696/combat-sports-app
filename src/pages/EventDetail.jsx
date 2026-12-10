@@ -187,6 +187,13 @@ export default function EventDetail() {
       )}
 
       <FloWrestlingLinks event={event} />
+      {event.organization === 'UWW' && event.name.startsWith('2026 UWW Worlds · ') && (
+        <a href="https://cdn.uww.org/2026-11/results_10_astana.pdf" target="_blank" rel="noopener noreferrer"
+          className="text-sm text-primary underline underline-offset-4">
+          Astana Worlds official results book
+        </a>
+      )}
+
       {/* Card incomplete warning */}
       {isPartial && (
         <div className="flex items-start gap-3 p-4 rounded-xl border border-amber-500/30 bg-amber-500/5">
