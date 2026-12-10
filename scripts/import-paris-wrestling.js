@@ -28,7 +28,8 @@ const today = new Date().toISOString().slice(0, 10);
 
 for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
   const { year, title, weight, date, venue, source, bouts } = bracket;
-  if (bracket.status === 'upcoming' && date < today) {
+  const hasResults = bouts.some(bout => bout[5] === 0 || bout[5] === 1);
+  if (bracket.status === 'upcoming' && date < today && !hasResults) {
     console.log(`Skipped expired schedule snapshot: ${bracket.name}.`);
     continue;
   }

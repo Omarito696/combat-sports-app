@@ -1,6 +1,10 @@
 name: Import Paris 2024 wrestling archive
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/data/additional-wrestling.json
   workflow_dispatch:
     inputs:
       archive:
@@ -26,13 +30,15 @@ jobs:
       VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && 'main' || github.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - env:
-          WRESTLING_ARCHIVE: ${{ inputs.archive }}
+          WRESTLING_ARCHIVE: ${{ github.event_name == 'push' && 'additional' || inputs.archive }}
         run: |
           if [ "$WRESTLING_ARCHIVE" = additional ]; then
             node scripts/import-paris-wrestling.js --publish --additional
