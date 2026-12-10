@@ -66,9 +66,9 @@ test('additional wrestling snapshots separate announced matchups from recorded r
   for (const event of archive) {
     if (event.source) assert.match(event.source, /oldid=\d+/);
     else {
-      assert.equal(event.status, 'upcoming');
-      assert.match(event.officialSource, /^https:\/\/uww\.org\//);
-      assert.equal(event.bouts.length, 0);
+      assert.match(event.officialSource, /^https:\/\//);
+      if (event.status === 'upcoming') assert.equal(event.bouts.length, 0);
+      else assert.ok(event.bouts.length);
     }
     for (const [, left, right, a, b, winner, method] of event.bouts) {
       assert.notEqual(left.key, right.key);

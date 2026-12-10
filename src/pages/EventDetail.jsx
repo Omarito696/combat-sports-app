@@ -147,6 +147,14 @@ export default function EventDetail() {
         </div>
       </div>
 
+      {event.discipline === 'Wrestling' && event.card_source_type === 'official_org'
+        && event.card_source_url?.startsWith('https://') && (
+        <a href={event.card_source_url} target="_blank" rel="noopener noreferrer"
+          className="text-sm text-primary underline underline-offset-4">
+          {event.status === 'completed' ? 'Official wrestling results' : 'Official schedule and draw'}
+        </a>
+      )}
+
       {/* Card incomplete warning */}
       {isPartial && (
         <div className="flex items-start gap-3 p-4 rounded-xl border border-amber-500/30 bg-amber-500/5">
