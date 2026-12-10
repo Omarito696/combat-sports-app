@@ -1,3 +1,4 @@
+import FloWrestlingLinks from '@/components/shared/FloWrestlingLinks';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -104,6 +105,7 @@ export default function Events() {
           <a className="text-sm text-primary underline" href="https://www.levelchanger.com/takedown-live"
             target="_blank" rel="noreferrer">College team scores · Takedown LIVE</a>}
       </div>}
+      {discipline === 'Wrestling' && (!competition || competition === 'NCAA') && <FloWrestlingLinks overview />}
       {discipline === 'Wrestling' && editions.length > 0 && <div className="flex flex-wrap gap-2">
         <select aria-label="Olympic edition" className="rounded border bg-card p-2 text-sm"
           value={gamesEdition} onChange={event => { setGamesEdition(event.target.value); setWeight(''); }}>
