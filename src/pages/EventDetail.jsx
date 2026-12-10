@@ -155,6 +155,36 @@ export default function EventDetail() {
         </a>
       )}
 
+      {event.name === '2026 National Duals Invitational · Stanford vs. Ohio State'
+        && event.status === 'upcoming' && Date.now() < Date.parse('2026-12-12T17:00:00Z') && (
+        <section className="space-y-2 rounded-xl border p-4" aria-label="Probable starters">
+          <h2 className="font-semibold">Probable starters</h2>
+          <table className="w-full text-left text-sm">
+            <thead><tr><th scope="col">Weight</th><th scope="col">Stanford</th><th scope="col">Ohio State</th></tr></thead>
+            <tbody>{[
+              [125, 'Nico Provo or Jarrett Smith', 'Dom Munaretto or Vinny Kilkeary'],
+              [133, 'Tyler Knox or Siraj Sidhu', 'Ben Davino or Nic Bouzakis'],
+              [141, 'Jack Consiglio', 'Brogan Fielding or Karson Brown'],
+              [149, 'Aden Valencia', 'Maddox Shaw or Kade Brown'],
+              [157, 'Daniel Cardenas or Jack De Sena', 'Brandon Cannon'],
+              [165, 'Grigor Cholakyan or Zeno Moore', 'Ethan Stiles or T.J. Schierl'],
+              [174, 'Hunter Garvin or Coltin Guffey', 'Jaxon Smith or Carter Chase'],
+              [184, 'Slava Shahbazyan or Abraham Wojcikiewicz', 'Adam Wathers, Carson Mize or Caeyan Smith'],
+              [197, 'Angelo Posada', 'Ryder Rogotzke or Seth Shumate'],
+              [285, 'Brokton Borelli', 'Nick Feldman'],
+            ].map(([weight, stanford, ohioState]) => (
+              <tr key={weight} className="border-t">
+                <th scope="row" className="py-1">{weight} lb</th><td>{stanford}</td><td>{ohioState}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+          <a className="text-sm text-primary underline" target="_blank" rel="noopener noreferrer"
+            href="https://ohiostatebuckeyes.com/news/2026/12/9/wrestling-no-12-ohio-state-opens-vs-no-7-stanford-at-2026-national-duals">
+            Ohio State match notes
+          </a>
+        </section>
+      )}
+
       {/* Card incomplete warning */}
       {isPartial && (
         <div className="flex items-start gap-3 p-4 rounded-xl border border-amber-500/30 bg-amber-500/5">
