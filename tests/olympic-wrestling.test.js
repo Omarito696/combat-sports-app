@@ -159,3 +159,19 @@ test('all Astana semifinals and bronze bouts have official scoring details', () 
     }
   }
 });
+
+test('every Astana bout has a sourced classification and preserves unknown duration', () => {
+  const archive = JSON.parse(readFileSync(new URL('../scripts/data/additional-wrestling.json', import.meta.url)));
+  const bouts = archive.filter(event => event.name?.startsWith('2026 UWW Worlds · ')).flatMap(event => event.bouts);
+  assert.equal(bouts.length, 877);
+  let missingDuration = 0;
+  for (const bout of bouts) {
+    const { classification_points: [a, b], source } = bout[11];
+    assert.notEqual(a, b);
+    assert.equal(bout[5], Number(b > a));
+    assert.match(source, /results_10_astana\.pdf#page=\d+$/);
+    if (bout[8] == null) missingDuration++;
+    else assert.match(bout[8], /^(?:[0-5]:[0-5]\d|6:00)$/);
+  }
+  assert.ok(missingDuration > 0);
+});
