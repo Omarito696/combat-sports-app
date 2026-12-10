@@ -76,7 +76,7 @@ The inaugural 2026 NCAA women’s finals use the Wikipedia results table with th
 
 ### Upcoming RAF card review
 
-Run `python3 scripts/check-wrestling-cards.py` to compare reviewed upcoming RAF cards with current Wikipedia revisions and check the official RAF YouTube channel feed for announcement links. The report includes possible additions and bouts absent from Wikipedia, with the organizer's card URL for verification. A missing listing can mean Wikipedia is behind. Review the organizer's announcement before editing the catalog. The GitHub Actions workflow runs daily after it reaches the default branch and retains each JSON review report for seven days.
+Run `python3 scripts/check-wrestling-cards.py` to compare reviewed upcoming RAF cards with current Wikipedia revisions and check the official RAF YouTube channel feed for announcement links. The report includes possible additions, bouts absent from Wikipedia, and reported winners with the organizer's card URL for verification. It checks scheduled RAF cards for up to seven days after their date. A missing listing can mean Wikipedia is behind. Review the organizer's announcement before editing the catalog. The GitHub Actions workflow runs daily after it reaches the default branch and retains each JSON review report for seven days.
 
 ### Wrestling live ticker
 

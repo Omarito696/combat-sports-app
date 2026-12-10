@@ -47,7 +47,7 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
   };
   const bracketAthletes = new Map();
   const bracketFights = bouts.toSorted((a, b) => stages.indexOf(a[0]) - stages.indexOf(b[0]))
-    .map(([stage, left, right, leftScore, rightScore, winnerIndex, method, boutWeight, finishTime, finishPeriod, titleBout], index) => {
+    .map(([stage, left, right, leftScore, rightScore, winnerIndex, method, boutWeight, finishTime, finishPeriod, titleBout, scoreDetails], index) => {
       const winner = [left, right][winnerIndex];
       const legacyMedal = legacy && stage.includes('medal match') && legacyMedalKeys.get(winner?.name);
       if (legacyMedal && winnerIndex === 1) {
@@ -84,6 +84,7 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
         card_source_url: cardSource, card_source_type: cardSourceType,
         statistics: { wrestling: { score_format: Array.isArray(leftScore) ? 'periods' : 'total',
           team_a: left.code, team_b: right.code,
+          ...(scoreDetails && { score_details: scoreDetails }),
           ...(additional && { competition: organization, style: bracket.style ?? title.replace(/ \d+ kg$/, '') }),
         } },
       };
