@@ -58,7 +58,7 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
         const id = uuid(`athlete:${legacyNames.has(person.name) ? person.name : person.key}`);
         if (!athletes.has(id)) athletes.set(id, {
           id, name: person.name, nationality: person.country, discipline, organization, weight_class: boutWeight ?? weight,
-          wikipedia_url: `https://en.wikipedia.org/wiki/${encodeURIComponent(person.key)}`,
+          ...(person.wikipedia !== false && { wikipedia_url: `https://en.wikipedia.org/wiki/${encodeURIComponent(person.key)}` }),
           weight_source_url: cardSource, weight_source_type: cardSourceType,
           wins: null, losses: null, draws: null, no_contests: null,
         });
@@ -79,7 +79,7 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
         rounds: bracket.rounds ?? (['NCAA', 'RAF'].includes(organization) || Array.isArray(leftScore) ? 3 : 2),
         finish_time: finishTime ?? null, finish_round: finishPeriod ?? null,
         fighter_a_score: scoreA, fighter_b_score: scoreB,
-        result_source_url: winner ? source : null, result_source_type: winner ? 'wikipedia' : null,
+        result_source_url: winner ? source ?? cardSource : null, result_source_type: winner ? source ? 'wikipedia' : cardSourceType : null,
         result_confidence: winner ? 'medium' : 'low',
         card_source_url: cardSource, card_source_type: cardSourceType,
         statistics: { wrestling: { score_format: Array.isArray(leftScore) ? 'periods' : 'total',
