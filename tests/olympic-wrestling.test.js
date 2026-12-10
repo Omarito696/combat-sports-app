@@ -119,14 +119,21 @@ test('Wrestling period checkpoints stay within the recorded bout totals', () => 
   }
 });
 
-test('U23 Worlds classifications are stored separately from technical scores', () => {
+test('U23 Worlds medal rounds cover all styles and weight classes', () => {
   const archive = JSON.parse(readFileSync(new URL('../scripts/data/additional-wrestling.json', import.meta.url)));
-  const finals = archive.filter(event => event.title.startsWith('U23 Worlds'));
-  assert.equal(finals.length, 3);
-  for (const { bouts: [bout] } of finals) {
-    assert.equal(bout[8], '6:00');
-    assert.ok(bout[11].classification_points.every(Number.isInteger));
-    assert.match(bout[11].source, /#page=\d+$/);
+  const divisions = archive.filter(event => event.title.startsWith('U23 Worlds'));
+  assert.equal(divisions.length, 30);
+  for (const { bouts } of divisions) {
+    assert.equal(bouts.length, 5);
+    assert.equal(bouts.filter(bout => bout[0] === 'Gold medal match').length, 1);
+    assert.equal(bouts.filter(bout => bout[0] === 'Bronze medal match').length, 2);
+    assert.equal(bouts.filter(bout => bout[0] === 'Semifinal').length, 2);
+    for (const bout of bouts) {
+      const { classification_points: [a, b], source } = bout[11];
+      assert.notEqual(a, b);
+      assert.equal(bout[5], Number(b > a));
+      assert.match(source, /#page=\d+$/);
+    }
   }
 });
 
