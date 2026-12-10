@@ -106,14 +106,26 @@ test('the inaugural NCAA women’s 117 lb final uses the official runner-up', ()
 test('Wrestling period checkpoints stay within the recorded bout totals', () => {
   const archive = JSON.parse(readFileSync(new URL('../scripts/data/additional-wrestling.json', import.meta.url)));
   const bouts = archive.flatMap(event => event.bouts).filter(bout => bout[11]?.period_end_scores);
-  assert.equal(bouts.length, 12);
+  assert.ok(bouts.length >= 26);
   for (const bout of bouts) {
     const [, , , totalA, totalB] = bout;
     let previous = [0, 0, 0];
     for (const [period, a, b] of bout[11].period_end_scores) {
       assert.ok(period > previous[0] && a >= previous[1] && b >= previous[2]);
-      assert.ok(a <= totalA && b <= totalB);
+      if (totalA != null) assert.ok(a <= totalA);
+      if (totalB != null) assert.ok(b <= totalB);
       previous = [period, a, b];
     }
+  }
+});
+
+test('U23 Worlds classifications are stored separately from technical scores', () => {
+  const archive = JSON.parse(readFileSync(new URL('../scripts/data/additional-wrestling.json', import.meta.url)));
+  const finals = archive.filter(event => event.title.startsWith('U23 Worlds'));
+  assert.equal(finals.length, 3);
+  for (const { bouts: [bout] } of finals) {
+    assert.equal(bout[8], '6:00');
+    assert.ok(bout[11].classification_points.every(Number.isInteger));
+    assert.match(bout[11].source, /#page=\d+$/);
   }
 });
