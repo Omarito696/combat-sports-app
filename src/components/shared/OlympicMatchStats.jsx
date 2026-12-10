@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 
 export default function OlympicMatchStats({ fight, division, earlierMatches }) {
   const field = fight.statistics.wrestling;
+  const details = field.score_details;
   const periods = field.score_format === 'periods';
   const names = [fight.fighter_a_name, fight.fighter_b_name];
   const scores = [fight.fighter_a_score, fight.fighter_b_score];
@@ -30,17 +31,22 @@ export default function OlympicMatchStats({ fight, division, earlierMatches }) {
       {fight.finish_round != null && ` · Period ${fight.finish_round}`}
       {fight.finish_time && ` · Recorded time ${fight.finish_time}`}
     </p>
-    {field.score_details?.period_end_scores?.length > 0 && (
+    {details && (
       <div className="border-t pt-3">
-        <h3 className="text-sm font-semibold">Cumulative score at period end</h3>
-        <table className="w-full text-left text-sm">
-          <thead><tr><th scope="col">Period</th><th scope="col">{names[0]}</th><th scope="col">{names[1]}</th></tr></thead>
-          <tbody>{field.score_details.period_end_scores.map(([period, a, b]) => (
-            <tr key={period}><th scope="row">Period {period}</th><td>{a}</td><td>{b}</td></tr>
-          ))}</tbody>
-        </table>
-        <a href={field.score_details.source} target="_blank" rel="noopener noreferrer"
-          className="text-sm text-primary underline underline-offset-4">Official event recap</a>
+        {details.period_end_scores?.length > 0 && <>
+          <h3 className="text-sm font-semibold">Cumulative score at period end</h3>
+          <table className="w-full text-left text-sm">
+            <thead><tr><th scope="col">Period</th><th scope="col">{names[0]}</th><th scope="col">{names[1]}</th></tr></thead>
+            <tbody>{details.period_end_scores.map(([period, a, b]) => (
+              <tr key={period}><th scope="row">Period {period}</th><td>{a}</td><td>{b}</td></tr>
+            ))}</tbody>
+          </table>
+        </>}
+        {details.classification_points && <p className="text-sm">
+          Classification points · {names[0]} {details.classification_points[0]} · {names[1]} {details.classification_points[1]}
+        </p>}
+        <a href={details.source} target="_blank" rel="noopener noreferrer"
+          className="text-sm text-primary underline underline-offset-4">Scoring source</a>
       </div>
     )}
     {earlierMatches.length > 0 && <div className="border-t pt-3">
