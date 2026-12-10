@@ -1,3 +1,4 @@
+import FloWrestlingLinks from '@/components/shared/FloWrestlingLinks';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -185,6 +186,7 @@ export default function EventDetail() {
         </section>
       )}
 
+      <FloWrestlingLinks event={event} />
       {/* Card incomplete warning */}
       {isPartial && (
         <div className="flex items-start gap-3 p-4 rounded-xl border border-amber-500/30 bg-amber-500/5">

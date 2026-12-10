@@ -1,3 +1,4 @@
+import FloWrestlingLinks from '@/components/shared/FloWrestlingLinks';
 import { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -221,6 +222,7 @@ export default function FightDetail() {
           <StatusBadge status={fight.status} />
         </div>
       )}
+      <FloWrestlingLinks event={event} />
       {fight.status === 'scheduled' && sectionStartsAt && (
         <p className="text-sm text-muted-foreground">
           Card section starts {format(parseISO(sectionStartsAt), 'MMM d · h:mm a')}
