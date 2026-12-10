@@ -133,7 +133,7 @@ test('U23 Worlds retains full medal rounds and sources additional bouts', () => 
       assert.equal(bout[5], Number(b > a));
       assert.match(source, /#page=\d+$/);
       if (!['Gold medal match', 'Bronze medal match', 'Semifinal'].includes(bout[0])) {
-        assert.match(bout[11].report_source, /^https:\/\/(www\.themat\.com|wrestling\.ca|awf\.az|www\.fflutte\.com|www\.ringen\.de)\//);
+        assert.match(bout[11].report_source, /^https:\/\/(www\.themat\.com|wrestling\.ca|awf\.az|www\.fflutte\.com|www\.ringen\.de|olympic\.kz|www\.nt\.am|[a-z0-9.]+\.wrestrus\.ru|dagpravda\.ru)\//);
       }
     }
   }
