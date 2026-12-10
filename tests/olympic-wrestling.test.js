@@ -143,3 +143,19 @@ test('Astana gold finals agree with the official classification points and durat
     if (final[11].result_code === 'VSU') assert.equal(final[6], 'Victory by technical superiority');
   }
 });
+
+test('all Astana semifinals and bronze bouts have official scoring details', () => {
+  const archive = JSON.parse(readFileSync(new URL('../scripts/data/additional-wrestling.json', import.meta.url)));
+  for (const stage of ['Semifinal', 'Bronze medal match']) {
+    const bouts = archive.filter(event => event.name?.startsWith('2026 UWW Worlds · '))
+      .flatMap(event => event.bouts).filter(bout => bout[0] === stage);
+    assert.equal(bouts.length, 60);
+    for (const bout of bouts) {
+      const { classification_points: [a, b], result_code: code, source } = bout[11];
+      assert.equal(bout[5], Number(b > a));
+      assert.match(bout[8], /^(?:[0-5]:[0-5]\d|6:00)$/);
+      assert.match(code, /^V[A-Z0-9]+$/);
+      assert.match(source, /results_10_astana\.pdf#page=\d+$/);
+    }
+  }
+});
