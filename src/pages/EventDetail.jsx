@@ -80,7 +80,7 @@ export default function EventDetail() {
   const prelimCard = displayableFights.filter(row => !mainCard.includes(row) && !earlyPrelims.includes(row));
   const quarantinedCount = fights.filter(fight => fight.status !== 'cancelled').length - displayableFights.length;
   const wrestlingStages = Boolean(division) || (event.discipline === 'Wrestling'
-    && ['UWW', 'NCAA', 'RAF'].includes(event.organization));
+    && ['UWW', 'NCAA', 'RAF', 'Asian Games', 'USA Wrestling'].includes(event.organization));
   const standings = olympicData?.standings[id] ?? worldsStandings?.[id];
   const filterAthlete = fighters.some(fighter => fighter.id === selectedAthlete) ? selectedAthlete : '';
   const matchesByStage = new Map();
