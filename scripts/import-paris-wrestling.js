@@ -8,10 +8,11 @@ const additional = process.argv.includes('--additional');
 const archiveFile = additional ? './data/additional-wrestling.json' : './data/olympic-wrestling.json';
 const archive = JSON.parse(readFileSync(new URL(archiveFile, import.meta.url)));
 const discipline = 'Wrestling';
-const places = { 1992: 'Barcelona, Spain', 1996: 'Atlanta, United States', 2000: 'Sydney, Australia', 2004: 'Athens, Greece', 2008: 'Beijing, China', 2012: 'London, United Kingdom',
+const places = { 1972: 'Munich, West Germany', 1976: 'Montreal, Canada', 1980: 'Moscow, Soviet Union', 1984: 'Los Angeles, United States', 1988: 'Seoul, South Korea',
+  1992: 'Barcelona, Spain', 1996: 'Atlanta, United States', 2000: 'Sydney, Australia', 2004: 'Athens, Greece', 2008: 'Beijing, China', 2012: 'London, United Kingdom',
   2016: 'Rio de Janeiro, Brazil', 2020: 'Tokyo, Japan', 2024: 'Paris, France' };
 const stages = ['Championship final', 'Gold medal match', 'Bronze medal match', 'Semifinal', 'Quarterfinal',
-  'Fifth-place match', 'Seventh-place match', 'Ninth-place match', 'Repechage', 'Round of 16', 'Round of 32', 'Qualification', 'Pool stage'];
+  'Fifth-place match', 'Seventh-place match', 'Ninth-place match', 'Repechage', 'Round of 16', 'Round of 32', 'Qualification', 'Tournament bout', 'Final pool', 'Pool stage'];
 const uuid = value => createHash('sha256').update(`paris-wrestling:${value}`).digest('hex')
   .replace(/^(.{8})(.{4}).(.{3}).(.{3})(.{12}).*$/, '$1-$2-8$3-a$4-$5');
 const legacyNames = new Set(['Rei Higuchi', 'Spencer Lee', 'Gulomjon Abdullaev',

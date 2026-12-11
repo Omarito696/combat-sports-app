@@ -2,7 +2,7 @@ export const olympicStyles = ["Men's freestyle", "Women's freestyle", "Men's Gre
 
 export function olympicDivision(event) {
   if (event?.organization !== 'Olympics' || event.discipline !== 'Wrestling') return null;
-  const match = /^(.*?) (\d{4}) · (.+?) (\d+ kg)(?: Medal Bouts)?$/i.exec(event.name);
+  const match = /^(.*?) (\d{4}) · (.+?) (\+?\d+ kg)(?: Medal Bouts)?$/i.exec(event.name);
   if (!match) return null;
   const [, city, year, label, weight] = match;
   const style = olympicStyles.find(value => value.toLowerCase() === label.toLowerCase());
