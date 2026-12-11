@@ -27,7 +27,7 @@ export default function Events() {
       ...(discipline && { discipline }),
       ...(discipline === 'Wrestling' && competition && { organization: competition }),
       ...(statusTab !== 'all' && { status: statusTab }),
-    }, '-date', discipline === 'Wrestling' && competition === 'Olympics' ? 250 : 150),
+    }, '-date', discipline === 'Wrestling' && competition === 'Olympics' ? 300 : 150),
   });
 
   const readDivision = competition === 'UWW' ? worldsDivision : olympicDivision;
@@ -94,6 +94,9 @@ export default function Events() {
           <option value="">All wrestling competitions</option>
           <option value="Olympics">Olympic Games</option>
           <option value="UWW">UWW World Championships</option>
+          <option value="Pan-American Championships">Pan-American Championships</option>
+          <option value="European Championships">European Championships</option>
+          <option value="Bill Farrell Memorial">Bill Farrell Memorial</option>
           <option value="Asian Games">Asian Games</option>
           <option value="USA Wrestling">USA Wrestling</option>
           <option value="NCAA">NCAA Division I</option>

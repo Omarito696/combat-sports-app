@@ -46,9 +46,9 @@ test('Olympic histories separate score formats, walkovers, styles, and final sta
   assert.equal(history.styles[1].falls, 1);
 });
 
-test('Olympic metadata covers 164 divisions with readable, non-duplicated standing rows', () => {
+test('Olympic metadata covers 260 divisions with readable, non-duplicated standing rows', () => {
   const metadata = JSON.parse(readFileSync(new URL('../src/data/olympicWrestlingMetadata.json', import.meta.url)));
-  assert.equal(Object.keys(metadata.standings).length, 164);
+  assert.equal(Object.keys(metadata.standings).length, 260);
   for (const division of Object.values(metadata.standings)) {
     assert.match(division.source, /oldid=\d+/);
     assert.equal(new Set(division.rows.map(row => row.id)).size, division.rows.length);
@@ -62,7 +62,7 @@ test('Olympic metadata covers 164 divisions with readable, non-duplicated standi
 
 test('additional wrestling snapshots separate announced matchups from recorded results', () => {
   const archive = JSON.parse(readFileSync(new URL('../scripts/data/additional-wrestling.json', import.meta.url)));
-  assert.deepEqual([...new Set(archive.map(event => event.organization))], ['UWW', 'NCAA', 'RAF', 'Asian Games', 'USA Wrestling']);
+  assert.deepEqual([...new Set(archive.map(event => event.organization))], ['UWW', 'NCAA', 'RAF', 'Asian Games', 'USA Wrestling', 'European Championships', 'Bill Farrell Memorial', 'Pan-American Championships']);
   for (const event of archive) {
     if (event.source) assert.match(event.source, /oldid=\d+/);
     else {
