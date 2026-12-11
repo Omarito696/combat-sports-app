@@ -46,9 +46,9 @@ test('Olympic histories separate score formats, walkovers, styles, and final sta
   assert.equal(history.styles[1].falls, 1);
 });
 
-test('Olympic metadata covers 260 divisions with readable, non-duplicated standing rows', () => {
+test('Olympic metadata covers 270 divisions with readable, non-duplicated standing rows', () => {
   const metadata = JSON.parse(readFileSync(new URL('../src/data/olympicWrestlingMetadata.json', import.meta.url)));
-  assert.equal(Object.keys(metadata.standings).length, 260);
+  assert.equal(Object.keys(metadata.standings).length, 270);
   for (const division of Object.values(metadata.standings)) {
     assert.match(division.source, /oldid=\d+/);
     assert.equal(new Set(division.rows.map(row => row.id)).size, division.rows.length);

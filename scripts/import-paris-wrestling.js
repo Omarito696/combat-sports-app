@@ -8,7 +8,7 @@ const additional = process.argv.includes('--additional');
 const archiveFile = additional ? './data/additional-wrestling.json' : './data/olympic-wrestling.json';
 const archive = JSON.parse(readFileSync(new URL(archiveFile, import.meta.url)));
 const discipline = 'Wrestling';
-const places = { 1972: 'Munich, West Germany', 1976: 'Montreal, Canada', 1980: 'Moscow, Soviet Union', 1984: 'Los Angeles, United States', 1988: 'Seoul, South Korea',
+const places = { 1968: 'Mexico City, Mexico', 1972: 'Munich, West Germany', 1976: 'Montreal, Canada', 1980: 'Moscow, Soviet Union', 1984: 'Los Angeles, United States', 1988: 'Seoul, South Korea',
   1992: 'Barcelona, Spain', 1996: 'Atlanta, United States', 2000: 'Sydney, Australia', 2004: 'Athens, Greece', 2008: 'Beijing, China', 2012: 'London, United Kingdom',
   2016: 'Rio de Janeiro, Brazil', 2020: 'Tokyo, Japan', 2024: 'Paris, France' };
 const stages = ['Championship final', 'Gold medal match', 'Bronze medal match', 'Semifinal', 'Quarterfinal',
@@ -81,7 +81,7 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
         status: winner ? 'completed' : 'scheduled', winner_id: winnerId ?? null, winner_name: winner?.name ?? null, method,
         is_main_event: stage === 'Gold medal match' || (organization === 'RAF' && index === 0),
         is_title_fight: Boolean(titleBout), order: index + 1, card_section: stage,
-        rounds: bracket.rounds ?? (['NCAA', 'RAF'].includes(organization) || Array.isArray(leftScore) ? 3 : 2),
+        rounds: bracket.rounds ?? (['NCAA', 'RAF'].includes(organization) || (organization === 'Olympics' && [1968, 1972, 1976].includes(year)) || Array.isArray(leftScore) ? 3 : 2),
         finish_time: finishTime ?? null, finish_round: finishPeriod ?? null,
         fighter_a_score: scoreA, fighter_b_score: scoreB,
         result_source_url: winner ? resultSource : null, result_source_type: winner ? resultSourceType : null,
