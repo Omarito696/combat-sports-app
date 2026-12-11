@@ -188,8 +188,8 @@ export function verifyHistoricalFight(fight, event, fighters) {
     if (!pb.plausible) issues.push(`Fighter B record issue: ${pb.reason}`);
   }
 
-  // Event consistency: completed fight on upcoming event = suspicious
-  if (event.status === 'upcoming' && fight.status === 'completed') {
+  const rafCardInProgress = event.organization === 'RAF' && event.date <= new Date().toISOString().slice(0, 10);
+  if (event.status === 'upcoming' && fight.status === 'completed' && !rafCardInProgress) {
     issues.push('Completed fight on upcoming event — data mismatch');
   }
 
