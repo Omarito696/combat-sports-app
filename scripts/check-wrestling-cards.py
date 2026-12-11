@@ -99,16 +99,18 @@ def channel_leads(events):
         feed = ElementTree.parse(response)
     ns = {'atom': 'http://www.w3.org/2005/Atom'}
     leads = []
-    for event in events:
-        event_number = event['title'].removeprefix('RAF_')
-        pattern = re.compile(rf'\bRAF[\s#-]*{re.escape(event_number)}\b', re.IGNORECASE)
-        for entry in feed.findall('atom:entry', ns):
-            title = entry.findtext('atom:title', default='', namespaces=ns)
-            link = entry.find('atom:link', ns)
-            if pattern.search(title) and link is not None:
-                uri = link.get('href', '')
-                if urlsplit(uri).hostname == 'www.youtube.com':
-                    leads.append({'event': event['name'], 'announcement_lead': uri})
+    cards = {event['title'].removeprefix('RAF_'): event['name'] for event in events}
+    for entry in feed.findall('atom:entry', ns):
+        title = entry.findtext('atom:title', default='', namespaces=ns)
+        number = re.search(r'\bRAF[\s#-]*(\d+)\b', title, re.I)
+        relevant = re.search(r'\b(matchup|press conference|interview|weigh.in|announcement|replac\w*)\b', title, re.I)
+        link = entry.find('atom:link', ns)
+        if not (number or relevant) or link is None:
+            continue
+        uri = link.get('href', '')
+        if urlsplit(uri).hostname == 'www.youtube.com':
+            event = cards.get(number[1], f'RAF {number[1]}') if number else None
+            leads.append({'event': event, 'title': title, 'announcement_lead': uri, 'status': 'review'})
     return leads
 
 

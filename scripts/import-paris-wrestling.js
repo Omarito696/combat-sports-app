@@ -4,9 +4,15 @@ import { createClient } from '@supabase/supabase-js';
 import { loadEnv } from 'vite';
 import { verifyEvent } from '../src/lib/verification.js';
 
-const additional = process.argv.includes('--additional');
+const deltaArgument = process.argv.find(arg => arg.startsWith('--raf-results='));
+const additional = Boolean(deltaArgument) || process.argv.includes('--additional');
 const archiveFile = additional ? './data/additional-wrestling.json' : './data/olympic-wrestling.json';
-const archive = JSON.parse(readFileSync(new URL(archiveFile, import.meta.url)));
+const archive = JSON.parse(readFileSync(deltaArgument ? deltaArgument.slice('--raf-results='.length) : new URL(archiveFile, import.meta.url)));
+if (deltaArgument && archive.some(event => event.organization !== 'RAF' ||
+  event.status !== 'upcoming' || !/^https:\/\/en\.wikipedia\.org\/w\/index\.php\?oldid=\d+$/.test(event.source) ||
+  event.bouts.some(bout => ![0, 1].includes(bout[5])))) {
+  throw new Error('Expected only completed RAF results with pinned Wikimedia revisions.');
+}
 const discipline = 'Wrestling';
 const places = { 1968: 'Mexico City, Mexico', 1972: 'Munich, West Germany', 1976: 'Montreal, Canada', 1980: 'Moscow, Soviet Union', 1984: 'Los Angeles, United States', 1988: 'Seoul, South Korea',
   1992: 'Barcelona, Spain', 1996: 'Atlanta, United States', 2000: 'Sydney, Australia', 2004: 'Athens, Greece', 2008: 'Beijing, China', 2012: 'London, United Kingdom',
@@ -110,7 +116,38 @@ for (const rows of [events, fights, updates]) {
   if (new Set(rows.map(row => row.id)).size !== rows.length) throw new Error('Duplicate wrestling record IDs.');
 }
 
-if (process.argv.includes('--publish')) {
+if (deltaArgument && fights.length && process.argv.includes('--publish')) {
+  const env = { ...loadEnv('development', process.cwd(), ''), ...process.env };
+  if (!env.FIGHT_CATALOG_SERVER_KEY || !env.VITE_SUPABASE_URL) throw new Error('Catalog writer configuration is missing.');
+  const client = createClient(env.VITE_SUPABASE_URL, env.FIGHT_CATALOG_SERVER_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  let published = 0;
+  for (const fight of fights) {
+    const { id, event_id, fighter_a_id, fighter_b_id, winner_id, winner_name, method,
+      fighter_a_score, fighter_b_score, result_source_url, result_source_type, result_confidence, statistics } = fight;
+    const fields = { status: 'completed', winner_id, winner_name, method, fighter_a_score, fighter_b_score,
+      result_source_url, result_source_type, result_confidence, statistics };
+    const { data: changed, error } = await client.from('fight').update(fields)
+      .eq('id', id).eq('event_id', event_id).eq('fighter_a_id', fighter_a_id).eq('fighter_b_id', fighter_b_id)
+      .eq('status', 'scheduled').is('winner_id', null).select('id').maybeSingle();
+    if (error) throw new Error(`Cannot publish RAF bout ${id}: ${error.message}`);
+    if (!changed) {
+      // Recover a result message if the previous run finished the bout before writing it.
+      const { data: existing, error: readError } = await client.from('fight').select('id')
+        .eq('id', id).eq('status', 'completed').eq('winner_id', winner_id).eq('method', method)
+        .eq('fighter_a_score', fighter_a_score).eq('fighter_b_score', fighter_b_score)
+        .eq('result_source_url', result_source_url).maybeSingle();
+      if (readError) throw new Error(`Cannot verify RAF bout ${id}: ${readError.message}`);
+      if (!existing) continue;
+    }
+    const { error: updateError } = await client.from('fight_event').upsert(
+      updates.find(update => update.fight_id === id), { ignoreDuplicates: true });
+    if (updateError) throw new Error(`Cannot publish RAF result message ${id}: ${updateError.message}`);
+    published++;
+  }
+  console.log(`Published or verified ${published} scheduled RAF bout result(s).`);
+} else if (!deltaArgument && process.argv.includes('--publish')) {
   const env = { ...loadEnv('development', process.cwd(), ''), ...process.env };
   if (!env.FIGHT_CATALOG_SERVER_KEY || !env.VITE_SUPABASE_URL) throw new Error('Catalog writer configuration is missing.');
   const client = createClient(env.VITE_SUPABASE_URL, env.FIGHT_CATALOG_SERVER_KEY, {

@@ -1,0 +1,273 @@
+"""Collect wrestling source links and corroborated RAF results."""
+import argparse
+import importlib.util
+import json
+import re
+from datetime import date, timedelta
+from pathlib import Path
+from urllib.parse import urljoin, urlsplit
+from xml.etree.ElementTree import ParseError
+from urllib.request import Request, urlopen
+
+from bs4 import BeautifulSoup
+
+HERE = Path(__file__).resolve().parent
+spec = importlib.util.spec_from_file_location('raf_review', HERE / 'check-wrestling-cards.py')
+raf = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(raf)
+
+SOURCES = {
+    'Iowa': ('https://hawkeyesports.com/sports/wrestling/schedule', 'team'),
+    'Penn State': ('https://gopsusports.com/sports/wrestling/schedule', 'team'),
+    'Iowa State': ('https://cyclones.com/sports/wrestling/schedule', 'team'),
+    'Oklahoma State': ('https://okstate.com/sports/wrestling/schedule', 'team'),
+    'Nebraska': ('https://huskers.com/sports/wrestling/schedule', 'team'),
+    'Virginia Tech': ('https://hokiesports.com/sports/wrestling/schedule', 'team'),
+    'Iowa women': ('https://hawkeyesports.com/sports/womens-wrestling/schedule', 'team'),
+    'USA Wrestling regional and national calendar': ('https://usawrestlingevents.com/national_regional', 'calendar'),
+    'USA Wrestling': ('https://www.themat.com/', 'national'),
+    'UWW calendar': ('https://uww.org/events', 'continental'),
+    'RAF official cards': ('https://www.realamericanfreestyle.com/', 'raf'),
+}
+METHODS = {
+    'decision': 'Victory by decision', 'technical fall': 'Victory by technical superiority',
+    'fall': 'Victory by fall', 'injury default': 'Victory by injury default',
+}
+LABELS = {
+    'DEC': 'decision', 'TF': 'technical fall', 'FALL': 'fall', 'PIN': 'fall',
+    'INJ': 'injury default', 'INJURY DEFAULT': 'injury default',
+}
+LEADS = {
+    'lineup_or_notes': r'\b(probable|lineup|match notes|notebook|game notes|preview|notes)\b',
+    'possible_replacement': r'\b(replac\w*|withdraw\w*|scratch\w*|ruled out|steps in)\b',
+    'result_or_scorebook': r'\b(recap|results?|box score|match book|matchbook)\b',
+    'media': r'\b(press conference|interview|transcript|weigh.in|podcast)\b',
+    'draw_or_event': r'\b(draw|brackets?|championships?|trials|open|invitational|matchups?)\b',
+}
+
+
+def fetch(url):
+    with urlopen(Request(url, headers={'User-Agent': raf.USER_AGENT}), timeout=18) as response:
+        body = response.read(12_000_001)
+        if len(body) > 12_000_000:
+            raise ValueError('Page exceeded read limit')
+        return BeautifulSoup(body, 'html.parser')
+
+
+def links(page, base, scope):
+    origin = urlsplit(base).hostname
+    output = {}
+    for link in page.select('a[href]'):
+        URL = urljoin(base, link['href']).split('#')[0]
+        target = urlsplit(URL)
+        if target.scheme != 'https' or (target.hostname != origin and scope != 'team'):
+            continue
+        title = ' '.join(link.stripped_strings)[:180]
+        types = [kind for kind, pattern in LEADS.items() if re.search(pattern, title, re.I)]
+        if scope == 'raf' and re.fullmatch(r'/events/raf[0-9]+', target.path):
+            types.append('official_card')
+        if not types:
+            continue
+        if scope == 'team' and target.hostname != origin and not (
+            'result_or_scorebook' in types or 'lineup_or_notes' in types or 'media' in types
+        ):
+            continue
+        if scope == 'national' and not target.path.startswith('/news/'):
+            continue
+        if scope == 'continental' and not target.path.startswith('/events/'):
+            continue
+        if URL not in output:
+            output[URL] = {'title': title, 'url': URL, 'signals': types, 'status': 'review'}
+    return list(output.values())[:60]
+
+
+def wikimedia_results(page):
+    results = {}
+    for table in page.select('table.wikitable, table.toccolours'):
+        if not re.search(r'Weight class.*Method', ' '.join(table.stripped_strings), re.I):
+            continue
+        for row in table.select('tr'):
+            cells = [' '.join(c.stripped_strings) for c in row.find_all(['td', 'th'], recursive=False)]
+            if len(cells) != 8 or cells[2] not in ('def.', 'def'):
+                continue
+            result = re.fullmatch(r'(.+?)(?: \((\d+)[–-](\d+)\))?', cells[4])
+            if not result or result[1].lower() not in METHODS:
+                continue
+            pair = raf.pair_key((cells[1], cells[3]))
+            record = {'winner': cells[1], 'method': result[1].lower(),
+                      'score': [int(result[2]), int(result[3])] if result[2] else None,
+                      'period': int(cells[5]) if cells[5].isdigit() else None,
+                      'clock': cells[6] if re.fullmatch(r'\d:[0-5]\d', cells[6]) else None}
+            results[pair] = record if pair not in results else None
+    return results
+
+
+def raf_official(page):
+    results = {}
+    for card in page.select('.w-dyn-item:has(.div-block-459.no-bottom)'):
+        names = [a.get_text(' ', strip=True) for a in card.select('.div-block-459.no-bottom a[href*="/athlete"]')]
+        if len(names) != 2:
+            continue
+        sides = [x.get_text(strip=True) for x in card.select('.text-block-93')]
+        metrics, flags = {}, set()
+        for cell in card.select('.div-block-459:not(._2) .div-block-464.center'):
+            label = cell.get_text(' ', strip=True).lower()
+            values = [t for t in cell.parent.stripped_strings if re.fullmatch(r'\d+', t)]
+            if len(values) == 2 and label in {'total', 'takedowns', 'round 1', 'round 2', 'round 3'}:
+                metrics[label] = list(map(int, values))
+            flags.update(t.upper() for t in cell.parent.stripped_strings if t.upper() in LABELS)
+        pair = raf.pair_key(names)
+        result = {'athletes': names, 'metrics': metrics, 'status': sides, 'methods': sorted(flags)}
+        results[pair] = result if pair not in results else None
+    return results
+
+
+def matching_rows(event, wiki, official):
+    updates, review = [], []
+    for bout in event['bouts']:
+        if bout[5] is not None:
+            continue
+        names = [p['name'] for p in bout[1:3]]
+        pair = raf.pair_key(names)
+        candidate, organizer = wiki.get(pair), official.get(pair)
+        if not candidate and not organizer:
+            continue
+        if not organizer or sorted(organizer['status']) != ['LOSS', 'WIN']:
+            if candidate:
+                review.append({'athletes': names, 'evidence': 'unconfirmed_result', 'reported': candidate})
+            continue
+        winner = organizer['athletes'][organizer['status'].index('WIN')]
+        orientation = [names.index(n) if n in names else
+                       next(i for i, own in enumerate(names) if raf.pair_key([own]) == raf.pair_key([n]))
+                       for n in organizer['athletes']]
+        totals = organizer['metrics'].get('total')
+        period_numbers = [i for i in (1, 2, 3) if f'round {i}' in organizer['metrics']]
+        periods = [organizer['metrics'][f'round {i}'] for i in period_numbers]
+        if period_numbers != list(range(1, len(periods) + 1)):
+            periods = []
+        if periods and (not totals or [sum(points) for points in zip(*periods)] != totals):
+            periods = []
+        review.append({'athletes': organizer['athletes'], 'evidence': 'official_result',
+                       'winner': winner, 'totals': totals, 'period_scores': periods,
+                       'takedowns': organizer['metrics'].get('takedowns'), 'reported': candidate})
+        if not candidate or not totals or not candidate['score']:
+            continue
+        win_side = organizer['status'].index('WIN')
+        if raf.pair_key([winner]) != raf.pair_key([candidate['winner']]) or candidate['score'] != [
+            totals[win_side], totals[1-win_side]
+        ]:
+            continue
+        if candidate['method'] not in {'decision', *(LABELS[flag] for flag in organizer['methods'])}:
+            continue
+        if candidate['method'] == 'decision' and organizer['methods'] and organizer['methods'] != ['DEC']:
+            continue
+        updated = list(bout)
+        updated[3], updated[4] = (totals[orientation.index(i)] for i in (0, 1))
+        updated[5] = orientation[win_side]
+        updated[6] = METHODS[candidate['method']]
+        # Clock and finish period require separate confirmation.
+        cumulative = [0, 0]
+        checkpoints = []
+        for number, points in enumerate(periods, 1):
+            cumulative = [cumulative[i] + points[orientation.index(i)] for i in (0, 1)]
+            checkpoints.append([number, *cumulative])
+        if checkpoints:
+            updated.extend([None] * (12 - len(updated)))
+            updated[11] = {'source': event['officialSource'], 'period_end_scores': checkpoints}
+        updates.append(updated)
+    return updates, review
+
+
+NCAA_ROW = re.compile(
+    r'^(1[2-9]\d|285)\s*\|\s*(?:#\d+ )?(.+?) \(([A-Z]{2,8})\) '
+    r'(dec\.?|maj(?:or)?\.? dec\.?|tech fall|fall|pins?) (?:over )?(?:#?\d+ )?(.+?) \(([A-Z]{2,8})\)'
+    r'\s*([^|]*)', re.I,
+)
+
+
+def ncaa_results(page):
+    output = []
+    for line in page.select('p'):
+        for text in line.stripped_strings:
+            match = NCAA_ROW.match(text)
+            if not match:
+                continue
+            weight, winner, team, method, opponent, other_team, raw_stats = match.groups()
+            score = re.search(r'\b(\d+)\s*[–-]\s*(\d+)\b', raw_stats)
+            clock = re.search(r'\b\d{1,2}:[0-5]\d\b', raw_stats)
+            output.append({'weight_lb': int(weight), 'winner': winner, 'winner_team': team,
+                           'opponent': opponent, 'opponent_team': other_team, 'method': method,
+                           'score': list(map(int, score.groups())) if score else None,
+                           'recorded_time': clock[0] if clock else None})
+    return output
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--as-of', type=date.fromisoformat, default=date.today())
+    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--delta', type=Path, required=True)
+    args = parser.parse_args()
+    events = json.loads(raf.CATALOG.read_text())
+    report = {'as_of': str(args.as_of), 'sources': [], 'raf': [], 'media': []}
+    delta = []
+    for name, (url, scope) in SOURCES.items():
+        try:
+            found = links(fetch(url), url, scope)
+            report['sources'].append({'name': name, 'url': url, 'links': found})
+            if scope == 'team':
+                recaps = [lead for lead in found if 'result_or_scorebook' in lead['signals']
+                          and urlsplit(lead['url']).hostname == urlsplit(url).hostname
+                          and urlsplit(lead['url']).path.startswith('/news/')]
+                for lead in recaps[:3]:
+                    try:
+                        lead['bout_results_for_review'] = ncaa_results(fetch(lead['url']))
+                    except (OSError, ValueError) as error:
+                        lead['error'] = str(error)
+        except (OSError, ValueError) as error:
+            report['sources'].append({'name': name, 'url': url, 'error': str(error)})
+    cards = [e for e in events if e['organization'] == 'RAF' and e.get('status') == 'upcoming'
+             and args.as_of - timedelta(days=7) <= date.fromisoformat(e['date'])
+             <= args.as_of + timedelta(days=90)]
+    try:
+        report['media'] = raf.channel_leads(cards)
+    except (OSError, ValueError, ParseError) as error:
+        report['media_error'] = str(error)
+    try:
+        report['wikimedia_event_leads'] = raf.discover_cards([e for e in events if e['organization'] == 'RAF'])
+    except (OSError, ValueError, KeyError) as error:
+        report['wikimedia_event_error'] = str(error)
+    for event in cards:
+        card = {'name': event['name'], 'official': event.get('officialSource')}
+        report['raf'].append(card)
+        try:
+            if not event.get('officialSource'):
+                raise ValueError('No official card URL in the catalog')
+            official = raf_official(fetch(event['officialSource']))
+            if not official:
+                raise ValueError('Official card did not expose recognizable matchup rows')
+            baseline = {raf.pair_key((a['name'], b['name'])): [a['name'], b['name']]
+                        for _, a, b, *_ in event['bouts']}
+            card['possible_additions'] = [value['athletes'] for key, value in official.items()
+                                          if key not in baseline and value]
+            card['missing_from_official_card'] = [names for key, names in baseline.items() if key not in official]
+            if date.fromisoformat(event['date']) > args.as_of:
+                continue
+            page = raf.request(action='parse', format='json', formatversion=2,
+                               page=event['title'], prop='text|revid', redirects=1)['parse']
+            revision = f"https://en.wikipedia.org/w/index.php?oldid={int(page['revid'])}"
+            card['revision'] = revision
+            updates, card['results_for_review'] = matching_rows(
+                event, wikimedia_results(BeautifulSoup(page['text'], 'html.parser')), official)
+            if updates:
+                delta.append({**event, 'source': revision, 'bouts': updates})
+        except (OSError, ValueError, KeyError) as error:
+            card['error'] = str(error)
+    args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + '\n')
+    args.delta.write_text(json.dumps(delta, ensure_ascii=False) + '\n')
+    print(f"Checked {len(report['sources'])} indexes and {len(cards)} RAF cards. "
+          f"{sum(len(e['bouts']) for e in delta)} corroborated result(s).")
+
+
+if __name__ == '__main__':
+    main()

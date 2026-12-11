@@ -3,28 +3,44 @@ name: Review upcoming wrestling cards
 on:
   workflow_dispatch:
   schedule:
-    - cron: '27 9 * * *'
+    - cron: '27 */3 * * *'
 
 permissions:
   contents: read
 
 concurrency:
-  group: wrestling-card-review
+  group: paris-wrestling-import
   cancel-in-progress: false
 
 jobs:
-  raf:
+  wrestling:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-      - name: Check RAF card revisions
-        shell: bash
-        run: python3 scripts/check-wrestling-cards.py | tee wrestling-card-review.json
-      - name: Upload review report
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/wrestling-monitor-requirements.txt
+      - name: Find cards, changes and results
+        run: python scripts/monitor-wrestling.py --output wrestling-source-report.json --delta raf-result-delta.json
+      - name: Upload evidence and verified result candidates
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: wrestling-card-review
-          path: wrestling-card-review.json
+          name: wrestling-source-report
+          path: |
+            wrestling-source-report.json
+            raf-result-delta.json
           retention-days: 7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Publish corroborated results for existing RAF bouts
+        if: github.ref == 'refs/heads/main'
+        env:
+          FIGHT_CATALOG_SERVER_KEY: ${{ secrets.FIGHT_CATALOG_SERVER_KEY }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+        run: node scripts/import-paris-wrestling.js --raf-results=raf-result-delta.json --publish

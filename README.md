@@ -74,11 +74,20 @@ The World Championships standings for 2022–2026 come from pinned Wikipedia div
 
 The inaugural 2026 NCAA women’s finals use the Wikipedia results table with the 117 lb runner-up corrected against the [official NCAA bracket](https://fs.ncaa.org.s3.amazonaws.com/Docs/stats/wrestling_champs_records/NC_WWR.pdf#page=10).
 
-### Upcoming RAF card review
+### Wrestling announcements and results
 
-Run `python3 scripts/check-wrestling-cards.py` to compare reviewed upcoming RAF cards with current Wikipedia revisions and check the official RAF YouTube channel feed for announcement links. The report includes possible additions, bouts absent from Wikipedia, and reported winners with the organizer's card URL for verification. It checks scheduled RAF cards for up to seven days after their date. A missing listing can mean Wikipedia is behind. Review the organizer's announcement before editing the catalog. The GitHub Actions workflow runs daily after it reaches the default branch and retains each JSON review report for seven days.
+The **Review upcoming wrestling cards** GitHub workflow runs every three hours. Download its `wrestling-source-report` artifact for official RAF card differences, NCAA schedule and recap links, USA Wrestling regional and national event links, UWW calendar leads, and RAF YouTube announcement links. It records source errors in the report. Run it locally with `python -m pip install -r scripts/wrestling-monitor-requirements.txt`, then `python scripts/monitor-wrestling.py --output /tmp/wrestling-source-report.json --delta /tmp/raf-result-delta.json`. Validate the delta without writes using `node scripts/import-paris-wrestling.js --raf-results=/tmp/raf-result-delta.json`.
 
-An update to the reviewed additional wrestling snapshot on `main` triggers the catalog importer. Review candidate winners against a published result and update the source revision before merging. Preserve the event title, bout stage, and athlete keys so the publisher updates the scheduled bout in place. An event can retain upcoming status while some bouts have verified results. Mark the event completed after the card is final. Cito's free RAF REST results can be evaluated for a noncommercial prototype. Commercial use of the service is listed as a paid feature, and Cito's terms leave third-party rights clearance with the operator. The public catalog has no Cito connection. See [Cito pricing](https://docs.citoapi.com/pricing/) and [Cito terms](https://www.citoapi.com/terms/).
+| Evidence | Use |
+| --- | --- |
+| Official RAF card entry | Strong evidence of an announced pairing. Additions and missing pairs go to review. An omission on its own does not establish a cancellation or replacement. |
+| NCAA school probable lineup or press notes | Provisional. A school or host starting sheet can confirm a lineup. The official dual recap or match book confirms who actually wrestled and the result. |
+| RAF official result plus a pinned Wikimedia result | Eligible for automatic publishing when an existing scheduled bout, named winner, method evidence and both final scores agree. The workflow updates that bout in place. Missing, conflicting or corrected results go to review. |
+| Organizer period or action detail | RAF period points are published as cumulative checkpoints only when all reported periods reconcile to both totals. Other fields, including takedowns, are review evidence until their semantics and reuse terms are verified. NCAA recap fields are collected where there is an identifiable result row. |
+| UWW official calendar, draws and reports | Calendar and source links support review. Bulk results-book redistribution requires separate clearance under the applicable terms. A calendar date does not establish individual matchups. |
+| Video titles, interviews, social posts and news | Leads. The workflow monitors RAF's public YouTube channel feed and links to eligible media on watched websites. Private social accounts and YouTube caption downloads are outside this workflow. |
+
+The RAF closeout window runs through seven days after the event. Automatic results can appear on the next successful run after both sources agree. The review snapshot importer can publish confirmed additions and corrections. Preserve the event title, stage and athlete keys to update a known bout in place. Mark the event completed after the full card is verified. Cito's free tier is for noncommercial evaluation. See [Cito pricing](https://docs.citoapi.com/pricing/) and [Cito terms](https://www.citoapi.com/terms/).
 
 ### Wrestling live ticker
 
