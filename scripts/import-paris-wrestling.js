@@ -60,6 +60,9 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
   const bracketAthletes = new Map();
   const bracketFights = bouts.toSorted((a, b) => stages.indexOf(a[0]) - stages.indexOf(b[0]))
     .map(([stage, left, right, leftScore, rightScore, winnerIndex, method, boutWeight, finishTime, finishPeriod, titleBout, scoreDetails], index) => {
+      if (adcc && ((finishPeriod != null && !Number.isInteger(finishPeriod)) || typeof titleBout !== 'boolean')) {
+        throw new Error(`Invalid ADCC bout fields in ${event.name}: ${left.name} vs ${right.name}`);
+      }
       const winner = [left, right][winnerIndex];
       const legacyMedal = legacy && stage.includes('medal match') && legacyMedalKeys.get(winner?.name);
       if (legacyMedal && winnerIndex === 1) {
