@@ -10,6 +10,7 @@ const judo = process.argv.includes('--judo');
 if (judo && additional) throw new Error('Select one tournament archive at a time.');
 const archiveFile = judo ? './data/judo.json' : additional ? './data/additional-wrestling.json' : './data/olympic-wrestling.json';
 const archive = JSON.parse(readFileSync(deltaArgument ? deltaArgument.slice('--raf-results='.length) : new URL(archiveFile, import.meta.url)));
+const judoProfiles = judo ? JSON.parse(readFileSync(new URL('./data/judo-profiles.json', import.meta.url))) : {};
 if (deltaArgument && archive.some(event => event.organization !== 'RAF' ||
   event.status !== 'upcoming' || !/^https:\/\/en\.wikipedia\.org\/w\/index\.php\?oldid=\d+$/.test(event.source) ||
   event.bouts.some(bout => ![0, 1].includes(bout[5])))) {
@@ -20,7 +21,7 @@ const places = { 1968: 'Mexico City, Mexico', 1972: 'Munich, West Germany', 1976
   1992: 'Barcelona, Spain', 1996: 'Atlanta, United States', 2000: 'Sydney, Australia', 2004: 'Athens, Greece', 2008: 'Beijing, China', 2012: 'London, United Kingdom',
   2016: 'Rio de Janeiro, Brazil', 2020: 'Tokyo, Japan', 2024: 'Paris, France' };
 const stages = ['Championship final', 'Gold medal match', 'Bronze medal match', 'Semifinal', 'Quarterfinal',
-  'Fifth-place match', 'Seventh-place match', 'Ninth-place match', 'Repechage', 'Round of 16', 'Round of 32', 'Qualification', 'Tournament bout', 'Final pool', 'Pool stage'];
+  'Fifth-place match', 'Seventh-place match', 'Ninth-place match', 'Repechage', 'Round of 16', 'Round of 32', 'Round of 64', 'Qualification', 'Tournament bout', 'Final pool', 'Pool stage'];
 const uuid = value => createHash('sha256').update(`${judo ? 'judo' : 'paris-wrestling'}:${value}`).digest('hex')
   .replace(/^(.{8})(.{4}).(.{3}).(.{3})(.{12}).*$/, '$1-$2-8$3-a$4-$5');
 const legacyNames = new Set(['Rei Higuchi', 'Spencer Lee', 'Gulomjon Abdullaev',
@@ -66,11 +67,13 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
       }
       const ids = [left, right].map(person => {
         const id = uuid(`athlete:${legacyNames.has(person.name) ? person.name : person.key}`);
+        const bio = judoProfiles[person.key];
         if (!athletes.has(id)) athletes.set(id, {
           id, name: person.name, nationality: person.country, discipline, organization, weight_class: boutWeight ?? weight,
           ...(person.wikipedia !== false && { wikipedia_url: `https://en.wikipedia.org/wiki/${encodeURIComponent(person.key)}` }),
           weight_source_url: cardSource, weight_source_type: cardSourceType,
           wins: null, losses: null, draws: null, no_contests: null,
+          ...(bio && { wikidata_id: bio.qid, date_of_birth: bio.birth, height_cm: bio.height }),
         });
         bracketAthletes.set(id, { id, name: person.name });
         return id;
