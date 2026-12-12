@@ -1,3 +1,4 @@
+import judoRecordLinks from '@/data/judoRecordLinks.json';
 import judoPortraits from '@/data/judoPortraits.json';
 import { useState, useEffect } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
@@ -225,6 +226,7 @@ export default function FighterProfile() {
     </div>
   );
 
+  const ijfId = profile.discipline === 'Judo' ? judoRecordLinks[profile.wikidata_id] : null;
   const portrait = profile.discipline === 'Judo' ? judoPortraits[profile.wikidata_id] : null;
   return (
     <div className="space-y-6 pb-24 md:pb-8 max-w-2xl mx-auto">
@@ -285,6 +287,12 @@ export default function FighterProfile() {
           {profile.discipline === 'Judo' && profile.wikidata_id && <a
             href={`https://www.wikidata.org/wiki/${encodeURIComponent(profile.wikidata_id)}`}
             target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs text-primary underline">Profile data source</a>}
+          {ijfId && <div className="mt-2 flex flex-wrap gap-3 text-xs text-primary">
+            <a href={`https://ijf.org/judoka/${ijfId}/results`} target="_blank" rel="noreferrer"
+              className="underline">IJF career results</a>
+            <a href={`https://ijf.org/judoka/${ijfId}/contests`} target="_blank" rel="noreferrer"
+              className="underline">IJF contest history</a>
+          </div>}
           {/* Data source badges */}
           <div className="flex items-center gap-1.5 mt-3 flex-wrap">
             <span className="text-[10px] text-muted-foreground">Sources:</span>
