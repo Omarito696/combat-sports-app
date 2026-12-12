@@ -6,20 +6,22 @@ import { verifyEvent } from '../src/lib/verification.js';
 
 const deltaArgument = process.argv.find(arg => arg.startsWith('--raf-results='));
 const additional = Boolean(deltaArgument) || process.argv.includes('--additional');
-const archiveFile = additional ? './data/additional-wrestling.json' : './data/olympic-wrestling.json';
+const judo = process.argv.includes('--judo');
+if (judo && additional) throw new Error('Select one tournament archive at a time.');
+const archiveFile = judo ? './data/judo.json' : additional ? './data/additional-wrestling.json' : './data/olympic-wrestling.json';
 const archive = JSON.parse(readFileSync(deltaArgument ? deltaArgument.slice('--raf-results='.length) : new URL(archiveFile, import.meta.url)));
 if (deltaArgument && archive.some(event => event.organization !== 'RAF' ||
   event.status !== 'upcoming' || !/^https:\/\/en\.wikipedia\.org\/w\/index\.php\?oldid=\d+$/.test(event.source) ||
   event.bouts.some(bout => ![0, 1].includes(bout[5])))) {
   throw new Error('Expected only completed RAF results with pinned Wikimedia revisions.');
 }
-const discipline = 'Wrestling';
+const discipline = judo ? 'Judo' : 'Wrestling';
 const places = { 1968: 'Mexico City, Mexico', 1972: 'Munich, West Germany', 1976: 'Montreal, Canada', 1980: 'Moscow, Soviet Union', 1984: 'Los Angeles, United States', 1988: 'Seoul, South Korea',
   1992: 'Barcelona, Spain', 1996: 'Atlanta, United States', 2000: 'Sydney, Australia', 2004: 'Athens, Greece', 2008: 'Beijing, China', 2012: 'London, United Kingdom',
   2016: 'Rio de Janeiro, Brazil', 2020: 'Tokyo, Japan', 2024: 'Paris, France' };
 const stages = ['Championship final', 'Gold medal match', 'Bronze medal match', 'Semifinal', 'Quarterfinal',
   'Fifth-place match', 'Seventh-place match', 'Ninth-place match', 'Repechage', 'Round of 16', 'Round of 32', 'Qualification', 'Tournament bout', 'Final pool', 'Pool stage'];
-const uuid = value => createHash('sha256').update(`paris-wrestling:${value}`).digest('hex')
+const uuid = value => createHash('sha256').update(`${judo ? 'judo' : 'paris-wrestling'}:${value}`).digest('hex')
   .replace(/^(.{8})(.{4}).(.{3}).(.{3})(.{12}).*$/, '$1-$2-8$3-a$4-$5');
 const legacyNames = new Set(['Rei Higuchi', 'Spencer Lee', 'Gulomjon Abdullaev',
   'Bekzat Almaz Uulu', 'Aman Sehrawat', 'Darian Cruz']);
@@ -93,11 +95,11 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
         result_source_url: winner ? resultSource : null, result_source_type: winner ? resultSourceType : null,
         result_confidence: winner ? 'medium' : 'low',
         card_source_url: cardSource, card_source_type: cardSourceType,
-        statistics: { wrestling: { score_format: Array.isArray(leftScore) ? 'periods' : 'total',
+        ...(!judo && { statistics: { wrestling: { score_format: Array.isArray(leftScore) ? 'periods' : 'total',
           team_a: left.code, team_b: right.code,
           ...(scoreDetails && { score_details: scoreDetails }),
           ...(additional && { competition: organization, style: bracket.style ?? title.replace(/ \d+ kg$/, '') }),
-        } },
+        } } }),
       };
       if (winner) updates.push({
         id: uuid(`result:${fight.id}`), fight_id: fight.id, type: 'fight_end', fighter_name: winner.name,
@@ -107,13 +109,13 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
     });
   const verification = verifyEvent(event, bracketFights, [...bracketAthletes.values()]);
   if (verification.verified_fight_count !== bouts.length) {
-    throw new Error(`Invalid wrestling bracket ${event.name}: ${JSON.stringify(verification.fight_verifications.filter(x => !x.verification.valid))}`);
+    throw new Error(`Invalid tournament bracket ${event.name}: ${JSON.stringify(verification.fight_verifications.filter(x => !x.verification.valid))}`);
   }
   events.push(event);
   fights.push(...bracketFights);
 }
 for (const rows of [events, fights, updates]) {
-  if (new Set(rows.map(row => row.id)).size !== rows.length) throw new Error('Duplicate wrestling record IDs.');
+  if (new Set(rows.map(row => row.id)).size !== rows.length) throw new Error('Duplicate tournament record IDs.');
 }
 
 if (deltaArgument && fights.length && process.argv.includes('--publish')) {
@@ -169,6 +171,6 @@ if (deltaArgument && fights.length && process.argv.includes('--publish')) {
       if (error) throw new Error(`Cannot import ${table} at row ${offset + 1}: ${error.message}`);
     }
   }
-  console.log(`Published the ${additional ? 'additional' : 'Olympic'} wrestling archive.`);
+  console.log(`Published the ${judo ? 'judo' : additional ? 'additional wrestling' : 'Olympic wrestling'} archive.`);
 }
 console.log(`${events.length} brackets, ${fights.length} bouts, ${athletes.size} athlete profiles.`);

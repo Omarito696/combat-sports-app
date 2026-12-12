@@ -298,7 +298,7 @@ export default function FightDetail() {
           <div className="mt-4 pt-4 border-t border-border/40">
             <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground text-center mb-2">
               {fight.statistics?.wrestling?.score_format === 'periods' ? 'Points by period'
-                : fight.statistics?.wrestling ? 'Match score' : "Judges' Scorecards"}
+                : (fight.statistics?.wrestling || fight.discipline === 'Judo') ? 'Match score' : "Judges' Scorecards"}
             </p>
             <div className="flex justify-center gap-8 text-center">
               <div>
