@@ -18,6 +18,7 @@ spec.loader.exec_module(raf)
 
 SOURCES = {
     'Iowa': ('https://hawkeyesports.com/sports/wrestling/schedule', 'team'),
+    'Iowa wrestling news': ('https://hawkeyesports.com/sports/wrestling/news', 'team'),
     'Penn State': ('https://gopsusports.com/sports/wrestling/schedule', 'team'),
     'Iowa State': ('https://cyclones.com/sports/wrestling/schedule', 'team'),
     'Oklahoma State': ('https://okstate.com/sports/wrestling/schedule', 'team'),
@@ -27,8 +28,18 @@ SOURCES = {
     'USA Wrestling regional and national calendar': ('https://usawrestlingevents.com/national_regional', 'calendar'),
     'USA Wrestling': ('https://www.themat.com/', 'national'),
     'UWW calendar': ('https://uww.org/events', 'continental'),
+    'USA Wrestling event links': ('https://linktr.ee/usawrestling', 'linkhub'),
+    'InterMat news': ('https://intermatwrestle.com/', 'independent'),
     'RAF official cards': ('https://www.realamericanfreestyle.com/', 'raf'),
 }
+SOCIAL_CHANNELS = {
+    'RAF': ('UCB0zHtqhvp2fuz0kJJlUpQw', 'official'),
+    'United World Wrestling': ('UCi8PYovluicFUUD_YxJIcMA', 'official'),
+    'USA Wrestling': ('UCXmtjT8iO5BaMDvKOxcvgWw', 'official'),
+    'FloWrestling': ('UC0OFPvrlWV-FiAVIYjBHkQg', 'independent'),
+}
+LINKHUB_HOSTS = {'www.themat.com', 'usawrestlingevents.com', 'uww.org', 'arena.uww.org',
+                 'www.flowrestling.org', 'www.trackwrestling.com', 'www.youtube.com'}
 METHODS = {
     'decision': 'Victory by decision', 'technical fall': 'Victory by technical superiority',
     'fall': 'Victory by fall', 'injury default': 'Victory by injury default',
@@ -60,7 +71,12 @@ def links(page, base, scope):
     for link in page.select('a[href]'):
         URL = urljoin(base, link['href']).split('#')[0]
         target = urlsplit(URL)
-        if target.scheme != 'https' or (target.hostname != origin and scope != 'team'):
+        if target.scheme != 'https' or (target.hostname != origin and
+                scope != 'team' and not (scope == 'linkhub' and target.hostname in LINKHUB_HOSTS)):
+            continue
+        if scope == 'independent' and not target.path.startswith(('/articles/', '/articles.html/')):
+            continue
+        if scope == 'continental_event' and URL == base:
             continue
         title = ' '.join(link.stripped_strings)[:180]
         types = [kind for kind, pattern in LEADS.items() if re.search(pattern, title, re.I)]
@@ -187,12 +203,27 @@ NCAA_ROW = re.compile(
     r'\s*([^|]*)', re.I,
 )
 
+IOWA_ROW = re.compile(
+    r'^(1[2-9]\d|285)\s*[–—-]\s*(?:#\d+ )?(.+?) \(([A-Z]{1,8})\) '
+    r'(dec\.|maj(?:or)?\.? dec\.|tech\.? fall|fall) (?:#\d+ )?(.+?) \(([A-Z]{1,8})\)'
+    r'\s*,\s*(.+)$', re.I,
+)
+IOWA_ROW_START = re.compile(r'(?<!\S)(?:1[2-9]\d|285)\s*[–—-]\s+')
 
-def ncaa_results(page):
+
+def ncaa_results(page, host=None):
     output = []
     for line in page.select('p'):
-        for text in line.stripped_strings:
-            match = NCAA_ROW.match(text)
+        if host == 'hawkeyesports.com':
+            article_line = line.get_text(' ', strip=True)
+            offsets = [m.start() for m in IOWA_ROW_START.finditer(article_line)] + [len(article_line)]
+            texts = [article_line[a:b].strip() for a, b in zip(offsets, offsets[1:])]
+            pattern = IOWA_ROW
+        else:
+            texts = line.stripped_strings
+            pattern = NCAA_ROW
+        for text in texts:
+            match = pattern.match(text)
             if not match:
                 continue
             weight, winner, team, method, opponent, other_team, raw_stats = match.groups()
@@ -205,6 +236,26 @@ def ncaa_results(page):
     return output
 
 
+def iowa_probable_lineups(page):
+    lineups = []
+    for table in page.select('table'):
+        heading = table.find_previous(string=lambda text: text and 'probable lineup' in text.casefold())
+        if not heading:
+            continue
+        rows = [[cell.get_text(' ', strip=True) for cell in row.find_all(['th', 'td'], recursive=False)]
+                for row in table.select('tr')]
+        if not rows or 'Name' not in rows[0] or 'Wt' not in rows[0]:
+            continue
+        name_index = rows[0].index('Name')
+        weight_index = rows[0].index('Wt')
+        athletes = [{'weight_lb': int(row[weight_index]), 'athlete': row[name_index]}
+                    for row in rows[1:] if len(row) > max(name_index, weight_index) and
+                    re.fullmatch(r'1[2-9]\d|285', row[weight_index]) and row[name_index]]
+        if athletes:
+            lineups.append({'heading': heading.strip()[:180], 'status': 'probable', 'athletes': athletes})
+    return lineups
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--as-of', type=date.fromisoformat, default=date.today())
@@ -215,19 +266,39 @@ def main():
     events = json.loads(raf.CATALOG.read_text())
     report = {'as_of': str(args.as_of), 'sources': [], 'raf': [], 'media': []}
     delta = []
-    for name, (url, scope) in ({} if args.raf_results_only else SOURCES).items():
+    sources = {}
+    if not args.raf_results_only:
+        sources.update(SOURCES)
+        for event in events:
+            url = event.get('officialSource', '')
+            if (url.startswith('https://uww.org/events/') and event.get('status') == 'upcoming' and
+                    args.as_of - timedelta(days=7) <= date.fromisoformat(event['date'])
+                    <= args.as_of + timedelta(days=21)):
+                sources.setdefault(event['name'], (url, 'continental_event'))
+    for name, (url, scope) in sources.items():
         try:
             found = links(fetch(url), url, scope)
-            report['sources'].append({'name': name, 'url': url, 'links': found})
+            origin = 'independent' if scope == 'independent' else 'official'
+            report['sources'].append({'name': name, 'url': url, 'source_kind': origin,
+                                      'status': 'review' if found else 'no_links_found', 'links': found})
             if scope == 'team':
                 recaps = [lead for lead in found if 'result_or_scorebook' in lead['signals']
                           and urlsplit(lead['url']).hostname == urlsplit(url).hostname
                           and urlsplit(lead['url']).path.startswith('/news/')]
                 for lead in recaps[:3]:
                     try:
-                        lead['bout_results_for_review'] = ncaa_results(fetch(lead['url']))
+                        lead['bout_results_for_review'] = ncaa_results(fetch(lead['url']), urlsplit(url).hostname)
                     except (OSError, ValueError) as error:
                         lead['error'] = str(error)
+                if urlsplit(url).hostname == 'hawkeyesports.com':
+                    notes = [lead for lead in found if 'lineup_or_notes' in lead['signals'] and
+                             urlsplit(lead['url']).hostname == 'hawkeyesports.com' and
+                             urlsplit(lead['url']).path.startswith('/news/')]
+                    for lead in notes[:3]:
+                        try:
+                            lead['probable_lineups'] = iowa_probable_lineups(fetch(lead['url']))
+                        except (OSError, ValueError) as error:
+                            lead['error'] = str(error)
         except (OSError, ValueError) as error:
             report['sources'].append({'name': name, 'url': url, 'error': str(error)})
     cards = [e for e in events if e['organization'] == 'RAF' and e.get('status') == 'upcoming'
@@ -246,10 +317,17 @@ def main():
 
 
 def collect_announcement_leads(report, cards, events):
-    try:
-        report['media'] = raf.channel_leads(cards)
-    except (OSError, ValueError, ParseError) as error:
-        report['media_error'] = str(error)
+    report['media_sources'] = []
+    for name, (channel, source_kind) in SOCIAL_CHANNELS.items():
+        summary = {'name': name, 'source_kind': source_kind,
+                   'url': f'https://www.youtube.com/channel/{channel}'}
+        report['media_sources'].append(summary)
+        try:
+            leads = raf.channel_leads(cards, channel)
+            report['media'].extend({**lead, 'source': name, 'source_kind': source_kind} for lead in leads)
+            summary['lead_count'] = len(leads)
+        except (OSError, ValueError, ParseError) as error:
+            summary['error'] = str(error)
     try:
         report['wikimedia_event_leads'] = raf.discover_cards([e for e in events if e['organization'] == 'RAF'])
     except (OSError, ValueError, KeyError) as error:

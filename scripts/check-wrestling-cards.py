@@ -91,9 +91,7 @@ def check(event):
     }
 
 
-def channel_leads(events):
-    # Official RAF channel feed, using the channel ID from its public URL.
-    channel_id = 'UCB0zHtqhvp2fuz0kJJlUpQw'
+def channel_leads(events, channel_id='UCB0zHtqhvp2fuz0kJJlUpQw'):
     url = f'https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}'
     with urlopen(Request(url, headers={'User-Agent': USER_AGENT}), timeout=20) as response:
         feed = ElementTree.parse(response)
@@ -103,14 +101,15 @@ def channel_leads(events):
     for entry in feed.findall('atom:entry', ns):
         title = entry.findtext('atom:title', default='', namespaces=ns)
         number = re.search(r'\bRAF[\s#-]*(\d+)\b', title, re.I)
-        relevant = re.search(r'\b(matchup|press conference|interview|weigh.in|recap|highlights|takedowns?|penalt(?:y|ies)|cautions?|announcement|replac\w*)\b', title, re.I)
+        relevant = re.search(r'\b(matchup|press conference|interview|weigh.in|draws?|brackets?|lineups?|results?|scorebook|recap|highlights|takedowns?|penalt(?:y|ies)|cautions?|announcement|replac\w*)\b', title, re.I)
         link = entry.find('atom:link', ns)
         if not (number or relevant) or link is None:
             continue
         uri = link.get('href', '')
-        if urlsplit(uri).hostname == 'www.youtube.com':
+        if urlsplit(uri).scheme == 'https' and urlsplit(uri).hostname == 'www.youtube.com':
             event = cards.get(number[1], f'RAF {number[1]}') if number else None
-            leads.append({'event': event, 'title': title, 'announcement_lead': uri, 'status': 'review'})
+            leads.append({'event': event, 'title': title, 'announcement_lead': uri, 'status': 'review',
+                          'published': entry.findtext('atom:published', default='', namespaces=ns)})
     return leads
 
 
