@@ -1,0 +1,7 @@
+[
+  {"atMs":0,"bouts":[{"id":"10000000-0000-4000-8000-100000000001","phase":"waiting"}]},
+  {"atMs":4000,"bouts":[{"id":"10000000-0000-4000-8000-100000000001","phase":"wrestling","period":1,"running":true,"clockRemaining":150,"points":{"a":2,"b":0},"actions":[{"period":1,"side":"a","label":"Takedown","points":2,"clockRemaining":150}]}]},
+  {"atMs":8000,"bouts":null},
+  {"atMs":12000,"bouts":[{"id":"10000000-0000-4000-8000-100000000001","phase":"break","period":1,"points":{"a":2,"b":1},"cautions":{"a":1,"b":0},"actions":[{"period":1,"side":"a","label":"Takedown","points":2,"clockRemaining":150},{"period":1,"side":"b","label":"Penalty point","points":1}]}]},
+  {"atMs":16000,"bouts":[{"id":"10000000-0000-4000-8000-100000000001","phase":"finished","period":2,"points":{"a":6,"b":2},"result":{"winner":"a","method":"Decision","official":true}}]}
+]

@@ -1,5 +1,6 @@
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
+import { loadWrestlingReplay } from './wrestling-live-replay.js';
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const phases = new Set(['waiting', 'wrestling', 'break', 'finished']);
@@ -85,10 +86,14 @@ export function createWrestlingLiveRelay({ load, now = Date.now, pollMs = 2000 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const url = URL.parse(process.env.WRESTLING_LIVE_FEED_URL ?? '');
-  if (url?.protocol !== 'https:') throw new Error('Set WRESTLING_LIVE_FEED_URL to an authorized HTTPS source adapter.');
+  const replayPath = process.argv.find(arg => arg.startsWith('--replay='))?.slice('--replay='.length);
+  if (replayPath && (process.env.NODE_ENV === 'production' || url)) {
+    throw new Error('Wrestling replay is for local testing and cannot use an upstream feed.');
+  }
+  if (!replayPath && url?.protocol !== 'https:') throw new Error('Set WRESTLING_LIVE_FEED_URL to an authorized HTTPS source adapter.');
   const token = process.env.WRESTLING_LIVE_FEED_TOKEN;
   const { server } = createWrestlingLiveRelay({
-    async load() {
+    load: replayPath ? loadWrestlingReplay(replayPath) : async () => {
       const res = await fetch(url, {
         headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         signal: AbortSignal.timeout(3000),
