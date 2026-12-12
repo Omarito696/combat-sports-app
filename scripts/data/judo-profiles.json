@@ -1,4 +1,125 @@
 {
+  "Abdelhakim_Harkat": {
+    "qid": "Q27119707"
+  },
+  "Abdelouahed_Idrissi_Chorfi": {
+    "qid": "Q4664878",
+    "birth": "1969-01-01"
+  },
+  "Abdoul_Karim_Seck": {
+    "qid": "Q27119683"
+  },
+  "Adil_Belgaid": {
+    "qid": "Q4682794",
+    "birth": "1970-09-15",
+    "height": 183.0
+  },
+  "Adler_Volmar": {
+    "qid": "Q4683294",
+    "birth": "1977-03-05",
+    "height": 183.0
+  },
+  "Adrian_Croitoru": {
+    "qid": "Q4684952",
+    "birth": "1971-02-24",
+    "height": 183.0
+  },
+  "Ai-Chun_Huang": {
+    "qid": "Q28858612",
+    "birth": "1974-05-16"
+  },
+  "Aiyue_Li": {
+    "qid": "Q11522457",
+    "height": 157.0
+  },
+  "Akari_Omori": {
+    "qid": "Q115529924",
+    "birth": "2002-09-03"
+  },
+  "Akhat_Akhirov": {
+    "qid": "Q4073478",
+    "birth": "1970-05-08"
+  },
+  "Alejandro_Bender": {
+    "qid": "Q5688972",
+    "birth": "1976-04-21",
+    "height": 191.0
+  },
+  "Aleksandra_Kaleta": {
+    "qid": "Q85859099",
+    "birth": "1998-03-05"
+  },
+  "Alessandra_Giungi": {
+    "qid": "Q17159650",
+    "height": 169.0
+  },
+  "Alexa_von_Schwichow": {
+    "qid": "Q21573873",
+    "birth": "1975-09-17",
+    "height": 160.0
+  },
+  "Alexandre_García_(judoka)": {
+    "qid": "Q55361280",
+    "birth": "1972-02-16",
+    "height": 163.0
+  },
+  "Alexandru_Ciupe": {
+    "qid": "Q23907366",
+    "birth": "1972-03-18"
+  },
+  "Alexandru_Lungu_(fighter)": {
+    "qid": "Q4721184",
+    "birth": "1974-09-03",
+    "height": 183.0
+  },
+  "Algimantas_Merkevicius": {
+    "qid": "Q4724237",
+    "birth": "1969-01-03"
+  },
+  "Alice_Dubois": {
+    "qid": "Q21480590",
+    "birth": "1970-04-20",
+    "height": 170.0
+  },
+  "Alina_Böhm": {
+    "qid": "Q110967292",
+    "birth": "1998-06-14",
+    "height": 175.0
+  },
+  "Alisher_Mukhtarov": {
+    "qid": "Q28840062",
+    "birth": "1973-05-26",
+    "height": 166.0
+  },
+  "Almudena_Muñoz": {
+    "qid": "Q2839175",
+    "birth": "1968-11-04",
+    "height": 162.0
+  },
+  "Amar_Meridja": {
+    "qid": "Q4740029",
+    "birth": "1976-03-17",
+    "height": 175.0
+  },
+  "Amarilis_Savon": {
+    "qid": "Q965715",
+    "birth": "1974-05-13",
+    "height": 159.0
+  },
+  "Amarilis_Savón": {
+    "qid": "Q965715",
+    "birth": "1974-05-13",
+    "height": 159.0
+  },
+  "Amber_Gersjes": {
+    "qid": "Q108678382",
+    "birth": "1997-06-23"
+  },
+  "Amir_Ghomi": {
+    "qid": "Q54861126",
+    "birth": "1968-01-01",
+    "height": 165.0
+  },
   "Anamari_Velenšek": {
     "qid": "Q2372013",
     "birth": "1991-05-15"
@@ -8,22 +129,48 @@
     "birth": "1995-01-03",
     "height": 180.0
   },
+  "Andrea_Berti": {
+    "qid": "Q21573799",
+    "birth": "1973-01-03"
+  },
   "Andreea_Chitu": {
     "qid": "Q2370858",
     "birth": "1988-05-07"
+  },
+  "Andrei_Golban": {
+    "qid": "Q4755795",
+    "birth": "1974-03-17"
   },
   "Andreja_Leški": {
     "qid": "Q62018721",
     "birth": "1997-01-08",
     "height": 165.0
   },
+  "Andrew_Payne_(judoka)": {
+    "qid": "Q55361300",
+    "birth": "1977-08-15",
+    "height": 177.0
+  },
   "Andrew_Thomas_Mlugu": {
     "qid": "Q26431511",
     "birth": "1995-11-12"
   },
+  "Andrey_Golban": {
+    "qid": "Q4755795",
+    "birth": "1974-03-17"
+  },
+  "Andrey_Shturbabin": {
+    "qid": "Q28028566",
+    "height": 175.0
+  },
   "Andy_Granda": {
     "qid": "Q24579398",
     "birth": "1992-02-04"
+  },
+  "Aneta_Szczepańska": {
+    "qid": "Q4761740",
+    "birth": "1974-06-20",
+    "height": 170.0
   },
   "Angelica_Delgado": {
     "qid": "Q23642293",
@@ -34,10 +181,20 @@
     "qid": "Q85859394",
     "birth": "1999-10-16"
   },
+  "Angelique_Seriese": {
+    "qid": "Q2358086",
+    "birth": "1968-07-12",
+    "height": 162.0
+  },
   "Anja_Obradović": {
     "qid": "Q104667017",
     "birth": "2000-01-24",
     "height": 170.0
+  },
+  "Anja_Von_Rekowski": {
+    "qid": "Q4765708",
+    "birth": "1975-12-13",
+    "height": 172.0
   },
   "Anka_Pogačnik": {
     "qid": "Q27037433",
@@ -62,15 +219,36 @@
     "qid": "Q29835799",
     "birth": "1993-08-20"
   },
+  "Antal_Kovács": {
+    "qid": "Q658772",
+    "birth": "1972-05-28",
+    "height": 200.0
+  },
   "Antoine_Valois-Fortier": {
     "qid": "Q2352755",
     "birth": "1990-03-13",
     "height": 190.0
   },
+  "Antoni_Molne": {
+    "qid": "Q9157145"
+  },
   "Antonio_Esposito_(judoka)": {
     "qid": "Q52239065",
     "birth": "1994-11-18",
     "height": 177.0
+  },
+  "Antonio_Felicite": {
+    "qid": "Q25857984",
+    "birth": "1974-07-25"
+  },
+  "Antonio_Felicité": {
+    "qid": "Q25857984",
+    "birth": "1974-07-25"
+  },
+  "Ao_Tegen": {
+    "qid": "Q24956358",
+    "birth": "1975-07-12",
+    "height": 181.0
   },
   "Aoife_Coughlan": {
     "qid": "Q35831718",
@@ -89,9 +267,26 @@
     "qid": "Q125121014",
     "birth": "2003-07-10"
   },
+  "Armen_Bagdasarov": {
+    "qid": "Q2492209",
+    "birth": "1972-07-31",
+    "height": 190.0
+  },
   "Arnold_Kisoka": {
     "qid": "Q127695909",
     "birth": "2000-09-04"
+  },
+  "Arnulfo_Betanco_Galeano": {
+    "qid": "Q54861323",
+    "birth": "1972-04-20"
+  },
+  "Arnulfo_Betancourt": {
+    "qid": "Q54861323",
+    "birth": "1972-04-20"
+  },
+  "Arsen_Gevorgyan": {
+    "qid": "Q16215274",
+    "birth": "1975-06-01"
   },
   "Artem_Lesiuk": {
     "qid": "Q55108442",
@@ -102,6 +297,10 @@
     "qid": "Q23668524",
     "birth": "1993-10-12",
     "height": 178.0
+  },
+  "Arturo_Gutiérrez_(judoka)": {
+    "qid": "Q24956335",
+    "birth": "1973-05-03"
   },
   "Ashley_McKenzie": {
     "qid": "Q2107221",
@@ -130,10 +329,19 @@
     "birth": "1988-10-25",
     "height": 185.0
   },
+  "Audrey_Tcheuméo": {
+    "qid": "Q2371543",
+    "birth": "1990-04-20"
+  },
   "Aurélien_Diesse": {
     "qid": "Q56810160",
     "birth": "1997-10-16",
     "height": 190.0
+  },
+  "Aurélio_Miguel": {
+    "qid": "Q2872071",
+    "birth": "1964-03-10",
+    "height": 180.0
   },
   "Axel_Clerget": {
     "qid": "Q22210245",
@@ -142,6 +350,10 @@
   "Ayoub_El-Idrissi": {
     "qid": "Q27916819",
     "birth": "1994-10-23"
+  },
+  "Ayub_Bliev": {
+    "qid": "Q108406253",
+    "birth": "1997-06-02"
   },
   "Ayuk_Otay_Arrey_Sophina": {
     "qid": "Q63348326",
@@ -161,9 +373,22 @@
     "birth": "1991-03-10",
     "height": 168.0
   },
+  "Bassel_El_Gharbawy": {
+    "qid": "Q4868045",
+    "birth": "1977-04-10",
+    "height": 186.0
+  },
   "Bavuudorjiin_Baasankhüü": {
     "qid": "Q111011627",
     "birth": "1999-11-26"
+  },
+  "Beata_Kucharzewska": {
+    "qid": "Q9168065",
+    "birth": "1976-03-31"
+  },
+  "Beata_Maksymow": {
+    "qid": "Q11087882",
+    "height": 180.0
   },
   "Beata_Pacut": {
     "qid": "Q48843881",
@@ -187,6 +412,16 @@
     "qid": "Q56434478",
     "birth": "1996-06-17"
   },
+  "Bektaş_Demirel": {
+    "qid": "Q15113255",
+    "birth": "1976-02-08",
+    "height": 170.0
+  },
+  "Ben_Sonnemans": {
+    "qid": "Q368903",
+    "birth": "1972-01-13",
+    "height": 190.0
+  },
   "Benjamin_Fletcher_(judoka)": {
     "qid": "Q26837168",
     "birth": "1992-03-13",
@@ -197,13 +432,26 @@
     "birth": "1992-06-25",
     "height": 175.0
   },
+  "Bertalan_Hajtos": {
+    "qid": "Q5930142",
+    "birth": "1965-09-28",
+    "height": 173.0
+  },
   "Bilal_Çiloğlu": {
     "qid": "Q52240678",
     "birth": "1998-06-16"
   },
+  "Birgit_Blum": {
+    "qid": "Q54860979",
+    "birth": "1968-01-07"
+  },
   "Bishreltiin_Khorloodoi": {
     "qid": "Q108910644",
     "birth": "1998-05-29"
+  },
+  "Blandine_Pont": {
+    "qid": "Q108910549",
+    "birth": "1998-11-28"
   },
   "Bogdan_Iadov": {
     "qid": "Q109478872",
@@ -214,10 +462,41 @@
     "qid": "Q30099251",
     "birth": "1995-02-21"
   },
+  "Brian_Olson": {
+    "qid": "Q4964956",
+    "height": 191.0
+  },
+  "Brian_Power": {
+    "qid": "Q37583592",
+    "birth": "1974-04-11",
+    "height": 167.0
+  },
+  "Bronislaw_Wolkowicz": {
+    "qid": "Q4973958",
+    "birth": "1973-10-21"
+  },
   "Bárbara_Timo": {
     "qid": "Q66817781",
     "birth": "1991-03-10",
     "height": 168.0
+  },
+  "Cao_Ngọc_Phương_Trinh": {
+    "qid": "Q10744241"
+  },
+  "Carly_Dixon": {
+    "qid": "Q5043101",
+    "birth": "1973-09-27",
+    "height": 165.0
+  },
+  "Carolina_Mariani": {
+    "qid": "Q5044856",
+    "birth": "1972-08-11",
+    "height": 158.0
+  },
+  "Carolyne_Lepage": {
+    "qid": "Q5045501",
+    "birth": "1975-06-09",
+    "height": 157.0
   },
   "Catarina_Costa": {
     "qid": "Q55281925",
@@ -229,6 +508,21 @@
     "birth": "1994-06-26",
     "height": 161.0
   },
+  "Cathy_Brain-Grainger": {
+    "qid": "Q30316173",
+    "birth": "1967-09-20",
+    "height": 170.0
+  },
+  "Cathérine_Fleury-Vachon": {
+    "qid": "Q446560",
+    "birth": "1966-06-18",
+    "height": 164.0
+  },
+  "Celita_Schutz": {
+    "qid": "Q5058114",
+    "birth": "1968-02-17",
+    "height": 165.0
+  },
   "Celtus_Dossou_Yovo": {
     "qid": "Q26254384",
     "birth": "1986-04-01",
@@ -237,6 +531,16 @@
   "Chamara_Dharmawardana": {
     "qid": "Q26789984",
     "birth": "1992-05-10"
+  },
+  "Chao_Yuan": {
+    "qid": "Q24956357",
+    "birth": "1974-12-16",
+    "height": 183.0
+  },
+  "Charalambos_Papaioannou": {
+    "qid": "Q5073901",
+    "birth": "1971-07-31",
+    "height": 190.0
   },
   "Charline_van_Snick": {
     "qid": "Q125810",
@@ -247,6 +551,9 @@
     "qid": "Q65159492",
     "birth": "1997-01-25"
   },
+  "Chen_Chiu-ping": {
+    "qid": "Q27990202"
+  },
   "Chizuru_Arai": {
     "qid": "Q16263802",
     "birth": "1993-11-01"
@@ -255,6 +562,16 @@
     "qid": "Q21809726",
     "birth": "1992-07-30",
     "height": 178.0
+  },
+  "Cho_In-chul": {
+    "qid": "Q5103354",
+    "birth": "1976-03-04",
+    "height": 180.0
+  },
+  "Cho_Min-Sun": {
+    "qid": "Q492866",
+    "birth": "1972-03-21",
+    "height": 175.0
   },
   "Christa_Deguchi": {
     "qid": "Q52133654",
@@ -265,14 +582,55 @@
     "qid": "Q105780700",
     "birth": "1998-01-23"
   },
+  "Christine_Cicot": {
+    "qid": "Q2965907",
+    "birth": "1964-09-10",
+    "height": 175.0
+  },
+  "Christophe_Gagliano": {
+    "qid": "Q2966257",
+    "height": 172.0
+  },
+  "Ciaran_Ward": {
+    "qid": "Q54366167",
+    "birth": "1970-01-21"
+  },
   "Clarisse_Agbegnenou": {
     "qid": "Q2975621",
     "birth": "1992-10-25"
+  },
+  "Claudia_Zwiers": {
+    "qid": "Q2192955",
+    "birth": "1973-11-23",
+    "height": 181.0
+  },
+  "Clifton_Sunada": {
+    "qid": "Q5133323",
+    "birth": "1971-05-18"
+  },
+  "Colin_Morgan_(judoka)": {
+    "qid": "Q21546303",
+    "birth": "1973-11-12",
+    "height": 178.0
+  },
+  "Colleen_Rosensteel": {
+    "qid": "Q5146289",
+    "birth": "1967-03-13",
+    "height": 180.0
   },
   "Colton_Brown": {
     "qid": "Q24827172",
     "birth": "1991-10-08",
     "height": 183.0
+  },
+  "Corrina_Broz": {
+    "qid": "Q23927404",
+    "birth": "1974-03-13"
+  },
+  "Cristiane_Parmigiano": {
+    "qid": "Q23641787",
+    "birth": "1979-05-16",
+    "height": 164.0
   },
   "Cristina_Cabaña": {
     "qid": "Q107586025",
@@ -284,6 +642,11 @@
     "birth": "1993-05-06",
     "height": 169.0
   },
+  "Cristina_Curto": {
+    "qid": "Q20014344",
+    "birth": "1969-06-21",
+    "height": 180.0
+  },
   "Cédric_Bessi": {
     "qid": "Q107630693",
     "birth": "1990-11-28"
@@ -291,6 +654,11 @@
   "Damiella_Nomenjanahary": {
     "qid": "Q107631613",
     "birth": "1997-06-22"
+  },
+  "Damon_Keeve": {
+    "qid": "Q21573234",
+    "birth": "1960-08-27",
+    "height": 185.0
   },
   "Daniel_Cargnin_(judoka)": {
     "qid": "Q29632693",
@@ -300,6 +668,25 @@
   "Daniel_Eich": {
     "qid": "Q110763453",
     "birth": "2000-04-02"
+  },
+  "Daniel_Gowing": {
+    "qid": "Q30331511",
+    "birth": "1971-05-18",
+    "height": 182.0
+  },
+  "Danielle_Zangrando": {
+    "qid": "Q10264060",
+    "birth": "1979-07-25",
+    "height": 162.0
+  },
+  "Danny_Kingston": {
+    "qid": "Q5220522",
+    "birth": "1973-02-12",
+    "height": 178.0
+  },
+  "Darcel_Yandzi": {
+    "qid": "Q3016005",
+    "height": 184.0
   },
   "Daria_Bilodid": {
     "qid": "Q29512070",
@@ -315,6 +702,16 @@
     "qid": "Q21641607",
     "birth": "1994-06-24"
   },
+  "Darren_Fagan": {
+    "qid": "Q30316171",
+    "birth": "1967-12-06",
+    "height": 176.0
+  },
+  "David_Douillet": {
+    "qid": "Q725694",
+    "birth": "1969-02-17",
+    "height": 196.0
+  },
   "David_García_Torné": {
     "qid": "Q123302096",
     "birth": "1997-08-04"
@@ -322,6 +719,14 @@
   "David_Klammert": {
     "qid": "Q21874547",
     "birth": "1994-04-09"
+  },
+  "David_Kouassi": {
+    "qid": "Q27119708"
+  },
+  "David_Wilkinson_(judoka)": {
+    "qid": "Q30907403",
+    "birth": "1973-11-06",
+    "height": 178.0
   },
   "Davlat_Bobonov": {
     "qid": "Q56434431",
@@ -332,6 +737,24 @@
     "birth": "1996-03-10",
     "height": 173.0
   },
+  "Denny_Ebbers": {
+    "qid": "Q5259172",
+    "birth": "1974-07-17"
+  },
+  "Detlef_Knorrek": {
+    "qid": "Q21573241",
+    "birth": "1965-07-06",
+    "height": 188.0
+  },
+  "Diadenis_Luna": {
+    "qid": "Q5270287",
+    "birth": "1975-09-11",
+    "height": 171.0
+  },
+  "Diane_Bell_(judoka)": {
+    "qid": "Q17224870",
+    "height": 165.0
+  },
   "Diassonema_Mucungui": {
     "qid": "Q30125858",
     "birth": "1996-06-06"
@@ -339,6 +762,10 @@
   "Didar_Khamza": {
     "qid": "Q26789986",
     "birth": "1997-02-15",
+    "height": 175.0
+  },
+  "Diego_Brambilla": {
+    "qid": "Q20722970",
     "height": 175.0
   },
   "Dilshot_Khalmatov": {
@@ -353,13 +780,58 @@
     "qid": "Q31299452",
     "birth": "1998-07-13"
   },
+  "Djamel_Bouras": {
+    "qid": "Q773473",
+    "height": 184.0
+  },
   "Djamila_Silva": {
     "qid": "Q106920136",
     "birth": "1996-08-13"
   },
+  "Dmitar_Milinkovic": {
+    "qid": "Q54627480",
+    "birth": "1971-12-29"
+  },
+  "Dmitri_Sergeyev_(judoka)": {
+    "qid": "Q5285588",
+    "birth": "1968-12-22",
+    "height": 192.0
+  },
+  "Dmitry_Solovyov_(judoka)": {
+    "qid": "Q5812057"
+  },
   "Dominic_Ressel": {
     "qid": "Q29525417",
     "birth": "1993-10-05"
+  },
+  "Donata_Burgatta": {
+    "qid": "Q21480489",
+    "height": 170.0
+  },
+  "Dora_Maldonado": {
+    "qid": "Q21573334",
+    "birth": "1970-11-09"
+  },
+  "Dorjpalamyn_Narmandakh": {
+    "qid": "Q3874389",
+    "birth": "1975-12-18",
+    "height": 162.0
+  },
+  "Dragoljub_Radulović": {
+    "qid": "Q54861169",
+    "birth": "1964-03-20"
+  },
+  "Driulys_González": {
+    "qid": "Q929865",
+    "birth": "1973-09-21",
+    "height": 162.0
+  },
+  "Dulce_Piña": {
+    "qid": "Q16196650",
+    "birth": "1966-09-12"
+  },
+  "Duncan_MacKinnon": {
+    "qid": "Q28028648"
   },
   "Dzhafar_Kostoev": {
     "qid": "Q115917475",
@@ -374,6 +846,21 @@
     "qid": "Q20676853",
     "birth": "1993-10-09",
     "height": 165.0
+  },
+  "Edelmar_Branco_Zanol": {
+    "qid": "Q23641415",
+    "birth": "1975-01-01",
+    "height": 180.0
+  },
+  "Edelmar_Zanol": {
+    "qid": "Q23641415",
+    "birth": "1975-01-01",
+    "height": 180.0
+  },
+  "Edinanci_da_Silva": {
+    "qid": "Q5338116",
+    "birth": "1976-08-23",
+    "height": 175.0
   },
   "Edmilson_Pedro": {
     "qid": "Q115857630",
@@ -394,6 +881,11 @@
     "birth": "1994-10-25",
     "height": 178.0
   },
+  "Elena_Kotelnikova": {
+    "qid": "Q21091935",
+    "birth": "1969-09-29",
+    "height": 168.0
+  },
   "Elisavet_Teltsidou": {
     "qid": "Q106729244",
     "birth": "1995-11-08",
@@ -408,6 +900,11 @@
     "birth": "1997-02-14",
     "height": 178.0
   },
+  "Emanuela_Pierantozzi": {
+    "qid": "Q1632543",
+    "birth": "1968-08-22",
+    "height": 177.0
+  },
   "Emma_Reid_(judoka)": {
     "qid": "Q109793588",
     "birth": "1995-05-24"
@@ -421,6 +918,11 @@
     "qid": "Q63398288",
     "birth": "1995-10-08"
   },
+  "Eric_Krieger": {
+    "qid": "Q1351395",
+    "birth": "1975-03-06",
+    "height": 196.0
+  },
   "Eric_Takabatake": {
     "qid": "Q24706579",
     "birth": "1991-01-09",
@@ -429,6 +931,11 @@
   "Erlan_Sherov": {
     "qid": "Q115917427",
     "birth": "1998-06-19"
+  },
+  "Ernesto_Pérez": {
+    "qid": "Q3269917",
+    "birth": "1970-09-05",
+    "height": 198.0
   },
   "Esmigul_Kuyulova": {
     "qid": "Q123972835",
@@ -439,9 +946,25 @@
     "birth": "1988-05-13",
     "height": 165.0
   },
+  "Estela_Rodríguez": {
+    "qid": "Q4571944",
+    "birth": "1967-11-17",
+    "height": 186.0
+  },
+  "Estha_Essombe": {
+    "qid": "Q3058946",
+    "birth": "1963-04-20",
+    "height": 170.0
+  },
   "Eteri_Liparteliani": {
     "qid": "Q76281565",
     "birth": "1999-09-23"
+  },
+  "Ewa-Larysa_Krause": {
+    "qid": "Q9256733"
+  },
+  "Ewa_Larysa_Krause": {
+    "qid": "Q9256733"
   },
   "Fabienne_Kocher": {
     "qid": "Q107138690",
@@ -467,9 +990,32 @@
     "qid": "Q126890326",
     "birth": "2002-01-17"
   },
+  "Filipa_Cavalleri": {
+    "qid": "Q10282231",
+    "height": 162.0
+  },
+  "Flávio_Canto": {
+    "qid": "Q3267131",
+    "birth": "1975-04-16",
+    "height": 179.0
+  },
   "Francesca_Milani": {
     "qid": "Q106336255",
     "birth": "1993-09-25"
+  },
+  "Francesco_Giorgi_(judoka)": {
+    "qid": "Q55361117",
+    "birth": "1970-02-19",
+    "height": 172.0
+  },
+  "Francis_Figuereo": {
+    "qid": "Q54861110",
+    "birth": "1970-03-29"
+  },
+  "Francis_Gómez_(judoka)": {
+    "qid": "Q11681923",
+    "birth": "1968-10-01",
+    "height": 170.0
   },
   "Francisco_Garrigos": {
     "qid": "Q26324077",
@@ -479,6 +1025,21 @@
     "qid": "Q26324077",
     "birth": "1994-12-09"
   },
+  "Francisco_Rodríguez_(Puerto_Rican_judoka)": {
+    "qid": "Q11859900",
+    "birth": "1970-05-20",
+    "height": 173.0
+  },
+  "Franck_Chambilly": {
+    "qid": "Q5484404",
+    "birth": "1970-09-03",
+    "height": 163.0
+  },
+  "Frank_Möller_(judoka)": {
+    "qid": "Q324525",
+    "birth": "1970-09-08",
+    "height": 189.0
+  },
   "Frank_de_Wit": {
     "qid": "Q26013347",
     "birth": "1996-02-13",
@@ -487,6 +1048,11 @@
   "Frederick_Harris_(judoka)": {
     "qid": "Q107648649",
     "birth": "1984-12-07"
+  },
+  "Frederico_Flexa": {
+    "qid": "Q21573027",
+    "birth": "1964-01-12",
+    "height": 190.0
   },
   "Funa_Tonaki": {
     "qid": "Q22131282",
@@ -510,6 +1076,10 @@
     "qid": "Q24868827",
     "birth": "1992-01-25"
   },
+  "Galina_Atayeva": {
+    "qid": "Q16162571",
+    "birth": "1971-11-10"
+  },
   "Gankhaich_Bold": {
     "qid": "Q30099251",
     "birth": "1995-02-21"
@@ -518,9 +1088,24 @@
     "qid": "Q56461415",
     "birth": "1995-06-21"
   },
+  "Gaston_García": {
+    "qid": "Q5222848",
+    "birth": "1968-07-20",
+    "height": 182.0
+  },
+  "Gastón_García": {
+    "qid": "Q5222848",
+    "birth": "1968-07-20",
+    "height": 182.0
+  },
   "Gefen_Primo": {
     "qid": "Q52193936",
     "birth": "2000-03-26"
+  },
+  "Gella_Vandecaveye": {
+    "qid": "Q627911",
+    "birth": "1973-06-05",
+    "height": 170.0
   },
   "Gemma_Howell": {
     "qid": "Q2370537",
@@ -530,6 +1115,11 @@
   "Gennaro_Pirelli": {
     "qid": "Q112962241",
     "birth": "2000-08-21"
+  },
+  "Georgi_Revazishvilli": {
+    "qid": "Q5563444",
+    "birth": "1974-11-16",
+    "height": 168.0
   },
   "Georgii_Zantaraia": {
     "qid": "Q2107808",
@@ -558,14 +1148,38 @@
     "qid": "Q115156357",
     "birth": "2003-05-26"
   },
+  "Giorgi_Tsmindashvili": {
+    "qid": "Q5563446",
+    "birth": "1976-05-17"
+  },
+  "Giorgi_Vazagashvili": {
+    "qid": "Q5298760",
+    "birth": "1974-04-19",
+    "height": 163.0
+  },
   "Giovanna_Scoccimarro": {
     "qid": "Q29524740",
     "birth": "1997-11-10"
+  },
+  "Giovanna_Tortora": {
+    "qid": "Q20041733",
+    "birth": "1965-04-06",
+    "height": 154.0
+  },
+  "Girolamo_Giovinazzo": {
+    "qid": "Q2657297",
+    "birth": "1968-09-10",
+    "height": 170.0
   },
   "Grigori_Minaškin": {
     "qid": "Q23903097",
     "birth": "1991-02-01",
     "height": 178.0
+  },
+  "Guilherme_Bentes": {
+    "qid": "Q5615955",
+    "birth": "1973-06-10",
+    "height": 190.0
   },
   "Guilherme_Schimidt": {
     "qid": "Q106521067",
@@ -606,10 +1220,18 @@
     "birth": "1992-04-20",
     "height": 183.0
   },
+  "Gábor_Szabó_(judoka)": {
+    "qid": "Q30316178",
+    "birth": "1967-12-06",
+    "height": 180.0
+  },
   "Gülkader_Şentürk": {
     "qid": "Q106702303",
     "birth": "1996-01-08",
     "height": 165.0
+  },
+  "Hajer_Tbessi": {
+    "qid": "Q11861163"
   },
   "Han_Hee-ju": {
     "qid": "Q56461524",
@@ -623,24 +1245,79 @@
     "qid": "Q56824803",
     "birth": "1995-08-02"
   },
+  "Hannah_Ertel": {
+    "qid": "Q1575778",
+    "birth": "1978-08-05",
+    "height": 168.0
+  },
+  "Harris_Papaioannou": {
+    "qid": "Q5073901",
+    "birth": "1971-07-31",
+    "height": 190.0
+  },
+  "Harry_Van_Barneveld": {
+    "qid": "Q1986503",
+    "birth": "1967-02-18",
+    "height": 195.0
+  },
+  "Haruka_Kaju": {
+    "qid": "Q131010535"
+  },
+  "Hassen_Moussa": {
+    "qid": "Q5680033",
+    "birth": "1973-01-14",
+    "height": 173.0
+  },
+  "Heba_Hefny": {
+    "qid": "Q25454039",
+    "height": 172.0
+  },
   "Hedvig_Karakas": {
     "qid": "Q1104437",
     "birth": "1990-02-21"
+  },
+  "Heidi_Burnett": {
+    "qid": "Q30905377",
+    "birth": "1961-10-16",
+    "height": 167.0
+  },
+  "Heidi_Goossens": {
+    "qid": "Q3129402",
+    "height": 161.0
   },
   "Henk_Grol": {
     "qid": "Q2127082",
     "birth": "1985-04-14",
     "height": 190.0
   },
+  "Henrique_Guimarães": {
+    "qid": "Q5716727",
+    "birth": "1972-09-09",
+    "height": 172.0
+  },
+  "Henry_Nunez": {
+    "qid": "Q54205730",
+    "birth": "1969-04-05",
+    "height": 168.0
+  },
   "Hidayat_Heydarov": {
     "qid": "Q29523634",
     "birth": "1997-07-27",
     "height": 176.0
   },
+  "Hidehiko_Yoshida": {
+    "qid": "Q2295056",
+    "birth": "1969-09-03",
+    "height": 180.0
+  },
   "Hifumi_Abe": {
     "qid": "Q17685861",
     "birth": "1997-08-09",
     "height": 167.0
+  },
+  "Hillary_Wolf": {
+    "qid": "Q2395252",
+    "birth": "1977-02-07"
   },
   "Hisayoshi_Harasawa": {
     "qid": "Q11409685",
@@ -650,6 +1327,14 @@
     "qid": "Q16682313",
     "birth": "1992-01-05"
   },
+  "Huang_Ai-chun": {
+    "qid": "Q28858612",
+    "birth": "1974-05-16"
+  },
+  "Huang_Chien-lung": {
+    "qid": "Q27982985",
+    "birth": "1970-11-04"
+  },
   "Hugo_Cumbo": {
     "qid": "Q107641385",
     "birth": "1996-05-11"
@@ -657,6 +1342,14 @@
   "Huh_Mi-mi": {
     "qid": "Q115781296",
     "birth": "2002-12-19"
+  },
+  "Hyun_Sook-hee": {
+    "qid": "Q5927161",
+    "birth": "1973-03-03"
+  },
+  "Hülya_Şenyurt": {
+    "qid": "Q5964927",
+    "birth": "1973-11-10"
   },
   "Iakiv_Khammo": {
     "qid": "Q20730536",
@@ -672,15 +1365,51 @@
     "birth": "1989-09-27",
     "height": 180.0
   },
+  "Igor_Mueller": {
+    "qid": "Q3246733",
+    "birth": "1967-11-01"
+  },
+  "Igor_Peshkov": {
+    "qid": "Q28816054",
+    "birth": "1965-01-07"
+  },
   "Igor_Wandtke": {
     "qid": "Q25302408",
     "birth": "1990-11-03",
     "height": 176.0
   },
+  "Ileana_Beltrán": {
+    "qid": "Q5997435",
+    "birth": "1971-05-24",
+    "height": 162.0
+  },
+  "Ilknur_Kobas": {
+    "qid": "Q54862529",
+    "birth": "1977-07-19",
+    "height": 156.0
+  },
+  "Imre_Csösz": {
+    "qid": "Q716551",
+    "birth": "1969-05-31",
+    "height": 197.0
+  },
+  "Inbal_Shemesh": {
+    "qid": "Q28234909",
+    "birth": "1996-12-14"
+  },
   "Inbar_Lanir": {
     "qid": "Q102351723",
     "birth": "2000-04-03",
     "height": 176.0
+  },
+  "Indrek_Pertelson": {
+    "qid": "Q1374905",
+    "birth": "1971-04-21",
+    "height": 193.0
+  },
+  "Irakli_Uznadze": {
+    "qid": "Q6066629",
+    "birth": "1972-05-18"
   },
   "Irina_Dolgova": {
     "qid": "Q20994505",
@@ -696,10 +1425,39 @@
     "birth": "1991-06-13",
     "height": 180.0
   },
+  "Isabel_Fernández_(judoka)": {
+    "qid": "Q270120",
+    "birth": "1972-02-01",
+    "height": 159.0
+  },
+  "Isabelle_Schmutz": {
+    "qid": "Q20057478",
+    "height": 155.0
+  },
+  "Iskander_Hachicha": {
+    "qid": "Q6081293",
+    "birth": "1972-03-21",
+    "height": 189.0
+  },
   "Islam_Bozbayev": {
     "qid": "Q2154705",
     "birth": "1991-06-11",
     "height": 182.0
+  },
+  "Islam_Matsiev": {
+    "qid": "Q15092025",
+    "birth": "1973-12-10",
+    "height": 168.0
+  },
+  "Israel_Hernández": {
+    "qid": "Q5802760",
+    "birth": "1970-01-07",
+    "height": 172.0
+  },
+  "Ivan_Netov": {
+    "qid": "Q21573490",
+    "birth": "1968-10-22",
+    "height": 168.0
   },
   "Ivan_Remarenco": {
     "qid": "Q2154682",
@@ -728,6 +1486,10 @@
     "qid": "Q107519903",
     "birth": "1992-10-09"
   },
+  "Izhak_Ashpiz": {
+    "qid": "Q121815056",
+    "birth": "2007-11-12"
+  },
   "Jack_Yonezuka": {
     "qid": "Q116291280",
     "birth": "2003-05-20"
@@ -736,9 +1498,23 @@
     "qid": "Q6120210",
     "birth": "1988-12-22"
   },
+  "Jana_Perlberg": {
+    "qid": "Q21573612",
+    "birth": "1966-01-11",
+    "height": 153.0
+  },
+  "Jaroslaw_Lewak": {
+    "qid": "Q6160824",
+    "birth": "1973-02-02"
+  },
   "Jasmin_Grabowski": {
     "qid": "Q1683813",
     "birth": "1991-11-07",
+    "height": 178.0
+  },
+  "Jason_Morris": {
+    "qid": "Q5927758",
+    "birth": "1967-02-03",
     "height": 178.0
   },
   "Javad_Mahjoub": {
@@ -750,6 +1526,24 @@
     "qid": "Q106586284",
     "birth": "1998-09-19"
   },
+  "Jenny_Gal": {
+    "qid": "Q590347",
+    "birth": "1969-11-02",
+    "height": 167.0
+  },
+  "Jeny_Rodriguez": {
+    "qid": "Q54861612",
+    "birth": "1975-08-07"
+  },
+  "Jeon_Ki-young": {
+    "qid": "Q485865",
+    "birth": "1973-07-11"
+  },
+  "Jessica_Gal": {
+    "qid": "Q2087953",
+    "birth": "1971-07-06",
+    "height": 162.0
+  },
   "Jessica_Klimkait": {
     "qid": "Q29835787",
     "birth": "1996-12-31",
@@ -758,6 +1552,11 @@
   "Jevgeņijs_Borodavko": {
     "qid": "Q2260906",
     "birth": "1986-11-04"
+  },
+  "Jimmy_Pedro": {
+    "qid": "Q3104675",
+    "birth": "1970-10-30",
+    "height": 175.0
   },
   "Joan-Benjamin_Gaba": {
     "qid": "Q107303788",
@@ -773,6 +1572,16 @@
     "qid": "Q110757370",
     "birth": "2002-11-08"
   },
+  "Johan_Laats": {
+    "qid": "Q3070826",
+    "birth": "1967-01-10",
+    "height": 178.0
+  },
+  "Johanna_Hagn": {
+    "qid": "Q529044",
+    "birth": "1973-01-27",
+    "height": 168.0
+  },
   "Johannes_Frey_(judoka)": {
     "qid": "Q106676575",
     "birth": "1996-11-12",
@@ -787,6 +1596,15 @@
     "birth": "1992-10-30",
     "height": 174.0
   },
+  "Jorge_Lencina": {
+    "qid": "Q6278210",
+    "birth": "1976-03-26",
+    "height": 160.0
+  },
+  "Jorge_Pacce": {
+    "qid": "Q54861123",
+    "birth": "1965-05-31"
+  },
   "Jorre_Verstraeten": {
     "qid": "Q64787208",
     "birth": "1997-12-04"
@@ -800,14 +1618,33 @@
     "qid": "Q52767932",
     "birth": "1998-03-11"
   },
+  "José_Augusto_Geraldino": {
+    "qid": "Q54861329",
+    "birth": "1971-02-06"
+  },
+  "José_Figueroa_(judoka)": {
+    "qid": "Q23414342",
+    "birth": "1970-10-21",
+    "height": 173.0
+  },
   "José_Ramos_(judoka)": {
     "qid": "Q26238012",
     "birth": "1994-11-09",
     "height": 156.0
   },
+  "José_Tomás_Toro": {
+    "qid": "Q6294088",
+    "birth": "1970-11-11",
+    "height": 170.0
+  },
   "Jovana_Peković": {
     "qid": "Q107641781",
     "birth": "1998-01-16"
+  },
+  "Joyce_Heron_(judoka)": {
+    "qid": "Q18917020",
+    "birth": "1964-10-28",
+    "height": 147.0
   },
   "João_Fernando_(judoka)": {
     "qid": "Q130307508",
@@ -827,9 +1664,19 @@
     "qid": "Q48843942",
     "birth": "1997-09-30"
   },
+  "Julian_Davies_(judoka)": {
+    "qid": "Q15727013",
+    "birth": "1971-03-16",
+    "height": 173.0
+  },
   "Julie_Beurskens": {
     "qid": "Q113308203",
     "birth": "2004-07-12"
+  },
+  "Jung_Sung-sook": {
+    "qid": "Q5296190",
+    "birth": "1972-01-26",
+    "height": 165.0
   },
   "Jung_Ye-rin_(judoka)": {
     "qid": "Q115917868",
@@ -838,6 +1685,10 @@
   "Juul_Franssen": {
     "qid": "Q524175",
     "birth": "1990-01-18"
+  },
+  "József_Csák": {
+    "qid": "Q753692",
+    "height": 168.0
   },
   "Kachakorn_Warasiha": {
     "qid": "Q56461527",
@@ -853,6 +1704,14 @@
     "qid": "Q24258719",
     "birth": "1988-04-25"
   },
+  "Kamel_Larbi_(judoka)": {
+    "qid": "Q28816081",
+    "birth": "1976-03-05"
+  },
+  "Kamol_Muradov": {
+    "qid": "Q28028578",
+    "height": 180.0
+  },
   "Kang_Yu-jeong": {
     "qid": "Q29835728",
     "birth": "1996-08-02"
@@ -862,10 +1721,18 @@
     "birth": "1998-08-30",
     "height": 195.0
   },
+  "Karen_Balayan": {
+    "qid": "Q6369503",
+    "birth": "1975-07-08"
+  },
   "Karen_León": {
     "qid": "Q52133770",
     "birth": "1997-11-30",
     "height": 178.0
+  },
+  "Karin_Kienhuis": {
+    "qid": "Q20057623",
+    "height": 176.0
   },
   "Karl-Richard_Frey": {
     "qid": "Q18234984",
@@ -880,6 +1747,11 @@
   "Katarina_Krišto": {
     "qid": "Q128113151",
     "birth": "2002-03-20"
+  },
+  "Kate_Howey": {
+    "qid": "Q2735346",
+    "birth": "1973-05-31",
+    "height": 170.0
   },
   "Katharina_Haecker_(judoka)": {
     "qid": "Q26837405",
@@ -902,6 +1774,10 @@
     "qid": "Q113486868",
     "birth": "2000-08-11"
   },
+  "Katty_Santaella": {
+    "qid": "Q54861473",
+    "birth": "1967-05-21"
+  },
   "Kayra_Sayit": {
     "qid": "Q6395580",
     "birth": "1988-02-13",
@@ -912,9 +1788,19 @@
     "birth": "1988-02-13",
     "height": 165.0
   },
+  "Keith_Morgan_(judoka)": {
+    "qid": "Q5804106",
+    "birth": "1973-11-12",
+    "height": 178.0
+  },
   "Kelly_Deguchi": {
     "qid": "Q106513788",
     "birth": "1999-02-13"
+  },
+  "Kenzo_Nakamura": {
+    "qid": "Q3195340",
+    "birth": "1973-10-18",
+    "height": 178.0
   },
   "Ketleyn_Quadros": {
     "qid": "Q2457935",
@@ -924,6 +1810,20 @@
   "Kevin_Loforte": {
     "qid": "Q107719078",
     "birth": "1997-02-27"
+  },
+  "Khalifa_Diouf": {
+    "qid": "Q27119016"
+  },
+  "Khaliun_Boldbaatar": {
+    "qid": "Q27057586"
+  },
+  "Kharis_Papaioannou": {
+    "qid": "Q5073901",
+    "birth": "1971-07-31",
+    "height": 190.0
+  },
+  "Khayrullo_Nazriev": {
+    "qid": "Q27983023"
   },
   "Khikmatillokh_Turaev": {
     "qid": "Q63398328",
@@ -946,10 +1846,23 @@
     "qid": "Q53764925",
     "birth": "2000-12-12"
   },
+  "Kim_Jong-Won": {
+    "qid": "Q11297019",
+    "birth": "1975-11-20"
+  },
+  "Kim_Jong-won": {
+    "qid": "Q11297019",
+    "birth": "1975-11-20"
+  },
   "Kim_Min-jong_(judoka)": {
     "qid": "Q56855997",
     "birth": "2000-09-01",
     "height": 181.0
+  },
+  "Kim_Min-soo_(judoka)": {
+    "qid": "Q484626",
+    "birth": "1975-01-22",
+    "height": 186.0
   },
   "Kim_Polling": {
     "qid": "Q11297059",
@@ -980,6 +1893,16 @@
     "birth": "1993-01-07",
     "height": 182.0
   },
+  "Konstantin_Savchishkin": {
+    "qid": "Q6430039",
+    "birth": "1973-11-15",
+    "height": 180.0
+  },
+  "Krisna_Bayu": {
+    "qid": "Q4080312",
+    "birth": "1974-12-24",
+    "height": 184.0
+  },
   "Kristine_Jiménez": {
     "qid": "Q70874618",
     "birth": "1995-09-19"
@@ -989,6 +1912,10 @@
     "birth": "1994-05-01",
     "height": 174.0
   },
+  "Krzysztof_Wojdan": {
+    "qid": "Q6440232",
+    "birth": "1968-05-22"
+  },
   "Kubanychbek_Aibek_Uulu": {
     "qid": "Q106447583",
     "birth": "2000-10-28"
@@ -996,6 +1923,25 @@
   "Kwadjo_Anani": {
     "qid": "Q107574598",
     "birth": "1999-12-13"
+  },
+  "Kwak_Dae-sung": {
+    "qid": "Q5927207",
+    "birth": "1973-02-13"
+  },
+  "Kye_Sun-hui": {
+    "qid": "Q1321996",
+    "birth": "1979-08-02",
+    "height": 158.0
+  },
+  "Lara_Sullivan": {
+    "qid": "Q30331521",
+    "birth": "1969-10-26",
+    "height": 167.0
+  },
+  "Larbi_Benboudaoud": {
+    "qid": "Q2251657",
+    "birth": "1974-03-05",
+    "height": 170.0
   },
   "Larisa_Cerić": {
     "qid": "Q17161136",
@@ -1024,6 +1970,15 @@
     "qid": "Q107123318",
     "birth": "1998-12-01"
   },
+  "Laurie_Pace": {
+    "qid": "Q6501687",
+    "birth": "1966-02-09",
+    "height": 166.0
+  },
+  "Lavjargalyn_Ankhzayaa": {
+    "qid": "Q126163331",
+    "birth": "2000-01-30"
+  },
   "Lee_Hye-kyeong": {
     "qid": "Q63255730",
     "birth": "1996-01-12"
@@ -1037,19 +1992,50 @@
     "qid": "Q63398344",
     "birth": "1992-07-09"
   },
+  "Legna_Verdecia": {
+    "qid": "Q2975779",
+    "birth": "1972-10-29",
+    "height": 154.0
+  },
+  "Leng_Chunhui": {
+    "qid": "Q11395331",
+    "birth": "1972-07-03",
+    "height": 175.0
+  },
   "Lenin_Preciado": {
     "qid": "Q23668541",
     "birth": "1993-08-23",
     "height": 170.0
+  },
+  "Leonardo_Carcamo": {
+    "qid": "Q54861055",
+    "birth": "1965-11-06"
+  },
+  "Leonardo_Carcamo_Gutiérrez": {
+    "qid": "Q54861055",
+    "birth": "1965-11-06"
   },
   "Leonardo_Gonçalves": {
     "qid": "Q29642123",
     "birth": "1996-03-01",
     "height": 185.0
   },
+  "Leonardo_Steffano": {
+    "qid": "Q1703932",
+    "birth": "1965-03-11"
+  },
+  "Leonid_Svirid": {
+    "qid": "Q6526497",
+    "birth": "1967-02-02"
+  },
   "Leyla_Aliyeva_(judoka)": {
     "qid": "Q23684107",
     "birth": "1997-09-01"
+  },
+  "León_Villar": {
+    "qid": "Q6538257",
+    "birth": "1969-09-25",
+    "height": 180.0
   },
   "Li_Kochman": {
     "qid": "Q64816214",
@@ -1060,13 +2046,35 @@
     "birth": "1994-04-27",
     "height": 169.0
   },
+  "Liao_Chun-chiang": {
+    "qid": "Q54861092",
+    "birth": "1973-01-12"
+  },
   "Lien_Chen-ling": {
     "qid": "Q11639903",
     "birth": "1988-01-31"
   },
+  "Liliko_Ogasawara": {
+    "qid": "Q11348562",
+    "birth": "1972-05-21"
+  },
   "Lin_Chen-hao": {
     "qid": "Q106431964",
     "birth": "1997-10-26"
+  },
+  "Liu_Chuang_(judoka)": {
+    "qid": "Q25415601",
+    "birth": "1974-12-27",
+    "height": 164.0
+  },
+  "Liu_Lizhe": {
+    "qid": "Q24956385",
+    "birth": "1975-09-28",
+    "height": 162.0
+  },
+  "Liu_Shenggang": {
+    "qid": "Q24956356",
+    "height": 205.0
   },
   "Lkhagvasürengiin_Otgonbaatar": {
     "qid": "Q26252955",
@@ -1082,10 +2090,22 @@
     "birth": "1998-12-28",
     "height": 160.0
   },
+  "Lo_Wei-Yu": {
+    "qid": "Q27983020",
+    "birth": "1969-07-04"
+  },
+  "Lo_Yu-wei": {
+    "qid": "Q27983020",
+    "birth": "1969-07-04"
+  },
   "Loriana_Kuka": {
     "qid": "Q55281922",
     "birth": "1997-04-05",
     "height": 175.0
+  },
+  "Loris_Mularoni": {
+    "qid": "Q55361119",
+    "birth": "1976-07-31"
   },
   "Lu_Tongjuan": {
     "qid": "Q29555968",
@@ -1103,6 +2123,14 @@
   "Lucy_Renshall": {
     "qid": "Q52768026",
     "birth": "1995-12-11"
+  },
+  "Luigi_Guido": {
+    "qid": "Q6700051",
+    "birth": "1968-03-05",
+    "height": 185.0
+  },
+  "Luka_Maisuradze": {
+    "qid": "Q64829470"
   },
   "Luka_Mkheidze": {
     "qid": "Q106518629",
@@ -1126,9 +2154,20 @@
     "qid": "Q6706551",
     "birth": "1987-02-20"
   },
+  "Lyes_Cherifi": {
+    "qid": "Q27430321"
+  },
+  "Lynda_Mekzine": {
+    "qid": "Q26255174",
+    "height": 150.0
+  },
   "Lærke_Olsen": {
     "qid": "Q106728267",
     "birth": "1998-06-21"
+  },
+  "Léa_Fontaine": {
+    "qid": "Q106543658",
+    "birth": "2001-12-07"
   },
   "Ma_Zhenzhao": {
     "qid": "Q30099231",
@@ -1148,6 +2187,11 @@
     "qid": "Q67024310",
     "birth": "1999-06-30"
   },
+  "Magali_Baton": {
+    "qid": "Q20031484",
+    "birth": "1971-03-12",
+    "height": 167.0
+  },
   "Magdalena_Krssakova": {
     "qid": "Q55281926",
     "birth": "1994-03-03",
@@ -1166,6 +2210,11 @@
     "qid": "Q1820096",
     "birth": "1991-05-09"
   },
+  "Makrem_Ayed": {
+    "qid": "Q5411912",
+    "birth": "1973-09-15",
+    "height": 170.0
+  },
   "Mamadou_Samba_Bah": {
     "qid": "Q107631048",
     "birth": "1995-05-13"
@@ -1178,19 +2227,36 @@
     "qid": "Q127690896",
     "birth": "1999-06-01"
   },
+  "Manolo_Poulot": {
+    "qid": "Q5298370",
+    "birth": "1974-06-28",
+    "height": 165.0
+  },
   "Manuel_Lombardo": {
     "qid": "Q62018714",
     "birth": "1998-12-04",
     "height": 173.0
+  },
+  "Mao_Arai": {
+    "qid": "Q113567526",
+    "birth": "2003-05-23"
   },
   "Marcus_Nyman": {
     "qid": "Q2154755",
     "birth": "1990-08-14",
     "height": 189.0
   },
+  "Marek_Matuszek": {
+    "qid": "Q6758874",
+    "birth": "1972-09-28",
+    "height": 170.0
+  },
   "Margaux_Pinot": {
     "qid": "Q29524575",
     "birth": "1994-01-06"
+  },
+  "Marguerita_Goua_Lou": {
+    "qid": "Q26692007"
   },
   "Maria_Celia_Laborde": {
     "qid": "Q17619086",
@@ -1200,6 +2266,11 @@
     "qid": "Q65028293",
     "birth": "1994-09-28",
     "height": 159.0
+  },
+  "Maria_Pekli": {
+    "qid": "Q5296156",
+    "birth": "1972-06-12",
+    "height": 158.0
   },
   "Maria_Portela": {
     "qid": "Q2370523",
@@ -1215,6 +2286,16 @@
     "qid": "Q104589978",
     "birth": "2000-01-25"
   },
+  "Marie-Claire_Restoux": {
+    "qid": "Q466962",
+    "birth": "1968-04-09",
+    "height": 167.0
+  },
+  "Marie-Josée_Morneau": {
+    "qid": "Q23414333",
+    "birth": "1969-12-04",
+    "height": 157.0
+  },
   "Marie-Ève_Gahié": {
     "qid": "Q22921561",
     "height": 175.0
@@ -1223,6 +2304,30 @@
     "qid": "Q104323967",
     "birth": "1992-08-15"
   },
+  "Marie_Michele_St._Louis": {
+    "qid": "Q27430290"
+  },
+  "Marie_Michelle_St_Louis": {
+    "qid": "Q27430290"
+  },
+  "Mariela_Spacek": {
+    "qid": "Q1246290",
+    "height": 176.0
+  },
+  "Marina_Kovrigina": {
+    "qid": "Q28498338",
+    "birth": "1972-05-04",
+    "height": 161.0
+  },
+  "Marisa_Pedulla": {
+    "qid": "Q16734348",
+    "birth": "1969-04-25"
+  },
+  "Marisabel_Lomba": {
+    "qid": "Q3291922",
+    "birth": "1974-08-17",
+    "height": 165.0
+  },
   "Marit_Kamps": {
     "qid": "Q110757441",
     "birth": "2001-03-04"
@@ -1230,6 +2335,21 @@
   "Mark_Hristov": {
     "qid": "Q111784141",
     "birth": "2000-04-04"
+  },
+  "Mark_Huizinga": {
+    "qid": "Q1900159",
+    "birth": "1973-09-10",
+    "height": 184.0
+  },
+  "Marko_Spittka": {
+    "qid": "Q325863",
+    "birth": "1971-04-22",
+    "height": 179.0
+  },
+  "Martin_Schmidt_(judoka)": {
+    "qid": "Q1516763",
+    "birth": "1969-07-04",
+    "height": 174.0
   },
   "Martti_Puumalainen": {
     "qid": "Q104903537",
@@ -1297,6 +2417,10 @@
     "qid": "Q123972970",
     "birth": "2005-02-14"
   },
+  "Małgorzata_Roszkowska": {
+    "qid": "Q11772364",
+    "height": 160.0
+  },
   "Mbagnick_Ndiaye": {
     "qid": "Q27916822",
     "birth": "1993-11-05"
@@ -1306,10 +2430,19 @@
     "birth": "1989-08-02",
     "height": 172.0
   },
+  "Melanie_Engoang": {
+    "qid": "Q16198866",
+    "birth": "1968-07-25",
+    "height": 172.0
+  },
   "Melissa_Mojica": {
     "qid": "Q2371593",
     "birth": "1983-12-29",
     "height": 178.0
+  },
+  "Melvin_Méndez": {
+    "qid": "Q18640495",
+    "height": 167.0
   },
   "Messaoud_Dris": {
     "qid": "Q112842408",
@@ -1319,6 +2452,10 @@
     "qid": "Q128215211",
     "birth": "2001-04-09"
   },
+  "Mevlud_Lobzhanidze": {
+    "qid": "Q6825657",
+    "birth": "1968-11-02"
+  },
   "Michael_Korrel": {
     "qid": "Q23903518",
     "birth": "1994-02-27"
@@ -1327,10 +2464,30 @@
     "qid": "Q52768029",
     "birth": "1997-07-15"
   },
+  "Michaela_Vernerová": {
+    "qid": "Q15027581",
+    "birth": "1973-09-15",
+    "height": 167.0
+  },
+  "Michel_Almeida": {
+    "qid": "Q6836266",
+    "birth": "1974-09-28",
+    "height": 169.0
+  },
   "Michel_Augusto": {
     "qid": "Q122609519",
     "birth": "2004-11-09",
     "height": 162.0
+  },
+  "Michelle_Buckingham": {
+    "qid": "Q6836945",
+    "birth": "1968-09-01",
+    "height": 157.0
+  },
+  "Michelle_Rogers_(judoka)": {
+    "qid": "Q679562",
+    "birth": "1976-06-21",
+    "height": 178.0
   },
   "Mihael_Žgank": {
     "qid": "Q26250579",
@@ -1354,6 +2511,11 @@
     "qid": "Q24701199",
     "birth": "1990-03-11",
     "height": 190.0
+  },
+  "Miklós_Szabó_(judoka)": {
+    "qid": "Q30907406",
+    "birth": "1955-12-21",
+    "height": 178.0
   },
   "Miku_Takaichi": {
     "qid": "Q18217298",
@@ -1448,6 +2610,10 @@
     "birth": "1990-03-14",
     "height": 164.0
   },
+  "Nacanieli_Qerewaqa": {
+    "qid": "Q6957072",
+    "height": 186.0
+  },
   "Nacif_Elias": {
     "qid": "Q26300207",
     "birth": "1988-09-29",
@@ -1457,33 +2623,75 @@
     "qid": "Q122451972",
     "birth": "1997-04-27"
   },
+  "Najib_Aga": {
+    "qid": "Q17465557"
+  },
+  "Nancy_Filteau": {
+    "qid": "Q23413093",
+    "height": 162.0
+  },
   "Naohisa_Takato": {
     "qid": "Q14666407",
     "birth": "1993-05-30"
   },
+  "Naoya_Ogawa": {
+    "qid": "Q1376088",
+    "birth": "1968-03-31",
+    "height": 193.0
+  },
+  "Narelle_Hill": {
+    "qid": "Q1739662",
+    "birth": "1969-10-27"
+  },
+  "Narender_Singh_(judoka)": {
+    "qid": "Q27064189",
+    "birth": "1969-05-28"
+  },
   "Natalia_Kuziutina": {
     "qid": "Q2371847",
     "birth": "1989-03-01"
+  },
+  "Natalie_Galea": {
+    "qid": "Q30905522",
+    "birth": "1973-07-02",
+    "height": 160.0
   },
   "Natalie_Powell": {
     "qid": "Q18217120",
     "birth": "1990-10-16",
     "height": 175.0
   },
+  "Nataliya_Kuligina": {
+    "qid": "Q54861459",
+    "birth": "1971-08-12"
+  },
   "Natasha_Ferreira": {
     "qid": "Q122609879",
     "birth": "1999-06-01",
     "height": 153.0
+  },
+  "Nathalie_Gosselin": {
+    "qid": "Q6968795",
+    "birth": "1966-03-31",
+    "height": 162.0
   },
   "Nathan_Katz_(judoka)": {
     "qid": "Q26986308",
     "birth": "1995-01-17",
     "height": 175.0
   },
+  "Natik_Bagirov": {
+    "qid": "Q6970019",
+    "birth": "1964-09-07"
+  },
   "Natsumi_Tsunoda": {
     "qid": "Q27917959",
     "birth": "1992-08-06",
     "height": 162.0
+  },
+  "Nazim_Guseynov": {
+    "qid": "Q2427277",
+    "birth": "1969-08-02"
   },
   "Nefeli_Papadakis": {
     "qid": "Q63398685",
@@ -1506,6 +2714,21 @@
     "qid": "Q106601163",
     "birth": "1993-07-04"
   },
+  "Nicola_Fairbrother": {
+    "qid": "Q6120203",
+    "birth": "1970-05-14",
+    "height": 160.0
+  },
+  "Nicolas_Gill": {
+    "qid": "Q3277632",
+    "birth": "1972-04-24",
+    "height": 185.0
+  },
+  "Nigel_Donohue": {
+    "qid": "Q15728881",
+    "birth": "1969-12-20",
+    "height": 160.0
+  },
   "Nihel_Cheikh_Rouhou": {
     "qid": "Q2371956",
     "birth": "1987-01-05",
@@ -1514,6 +2737,16 @@
   "Nihel_Landolsi": {
     "qid": "Q27119648",
     "birth": "1995-07-01"
+  },
+  "Niki_Jenkins": {
+    "qid": "Q7034937",
+    "birth": "1973-07-27",
+    "height": 178.0
+  },
+  "Nikolay_Oyegin": {
+    "qid": "Q11295811",
+    "birth": "1971-05-04",
+    "height": 160.0
   },
   "Nikoloz_Sherazadishvili": {
     "qid": "Q52293262",
@@ -1528,6 +2761,10 @@
     "qid": "Q23641937",
     "birth": "1984-12-12"
   },
+  "Niyaz_Bilalov": {
+    "qid": "Q21089179",
+    "birth": "1994-09-05"
+  },
   "Niyaz_Ilyasov": {
     "qid": "Q56744019",
     "birth": "1995-08-10"
@@ -1536,6 +2773,21 @@
     "qid": "Q17159609",
     "birth": "1992-08-17",
     "height": 165.0
+  },
+  "Noriko_Anno": {
+    "qid": "Q3176370",
+    "birth": "1976-05-23",
+    "height": 162.0
+  },
+  "Noriko_Mizoguchi": {
+    "qid": "Q3343684",
+    "birth": "1971-07-23",
+    "height": 160.0
+  },
+  "Noriko_Sugawara": {
+    "qid": "Q5298717",
+    "birth": "1972-09-27",
+    "height": 157.0
   },
   "Noël_van_'t_End": {
     "qid": "Q20064748",
@@ -1551,6 +2803,11 @@
     "qid": "Q113756301",
     "birth": "2002-04-08"
   },
+  "Odalis_Revé": {
+    "qid": "Q3349085",
+    "birth": "1970-01-15",
+    "height": 173.0
+  },
   "Odette_Giuffrida": {
     "qid": "Q22123513",
     "birth": "1994-10-12"
@@ -1558,6 +2815,24 @@
   "Odkhüügiin_Tsetsentsengel": {
     "qid": "Q61136771",
     "birth": "1999-10-18"
+  },
+  "Oleg_Cretu": {
+    "qid": "Q4240520",
+    "birth": "1975-02-21"
+  },
+  "Oleg_Kretsul": {
+    "qid": "Q4240520",
+    "birth": "1975-02-21"
+  },
+  "Oleg_Maltsev": {
+    "qid": "Q7086093",
+    "birth": "1967-11-19",
+    "height": 178.0
+  },
+  "Olesya_Nazarenko": {
+    "qid": "Q16584023",
+    "birth": "1976-03-21",
+    "height": 163.0
   },
   "Or_Sasson": {
     "qid": "Q20162055",
@@ -1568,6 +2843,19 @@
     "birth": "1991-08-10",
     "height": 171.0
   },
+  "Orlando_Baccino": {
+    "qid": "Q7103039",
+    "birth": "1970-12-25",
+    "height": 182.0
+  },
+  "Orlando_Fuentes": {
+    "qid": "Q23641357",
+    "birth": "1974-11-19"
+  },
+  "Pablo_Elisii": {
+    "qid": "Q21572983",
+    "birth": "1971-10-14"
+  },
   "Paolo_Persoglia": {
     "qid": "Q19632477",
     "birth": "1994-04-28"
@@ -1576,10 +2864,19 @@
     "qid": "Q30099244",
     "birth": "1996-01-21"
   },
+  "Pasl_Lauren": {
+    "qid": "Q13570560",
+    "birth": "1968-12-14",
+    "height": 172.0
+  },
   "Patricia_Sampaio": {
     "qid": "Q86355050",
     "birth": "1999-06-30",
     "height": 176.0
+  },
+  "Patrick_Klas": {
+    "qid": "Q54861175",
+    "birth": "1975-11-22"
   },
   "Patrícia_Sampaio": {
     "qid": "Q86355050",
@@ -1598,6 +2895,21 @@
     "qid": "Q65159625",
     "birth": "1997-07-31"
   },
+  "Pawel_Nastula": {
+    "qid": "Q1235246",
+    "birth": "1970-06-26",
+    "height": 186.0
+  },
+  "Pedro_Caravana": {
+    "qid": "Q9057385",
+    "birth": "1974-11-04",
+    "height": 169.0
+  },
+  "Pedro_Soares_(judoka)": {
+    "qid": "Q9057670",
+    "birth": "1974-08-10",
+    "height": 190.0
+  },
   "Peniamina_Percival": {
     "qid": "Q107641108",
     "birth": "1994-11-08"
@@ -1607,13 +2919,32 @@
     "birth": "1992-01-04",
     "height": 190.0
   },
+  "Petr_Lacina": {
+    "qid": "Q7178546",
+    "birth": "1973-07-27"
+  },
   "Philippe_Metellus": {
     "qid": "Q127938938",
     "birth": "1990-05-30"
   },
+  "Phillip_Laats": {
+    "qid": "Q9059081",
+    "birth": "1963-02-02",
+    "height": 167.0
+  },
+  "Piotr_Kamrowski": {
+    "qid": "Q11817604",
+    "birth": "1967-09-10",
+    "height": 163.0
+  },
   "Piotr_Kuczera": {
     "qid": "Q23903071",
     "birth": "1995-02-25"
+  },
+  "Pitak_Kampita": {
+    "qid": "Q54861327",
+    "birth": "1971-02-12",
+    "height": 181.0
   },
   "Popole_Misenga": {
     "qid": "Q24452267",
@@ -1624,10 +2955,33 @@
     "birth": "1996-02-20",
     "height": 162.0
   },
+  "Priscilla_Cherry": {
+    "qid": "Q27244985",
+    "birth": "1971-08-09"
+  },
+  "Puredvorj_Nyamlhagva": {
+    "qid": "Q20611529",
+    "birth": "1974-10-07",
+    "height": 168.0
+  },
+  "Pürevdorjiin_Nyamlkhagva": {
+    "qid": "Q20611529",
+    "birth": "1974-10-07",
+    "height": 168.0
+  },
   "Quedjau_Nhabali": {
     "qid": "Q26254402",
     "birth": "1990-07-08",
     "height": 187.0
+  },
+  "Radka_Štusáková": {
+    "qid": "Q15027608",
+    "birth": "1972-08-22"
+  },
+  "Radu_Ivan": {
+    "qid": "Q7281718",
+    "birth": "1969-07-17",
+    "height": 193.0
   },
   "Rafael_Buzacarini": {
     "qid": "Q24685593",
@@ -1647,14 +3001,31 @@
     "qid": "Q2371478",
     "birth": "1992-04-24"
   },
+  "Rafal_Kubacki": {
+    "qid": "Q784946",
+    "height": 200.0
+  },
   "Ramadan_Darwish": {
     "qid": "Q2261607",
     "birth": "1988-01-29",
     "height": 188.0
   },
+  "Ramazan_Abdulaev": {
+    "qid": "Q108936090"
+  },
+  "Raoudha_Chaari": {
+    "qid": "Q11890099",
+    "birth": "1973-02-04",
+    "height": 168.0
+  },
   "Raphael_Schwendinger": {
     "qid": "Q107631881",
     "birth": "1998-01-01"
+  },
+  "Raymond_Stevens_(judoka)": {
+    "qid": "Q5926674",
+    "birth": "1963-07-26",
+    "height": 183.0
   },
   "Raz_Hershko": {
     "qid": "Q106353796",
@@ -1664,17 +3035,40 @@
     "qid": "Q61732098",
     "birth": "2000-05-31"
   },
+  "Rene_Capo": {
+    "qid": "Q1441912",
+    "birth": "1961-05-09",
+    "height": 185.0
+  },
   "Renée_Lucht": {
     "qid": "Q109454324",
     "birth": "1998-09-17"
+  },
+  "Ricardo_Acuña_(judoka)": {
+    "qid": "Q23641317",
+    "birth": "1971-01-23"
+  },
+  "Richard_Trautmann": {
+    "qid": "Q324472",
+    "birth": "1969-02-07",
+    "height": 168.0
   },
   "Richelle_Anita_Soppi_Mbella": {
     "qid": "Q122452509",
     "birth": "1990-01-04"
   },
+  "Ricky_Dixon": {
+    "qid": "Q54861176",
+    "birth": "1969-10-29"
+  },
   "Rika_Takayama": {
     "qid": "Q20041160",
     "birth": "1994-08-27"
+  },
+  "Risa_Kazumi": {
+    "qid": "Q11353183",
+    "birth": "1978-04-24",
+    "height": 166.0
   },
   "Robert_Florentino": {
     "qid": "Q24827174",
@@ -1683,6 +3077,11 @@
   "Robert_Mshvidobadze": {
     "qid": "Q29512326",
     "birth": "1989-08-17"
+  },
+  "Roberto_Naveira": {
+    "qid": "Q7351826",
+    "birth": "1970-09-16",
+    "height": 169.0
   },
   "Robin_Pacek": {
     "qid": "Q23902342",
@@ -1693,13 +3092,61 @@
     "qid": "Q24583595",
     "birth": "1989-06-19"
   },
+  "Roman_Nováček": {
+    "qid": "Q7362111",
+    "birth": "1969-07-05"
+  },
   "Romane_Dicko": {
     "qid": "Q38535816",
     "birth": "1999-09-30"
   },
+  "Ronda_Rousey": {
+    "qid": "Q242201",
+    "height": 170
+  },
+  "Rosicleia_Campos": {
+    "qid": "Q10364628",
+    "height": 175.0
+  },
+  "Rowena_Sweatman": {
+    "qid": "Q20030773",
+    "height": 173.0
+  },
+  "Ruslan_Mashurenko": {
+    "qid": "Q5978842",
+    "birth": "1971-03-13",
+    "height": 184.0
+  },
+  "Ruslan_Seilkhanov": {
+    "qid": "Q28500527",
+    "birth": "1972-10-30",
+    "height": 176.0
+  },
+  "Ruslan_Sharapov": {
+    "qid": "Q7381043",
+    "birth": "1967-06-22",
+    "height": 193.0
+  },
+  "Rustam_Boqiev": {
+    "qid": "Q54861097",
+    "birth": "1978-01-21"
+  },
   "Rustam_Orujov": {
     "qid": "Q2106944",
     "birth": "1991-10-04"
+  },
+  "Ryan_Birch": {
+    "qid": "Q7383880",
+    "birth": "1969-04-05",
+    "height": 180.0
+  },
+  "Ryoko_Tamura": {
+    "qid": "Q240051",
+    "birth": "1975-09-06",
+    "height": 146.0
+  },
+  "Ryuju_Nagayama": {
+    "qid": "Q22125632"
   },
   "Réka_Pupp": {
     "qid": "Q101096559",
@@ -1728,6 +3175,14 @@
     "birth": "1992-05-17",
     "height": 180.0
   },
+  "Saidahtam_Rahimov": {
+    "qid": "Q28858599",
+    "birth": "1973-06-28"
+  },
+  "Saidakhtam_Rakhimov": {
+    "qid": "Q28858599",
+    "birth": "1973-06-28"
+  },
   "Saki_Niizoe": {
     "qid": "Q27917941",
     "birth": "1996-07-04"
@@ -1735,6 +3190,16 @@
   "Salih_Yıldız": {
     "qid": "Q116666777",
     "birth": "2001-01-01"
+  },
+  "Salim_Abanoz": {
+    "qid": "Q19358483",
+    "birth": "1969-08-01",
+    "height": 190.0
+  },
+  "Salima_Souakri": {
+    "qid": "Q3469800",
+    "birth": "1974-12-06",
+    "height": 158.0
   },
   "Samuel_Gaßner": {
     "qid": "Q127847294",
@@ -1754,6 +3219,11 @@
     "qid": "Q104243593",
     "birth": "1990-02-16"
   },
+  "Sandy_Bacher": {
+    "qid": "Q18225272",
+    "birth": "1968-05-28",
+    "height": 163.0
+  },
   "Sanne_Verhagen": {
     "qid": "Q18006543",
     "birth": "1992-08-24",
@@ -1768,6 +3238,11 @@
     "birth": "2000-08-28",
     "height": 180.0
   },
+  "Sara_Álvarez": {
+    "qid": "Q7421830",
+    "birth": "1975-07-10",
+    "height": 164.0
+  },
   "Sarah-Léonie_Cysique": {
     "qid": "Q66981062",
     "birth": "1998-07-06"
@@ -1781,18 +3256,72 @@
     "birth": "1987-04-29",
     "height": 177.0
   },
+  "Sarah_Nichilo": {
+    "qid": "Q3473400",
+    "height": 161.0
+  },
+  "Sarah_Nichilo-Rosso": {
+    "qid": "Q3473400",
+    "height": 161.0
+  },
   "Sardor_Nurillaev": {
     "qid": "Q106398491",
     "birth": "1994-11-12"
+  },
+  "Sebastian_Alquati": {
+    "qid": "Q16146762",
+    "birth": "1977-09-23",
+    "height": 173.0
+  },
+  "Sebastian_Pereira": {
+    "qid": "Q20730662",
+    "height": 176.0
   },
   "Sebastian_Seidl": {
     "qid": "Q20645088",
     "birth": "1990-07-12",
     "height": 174.0
   },
+  "Selim_Tataroglu": {
+    "qid": "Q2722449",
+    "birth": "1972-04-24",
+    "height": 190.0
+  },
+  "Semir_Pepic": {
+    "qid": "Q7449627",
+    "birth": "1972-09-25",
+    "height": 185.0
+  },
   "Serdar_Rahimov": {
     "qid": "Q127690869",
     "birth": "2004-02-12"
+  },
+  "Sergei_Klischin": {
+    "qid": "Q1379483",
+    "birth": "1967-05-24",
+    "height": 182.0
+  },
+  "Sergei_Kosorotov_(judoka)": {
+    "qid": "Q2947153",
+    "birth": "1965-04-15",
+    "height": 194.0
+  },
+  "Sergey_Akhirov": {
+    "qid": "Q54861104",
+    "birth": "1965-02-23"
+  },
+  "Sergey_Alimzhanov": {
+    "qid": "Q27983021",
+    "birth": "1966-06-27"
+  },
+  "Sergey_Shakimov": {
+    "qid": "Q27983032",
+    "birth": "1972-01-17",
+    "height": 187.0
+  },
+  "Sergio_Murray": {
+    "qid": "Q54861190",
+    "birth": "1971-04-20"
   },
   "Shady_El_Nahas": {
     "qid": "Q63352543",
@@ -1821,6 +3350,19 @@
     "qid": "Q29581562",
     "birth": "1995-11-19"
   },
+  "Sharon_Rendle": {
+    "qid": "Q3875129",
+    "birth": "1966-06-18",
+    "height": 155.0
+  },
+  "Shay-Oren_Smadja": {
+    "qid": "Q972598",
+    "birth": "1970-06-20"
+  },
+  "Shiho_Tanaka_(judoka)": {
+    "qid": "Q45819265",
+    "birth": "1998-06-29"
+  },
   "Shira_Rishony": {
     "qid": "Q20667947",
     "birth": "1991-02-21",
@@ -1843,6 +3385,11 @@
     "qid": "Q18817984",
     "birth": "1990-09-25"
   },
+  "Shu-Chen_Yu": {
+    "qid": "Q28858602",
+    "birth": "1980-01-25",
+    "height": 150.0
+  },
   "Shukurjon_Aminova": {
     "qid": "Q107379314",
     "birth": "2002-11-16"
@@ -1858,6 +3405,14 @@
   "Simon_Zulu": {
     "qid": "Q122397062",
     "birth": "2001-08-31"
+  },
+  "Simona_Richter": {
+    "qid": "Q5302525",
+    "birth": "1972-03-27",
+    "height": 170.0
+  },
+  "Slim_Agrebi": {
+    "qid": "Q11893892"
   },
   "Sofia_Asvesta": {
     "qid": "Q126945479",
@@ -1877,6 +3432,16 @@
     "qid": "Q76281359",
     "birth": "1999-03-24"
   },
+  "Somoza_Celestin": {
+    "qid": "Q54861194",
+    "birth": "1973-01-07"
+  },
+  "Son_Hyeon-Mi": {
+    "qid": "Q20041034"
+  },
+  "Son_Hyeon-mi": {
+    "qid": "Q20041034"
+  },
   "Sonia_Asselah": {
     "qid": "Q2372460",
     "birth": "1991-08-20",
@@ -1891,6 +3456,11 @@
     "birth": "2000-03-17",
     "height": 170.0
   },
+  "Soso_Liparteliani": {
+    "qid": "Q5959714",
+    "birth": "1971-02-03",
+    "height": 178.0
+  },
   "Sosorbaram_Lkhagvasuren": {
     "qid": "Q63255732",
     "height": 157.0
@@ -1904,10 +3474,24 @@
     "qid": "Q51917549",
     "birth": "1996-03-19"
   },
+  "Stefan_Dott": {
+    "qid": "Q7606069",
+    "birth": "1969-09-27",
+    "height": 170.0
+  },
   "Stephan_Hegyi": {
     "qid": "Q52322373",
     "birth": "1998-07-25",
     "height": 173.0
+  },
+  "Steve_Biwole_Abolo": {
+    "qid": "Q27245017",
+    "birth": "1975-08-02"
+  },
+  "Steve_Corkin": {
+    "qid": "Q30316168",
+    "birth": "1963-11-03",
+    "height": 175.0
   },
   "Steven_Mungandu": {
     "qid": "Q104437287",
@@ -1918,15 +3502,62 @@
     "birth": "1996-01-05",
     "height": 182.0
   },
+  "Stéphane_Traineau": {
+    "qid": "Q3277628",
+    "birth": "1966-09-16",
+    "height": 192.0
+  },
   "Sulaiman_Hamad": {
     "qid": "Q26431499",
     "birth": "1994-05-19",
     "height": 177.0
   },
+  "Suleyman_Musa": {
+    "qid": "Q25935837",
+    "birth": "1973-06-15"
+  },
+  "Sun-Yong_Jung": {
+    "qid": "Q5962386",
+    "birth": "1971-03-11",
+    "height": 165.0
+  },
+  "Sun_Fuming": {
+    "qid": "Q279444",
+    "birth": "1974-04-14",
+    "height": 178.0
+  },
   "Sun_Xiaoqian_(judoka)": {
     "qid": "Q106813333",
     "birth": "1996-08-11",
     "height": 172.0
+  },
+  "Sung-Hoon_Lee": {
+    "qid": "Q6515196",
+    "birth": "1971-11-07"
+  },
+  "Sunith_Thakur": {
+    "qid": "Q20030874",
+    "birth": "1970-09-10",
+    "height": 157.0
+  },
+  "Susann_Singer": {
+    "qid": "Q21573925",
+    "height": 161.0
+  },
+  "Svetlana_Galante": {
+    "qid": "Q19908204",
+    "birth": "1973-05-23",
+    "height": 168.0
+  },
+  "Svetlana_Galyant": {
+    "qid": "Q19908204",
+    "birth": "1973-05-23",
+    "height": 168.0
+  },
+  "Svetlana_Gundarenko": {
+    "qid": "Q11300943",
+    "birth": "1969-06-23",
+    "height": 192.0
   },
   "Sydnee_Andrews": {
     "qid": "Q113000840",
@@ -1946,6 +3577,11 @@
     "qid": "Q10377760",
     "birth": "1983-12-17"
   },
+  "Tadahiro_Nomura": {
+    "qid": "Q433754",
+    "birth": "1974-12-10",
+    "height": 164.0
+  },
   "Tahani_Alqahtani": {
     "qid": "Q107519924",
     "birth": "1999-08-03"
@@ -1957,6 +3593,14 @@
   "Takanori_Nagase": {
     "qid": "Q17226182",
     "birth": "1993-10-14"
+  },
+  "Takeshi_Takeoka": {
+    "qid": "Q76283352",
+    "birth": "1999-06-05"
+  },
+  "Tamara_Meijer": {
+    "qid": "Q2064401",
+    "birth": "1979-07-05"
   },
   "Tamerlan_Bashaev": {
     "qid": "Q24082623",
@@ -1972,6 +3616,16 @@
     "birth": "2006-01-03",
     "height": 154.0
   },
+  "Taro_Tan": {
+    "qid": "Q21546306",
+    "birth": "1967-08-13",
+    "height": 165.0
+  },
+  "Tatiana_Moskvina": {
+    "qid": "Q18249668",
+    "birth": "1973-01-10",
+    "height": 154.0
+  },
   "Tato_Grigalashvili": {
     "qid": "Q88728616",
     "birth": "1999-12-01",
@@ -1981,6 +3635,23 @@
     "qid": "Q58420159",
     "birth": "2002-03-08",
     "height": 191.0
+  },
+  "Tatum_Keen": {
+    "qid": "Q140799196",
+    "birth": "2002-04-19"
+  },
+  "Tatyana_Belyaeva": {
+    "qid": "Q12086185",
+    "birth": "1971-10-02",
+    "height": 178.0
+  },
+  "Tatyana_Bogomyagkova": {
+    "qid": "Q24352798",
+    "height": 165.0
+  },
+  "Tatyana_Bogomyakova": {
+    "qid": "Q24352798",
+    "height": 165.0
   },
   "Teddy_Riner": {
     "qid": "Q353514",
@@ -2001,6 +3672,11 @@
     "birth": "1992-03-11",
     "height": 182.0
   },
+  "Tetiana_Beliaieva": {
+    "qid": "Q12086185",
+    "birth": "1971-10-02",
+    "height": 178.0
+  },
   "Tetiana_Levytska-Shukvani": {
     "qid": "Q106702095",
     "birth": "1990-04-07"
@@ -2010,14 +3686,26 @@
     "birth": "1996-05-18",
     "height": 175.0
   },
+  "Theodoros_Tselidis": {
+    "qid": "Q52282137"
+  },
   "Theresa_Stoll": {
     "qid": "Q29512026",
     "birth": "1995-11-21"
+  },
+  "Thierry_Vatrican": {
+    "qid": "Q6222972",
+    "birth": "1975-08-19"
   },
   "Thomas_Briceño": {
     "qid": "Q24827173",
     "birth": "1993-09-16",
     "height": 186.0
+  },
+  "Thomas_Schleicher": {
+    "qid": "Q1630464",
+    "birth": "1972-11-21",
+    "height": 178.0
   },
   "Timna_Nelson-Levy": {
     "qid": "Q23907391",
@@ -2027,6 +3715,15 @@
     "qid": "Q126367533",
     "birth": "1996-10-17",
     "height": 176.0
+  },
+  "Timur_Mukhamedkhanov": {
+    "qid": "Q54861113",
+    "birth": "1971-10-13"
+  },
+  "Tina_Kirkman": {
+    "qid": "Q30331518",
+    "birth": "1969-12-23",
+    "height": 156.0
   },
   "Tina_Trstenjak": {
     "qid": "Q17641420",
@@ -2050,6 +3747,11 @@
     "qid": "Q62075468",
     "birth": "1996-10-05"
   },
+  "Toshihiko_Koga": {
+    "qid": "Q1348089",
+    "birth": "1967-11-21",
+    "height": 170.0
+  },
   "Tristani_Mosakhlishvili": {
     "qid": "Q97234781",
     "birth": "1997-12-31"
@@ -2058,6 +3760,11 @@
     "qid": "Q26042352",
     "birth": "1996-03-16",
     "height": 170.0
+  },
+  "Tseng_Hsiao-fen": {
+    "qid": "Q27983039",
+    "birth": "1972-11-16",
+    "height": 155.0
   },
   "Tsukasa_Yoshida": {
     "qid": "Q18545936",
@@ -2072,6 +3779,21 @@
     "qid": "Q126870646",
     "birth": "1999-11-15"
   },
+  "Udo_Quellmalz": {
+    "qid": "Q549595",
+    "birth": "1967-03-08",
+    "height": 175.0
+  },
+  "Ulla_Werbrouck": {
+    "qid": "Q466273",
+    "birth": "1972-01-24",
+    "height": 178.0
+  },
+  "Ursula_Myren": {
+    "qid": "Q21573462",
+    "birth": "1966-01-30",
+    "height": 158.0
+  },
   "Ushangi_Kokauri": {
     "qid": "Q26255763",
     "birth": "1992-01-10",
@@ -2082,9 +3804,19 @@
     "birth": "2000-07-14",
     "height": 158.0
   },
+  "Vadim_Sergeev": {
+    "qid": "Q30077653"
+  },
+  "Vadim_Sergeyev": {
+    "qid": "Q30077653"
+  },
   "Valentin_Houinato": {
     "qid": "Q127611164",
     "birth": "1996-10-15"
+  },
+  "Valentina_Kamsulyeva": {
+    "qid": "Q28858615",
+    "birth": "1971-03-02"
   },
   "Vanessa_Chalá": {
     "qid": "Q6159531",
@@ -2104,6 +3836,14 @@
     "birth": "1993-03-02",
     "height": 177.0
   },
+  "Vernhard_Thorleifsson": {
+    "qid": "Q54861205",
+    "birth": "1973-08-01"
+  },
+  "Vernharð_Þorleifsson": {
+    "qid": "Q54861205",
+    "birth": "1973-08-01"
+  },
   "Victor_Scvortov": {
     "qid": "Q17643687",
     "birth": "1988-03-30",
@@ -2113,6 +3853,13 @@
     "qid": "Q102156813",
     "birth": "1999-06-14",
     "height": 176.0
+  },
+  "Vladimeri_Dgebuadze": {
+    "qid": "Q11289122",
+    "height": 177.0
+  },
+  "Vladimir_Shmakov": {
+    "qid": "Q7938642"
   },
   "Vladimir_Zoloev": {
     "qid": "Q30098991",
@@ -2128,13 +3875,30 @@
     "birth": "1998-09-24",
     "height": 175.0
   },
+  "Wakana_Koga": {
+    "qid": "Q64782819",
+    "birth": "2001-06-28"
+  },
   "Walide_Khyar": {
     "qid": "Q23899803",
     "height": 165.0
   },
+  "Wang_Jin_(judoka)": {
+    "qid": "Q29623285",
+    "birth": "1972-09-13",
+    "height": 165.0
+  },
+  "Wang_Xianbo": {
+    "qid": "Q7967677",
+    "height": 169.0
+  },
   "Wesam_Abu_Rmilah": {
     "qid": "Q107641396",
     "birth": "1995-12-10"
+  },
+  "Willan_Bouza": {
+    "qid": "Q2581280",
+    "birth": "1961-08-22"
   },
   "William_Tai_Tin": {
     "qid": "Q113100985",
@@ -2145,10 +3909,31 @@
     "birth": "2000-01-31",
     "height": 165.0
   },
+  "Wu_Ching_(judoka)": {
+    "qid": "Q27983048",
+    "birth": "1974-05-15"
+  },
+  "Wu_Kuo-hui": {
+    "qid": "Q54861189",
+    "birth": "1972-04-19"
+  },
+  "Wu_Mei-Ling": {
+    "qid": "Q27983049",
+    "birth": "1973-01-06"
+  },
+  "Xiomara_Griffith": {
+    "qid": "Q5508313",
+    "birth": "1969-09-13",
+    "height": 170.0
+  },
   "Xu_Shiyan": {
     "qid": "Q106804874",
     "birth": "1997-03-15",
     "height": 183.0
+  },
+  "Yael_Arad": {
+    "qid": "Q289453",
+    "birth": "1967-05-01"
   },
   "Yakub_Shamilov": {
     "qid": "Q17960133",
@@ -2176,6 +3961,10 @@
     "qid": "Q125204499",
     "birth": "1999-06-09"
   },
+  "Yeh_Wen-hua": {
+    "qid": "Q27990204",
+    "birth": "1976-02-20"
+  },
   "Yeldos_Smetov": {
     "qid": "Q18233425",
     "birth": "1992-09-09"
@@ -2195,6 +3984,25 @@
     "birth": "1995-02-12",
     "height": 157.0
   },
+  "Yevgeniya_Bogunova": {
+    "qid": "Q28861330",
+    "birth": "1974-09-29"
+  },
+  "Ylenia_Scapin": {
+    "qid": "Q1090721",
+    "birth": "1975-01-08",
+    "height": 167.0
+  },
+  "Yoko_Tanabe": {
+    "qid": "Q3078883",
+    "birth": "1966-01-28",
+    "height": 173.0
+  },
+  "Yolanda_Soler": {
+    "qid": "Q3775109",
+    "birth": "1972-02-01",
+    "height": 150.0
+  },
   "Yondonperenlein_Baskhüü": {
     "qid": "Q63398313",
     "birth": "1993-10-01"
@@ -2204,6 +4012,37 @@
     "birth": "1994-02-14",
     "height": 171.0
   },
+  "Yoshio_Nakamura": {
+    "qid": "Q8056246",
+    "height": 182.0
+  },
+  "Yosvane_Despaigne": {
+    "qid": "Q8056399",
+    "height": 180.0
+  },
+  "Yosvany_Despaigne": {
+    "qid": "Q8056399",
+    "height": 180.0
+  },
+  "Yu_Shu-chen": {
+    "qid": "Q28858602",
+    "birth": "1980-01-25",
+    "height": 150.0
+  },
+  "Yuan_Chao": {
+    "qid": "Q24956357",
+    "birth": "1974-12-16",
+    "height": 183.0
+  },
+  "Yukimasa_Nakamura": {
+    "qid": "Q6002497",
+    "height": 172.0
+  },
+  "Yuko_Emoto": {
+    "qid": "Q3075781",
+    "birth": "1972-12-23",
+    "height": 161.0
+  },
   "Zeddy_Cherotich": {
     "qid": "Q134542602",
     "birth": "1990-05-06"
@@ -2212,6 +4051,10 @@
     "qid": "Q37606202",
     "birth": "1998-08-09",
     "height": 192.0
+  },
+  "Zhang_Guangjun_(born_1975)": {
+    "qid": "Q8070182",
+    "height": 169.0
   },
   "Zhansay_Smagulov": {
     "qid": "Q26236517",
@@ -2228,10 +4071,39 @@
     "birth": "1992-12-15",
     "height": 175.0
   },
+  "Zsolt_Kunyik": {
+    "qid": "Q8074821",
+    "height": 164.0
+  },
+  "Zulfiya_Garipova": {
+    "qid": "Q54861620",
+    "birth": "1969-11-20",
+    "height": 167.0
+  },
+  "Zulfiya_Guseynova": {
+    "qid": "Q12848387",
+    "birth": "1970-10-15",
+    "height": 164.0
+  },
+  "Ángel_Sánchez_(judoka)": {
+    "qid": "Q8076914",
+    "birth": "1974-11-24",
+    "height": 183.0
+  },
+  "Ángel_Vladimir_Sanchez": {
+    "qid": "Q8076914",
+    "birth": "1974-11-24",
+    "height": 183.0
+  },
   "Éva_Csernoviczki": {
     "qid": "Q872342",
     "birth": "1986-10-16",
     "height": 160.0
+  },
+  "Éva_Granicz": {
+    "qid": "Q54861043",
+    "birth": "1966-04-25",
+    "height": 173.0
   },
   "Ölziibayaryn_Düürenbayar": {
     "qid": "Q56618443",
@@ -2241,5 +4113,10 @@
   "İbrahim_Tataroğlu": {
     "qid": "Q128912134",
     "birth": "2006-01-01"
+  },
+  "İlknur_Kobaş": {
+    "qid": "Q54862529",
+    "birth": "1977-07-19",
+    "height": 156.0
   }
 }
