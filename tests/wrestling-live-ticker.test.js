@@ -49,6 +49,23 @@ test('sample wrestling feed reaches the ticker and handles clocks, outages, and 
   assert.doesNotMatch(JSON.stringify(live), /private test value/);
   assert.equal(await read('wrong-bout'), null);
 
+  assert.match(panel(live), /Golden Score/);
+  assert.match(panel(live), /Waza-ari/);
+  const scored = bout.actions;
+  bout.actions = [
+    { side: 'a', kind: 'throw_attempt', label: 'Uchi-mata', clockRemaining: 48, points: 7 },
+    { side: 'b', kind: 'submission_attempt', label: 'Juji-gatame', clockRemaining: 44 },
+  ];
+  await refresh();
+  const attempts = await read(id);
+  assert.equal(attempts.actions[0].points, null);
+  assert.match(panel(attempts), /Red · Throw attempt · Uchi-mata/);
+  assert.match(panel(attempts), /Blue · Submission attempt · Juji-gatame/);
+  assert.doesNotMatch(panel(attempts), /\+7/);
+  bout.actions = scored;
+  delete bout.judoScore;
+  delete bout.goldenScore;
+
   bout.running = false;
   bout.phase = 'break';
   await refresh();

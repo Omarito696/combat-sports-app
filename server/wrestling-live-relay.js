@@ -72,10 +72,15 @@ export function createWrestlingLiveRelay({ load, now = Date.now, pollMs = 2000 }
       points,
       cautions,
       ...(judoScore && { judoScore, goldenScore: bout.goldenScore === true }),
-      actions: (active || final) && Array.isArray(bout.actions) ? bout.actions.slice(-20).map(action => ({
-        period: nonnegative(action?.period), side: side(action?.side), label: label(action?.label),
-        clockRemaining: nonnegative(action?.clockRemaining), points: nonnegative(action?.points),
-      })) : [],
+      actions: (active || final) && Array.isArray(bout.actions) ? bout.actions.slice(-20).map(action => {
+        const attempt = judoScore && ['throw_attempt', 'submission_attempt'].includes(action?.kind)
+          ? action.kind : null;
+        return {
+          period: nonnegative(action?.period), side: side(action?.side), label: label(action?.label),
+          clockRemaining: nonnegative(action?.clockRemaining), points: attempt ? null : nonnegative(action?.points),
+          ...(attempt && { kind: attempt }),
+        };
+      }) : [],
       result: final ? { winner: side(bout.result?.winner), method: label(bout.result?.method),
         official: bout.result?.official === true } : null,
     }));
