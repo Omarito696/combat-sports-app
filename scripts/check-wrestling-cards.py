@@ -103,7 +103,7 @@ def channel_leads(events):
     for entry in feed.findall('atom:entry', ns):
         title = entry.findtext('atom:title', default='', namespaces=ns)
         number = re.search(r'\bRAF[\s#-]*(\d+)\b', title, re.I)
-        relevant = re.search(r'\b(matchup|press conference|interview|weigh.in|announcement|replac\w*)\b', title, re.I)
+        relevant = re.search(r'\b(matchup|press conference|interview|weigh.in|recap|highlights|takedowns?|penalt(?:y|ies)|cautions?|announcement|replac\w*)\b', title, re.I)
         link = entry.find('atom:link', ns)
         if not (number or relevant) or link is None:
             continue

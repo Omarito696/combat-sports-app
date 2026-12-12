@@ -40,7 +40,7 @@ LABELS = {
 LEADS = {
     'lineup_or_notes': r'\b(probable|lineup|match notes|notebook|game notes|preview|notes)\b',
     'possible_replacement': r'\b(replac\w*|withdraw\w*|scratch\w*|ruled out|steps in)\b',
-    'result_or_scorebook': r'\b(recap|results?|box score|match book|matchbook)\b',
+    'result_or_scorebook': r'\b(recap|results?|box score|match book|matchbook|play.by.play|scorecard|takedowns?|riding time|penalt(?:y|ies)|cautions?|scoring summary)\b',
     'media': r'\b(press conference|interview|transcript|weigh.in|podcast)\b',
     'draw_or_event': r'\b(draw|brackets?|championships?|trials|open|invitational|matchups?)\b',
 }
@@ -172,8 +172,11 @@ def matching_rows(event, wiki, official):
             cumulative = [cumulative[i] + points[orientation.index(i)] for i in (0, 1)]
             checkpoints.append([number, *cumulative])
         if checkpoints:
+            takedowns = organizer['metrics'].get('takedowns')
             updated.extend([None] * (12 - len(updated)))
             updated[11] = {'source': event['officialSource'], 'period_end_scores': checkpoints}
+            if takedowns is not None:
+                updated[11]['takedowns'] = [takedowns[orientation.index(i)] for i in (0, 1)]
         updates.append(updated)
     return updates, review
 
