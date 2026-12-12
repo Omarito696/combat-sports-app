@@ -271,7 +271,11 @@ export default function FightDetail() {
                 <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">{outcome.label}</p>
                 {outcome.corner && <p className="font-heading text-sm font-bold text-primary uppercase">{fight[`fighter_${outcome.corner}_name`]?.split(' ').pop()}</p>}
                 {fight.method && fight.method.toLowerCase() !== outcome.label.toLowerCase() && <p className="text-xs text-muted-foreground mt-1">{fight.method}</p>}
-                {fight.finish_round && <p className="text-xs text-muted-foreground">R{fight.finish_round} · {fight.finish_time}</p>}
+                {(fight.finish_round || fight.finish_time) && (
+                  <p className="text-xs text-muted-foreground">
+                    {[fight.finish_round && `R${fight.finish_round}`, fight.finish_time].filter(Boolean).join(' · ')}
+                  </p>
+                )}
               </div>
             ) : (
               <span className="font-heading text-2xl font-bold text-muted-foreground/50">VS</span>
@@ -349,12 +353,27 @@ export default function FightDetail() {
             className="mt-2 inline-block text-xs text-primary underline">Scoring source</a>
         </section>
       )}
+      {isCompleted && Boolean(fight.statistics?.judo?.actions?.length) && (
+        <section className="rounded-xl border border-border/60 p-4" aria-label="Judo scoring timeline">
+          <h2 className="text-sm font-semibold">Scoring timeline</h2>
+          <ol className="mt-2 space-y-2 text-sm">
+            {fight.statistics.judo.actions.map(({ elapsed, side, call, technique }, index) => (
+              <li key={index} className="flex gap-3">
+                <span className="tabular-nums text-muted-foreground">{elapsed}</span>
+                <span>{side === 0 ? fight.fighter_a_name : fight.fighter_b_name} · {call}{technique && ` · ${technique}`}</span>
+              </li>
+            ))}
+          </ol>
+          <a href={fight.statistics.judo.contest_report} target="_blank" rel="noreferrer"
+            className="mt-2 inline-block text-xs text-primary underline">Official contest report</a>
+        </section>
+      )}
       {isCompleted && <BoutStatistics statistics={fight.statistics} names={[fight.fighter_a_name, fight.fighter_b_name]} />}
       {isResultsFeed && <a className="text-xs text-muted-foreground hover:underline"
         href={fight.card_source_url} target="_blank" rel="noreferrer">Card and result source · UFCalendar</a>}
-      {fight.result_source_type === 'wikipedia' && fight.result_source_url && <a
+      {['wikipedia', 'official_org', 'sports_db'].includes(fight.result_source_type) && fight.result_source_url && <a
         className="text-xs text-muted-foreground hover:underline" href={fight.result_source_url}
-        target="_blank" rel="noreferrer">Result source · Wikipedia</a>}
+        target="_blank" rel="noreferrer">Result source</a>}
       {!fight.result_source_url && fight.card_source_type === 'wikipedia' && fight.card_source_url && <a
         className="text-xs text-muted-foreground hover:underline" href={fight.card_source_url}
         target="_blank" rel="noreferrer">Matchup source · Wikipedia</a>}

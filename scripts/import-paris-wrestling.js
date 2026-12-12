@@ -7,8 +7,9 @@ import { verifyEvent } from '../src/lib/verification.js';
 const deltaArgument = process.argv.find(arg => arg.startsWith('--raf-results='));
 const additional = Boolean(deltaArgument) || process.argv.includes('--additional');
 const judo = process.argv.includes('--judo');
-if (judo && additional) throw new Error('Select one tournament archive at a time.');
-const archiveFile = judo ? './data/judo.json' : additional ? './data/additional-wrestling.json' : './data/olympic-wrestling.json';
+const adcc = process.argv.includes('--adcc');
+if ([judo, additional, adcc].filter(Boolean).length > 1) throw new Error('Select one tournament archive at a time.');
+const archiveFile = judo ? './data/judo.json' : adcc ? './data/adcc.json' : additional ? './data/additional-wrestling.json' : './data/olympic-wrestling.json';
 const archive = JSON.parse(readFileSync(deltaArgument ? deltaArgument.slice('--raf-results='.length) : new URL(archiveFile, import.meta.url)));
 const judoProfiles = judo ? JSON.parse(readFileSync(new URL('./data/judo-profiles.json', import.meta.url))) : {};
 if (deltaArgument && archive.some(event => event.organization !== 'RAF' ||
@@ -16,13 +17,13 @@ if (deltaArgument && archive.some(event => event.organization !== 'RAF' ||
   event.bouts.some(bout => ![0, 1].includes(bout[5])))) {
   throw new Error('Expected only completed RAF results with pinned Wikimedia revisions.');
 }
-const discipline = judo ? 'Judo' : 'Wrestling';
+const discipline = judo ? 'Judo' : adcc ? 'BJJ' : 'Wrestling';
 const places = { 1968: 'Mexico City, Mexico', 1972: 'Munich, West Germany', 1976: 'Montreal, Canada', 1980: 'Moscow, Soviet Union', 1984: 'Los Angeles, United States', 1988: 'Seoul, South Korea',
   1992: 'Barcelona, Spain', 1996: 'Atlanta, United States', 2000: 'Sydney, Australia', 2004: 'Athens, Greece', 2008: 'Beijing, China', 2012: 'London, United Kingdom',
   2016: 'Rio de Janeiro, Brazil', 2020: 'Tokyo, Japan', 2024: 'Paris, France' };
 const stages = ['Championship final', 'Gold medal match', 'Bronze medal match', 'Semifinal', 'Quarterfinal',
   'Fifth-place match', 'Seventh-place match', 'Ninth-place match', 'Repechage', 'Round of 16', 'Round of 32', 'Round of 64', 'Qualification', 'Tournament bout', 'Final pool', 'Pool stage'];
-const uuid = value => createHash('sha256').update(`${judo ? 'judo' : 'paris-wrestling'}:${value}`).digest('hex')
+const uuid = value => createHash('sha256').update(`${judo ? 'judo' : adcc ? 'adcc' : 'paris-wrestling'}:${value}`).digest('hex')
   .replace(/^(.{8})(.{4}).(.{3}).(.{3})(.{12}).*$/, '$1-$2-8$3-a$4-$5');
 const legacyNames = new Set(['Rei Higuchi', 'Spencer Lee', 'Gulomjon Abdullaev',
   'Bekzat Almaz Uulu', 'Aman Sehrawat', 'Darian Cruz']);
@@ -82,8 +83,10 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
       const scoreA = scoreText(leftScore);
       const scoreB = scoreText(rightScore);
       const officialResult = scoreDetails?.result_code ? scoreDetails.source : null;
-      const resultSource = officialResult ?? source ?? cardSource;
-      const resultSourceType = officialResult ? 'official_org' : (source ? 'wikipedia' : cardSourceType);
+      const resultSource = (adcc ? scoreDetails?.source : null) ?? officialResult ?? source ?? cardSource;
+      const resultSourceType = adcc && resultSource?.startsWith('https://adcombat.com/') ? 'official_org'
+        : adcc && resultSource?.startsWith('https://www.flograppling.com/') ? 'sports_db'
+          : officialResult ? 'official_org' : (source ? 'wikipedia' : cardSourceType);
       const fight = {
         id: uuid(legacyMedal ? `match:${legacyMedal}`
           : `match:${event.id}:${stage}:${[left.key, right.key].sort().join('|')}`),
@@ -99,7 +102,7 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
         result_confidence: winner ? 'medium' : 'low',
         card_source_url: cardSource, card_source_type: cardSourceType,
         ...(judo && { statistics: { judo: { competition: organization, ...scoreDetails } } }),
-        ...(!judo && { statistics: { wrestling: { score_format: Array.isArray(leftScore) ? 'periods' : 'total',
+        ...(!judo && !adcc && { statistics: { wrestling: { score_format: Array.isArray(leftScore) ? 'periods' : 'total',
           team_a: left.code, team_b: right.code,
           ...(scoreDetails && { score_details: scoreDetails }),
           ...(additional && { competition: organization, style: bracket.style ?? title.replace(/ \d+ kg$/, '') }),
@@ -175,6 +178,6 @@ if (deltaArgument && fights.length && process.argv.includes('--publish')) {
       if (error) throw new Error(`Cannot import ${table} at row ${offset + 1}: ${error.message}`);
     }
   }
-  console.log(`Published the ${judo ? 'judo' : additional ? 'additional wrestling' : 'Olympic wrestling'} archive.`);
+  console.log(`Published the ${judo ? 'judo' : adcc ? 'ADCC' : additional ? 'additional wrestling' : 'Olympic wrestling'} archive.`);
 }
 console.log(`${events.length} brackets, ${fights.length} bouts, ${athletes.size} athlete profiles.`);

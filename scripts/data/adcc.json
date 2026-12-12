@@ -1,0 +1,832 @@
+[
+  {
+    "year": 2022,
+    "title": "ADCC World Championship 2022",
+    "name": "ADCC World Championship 2022",
+    "date": "2022-09-17",
+    "weight": "Multiple divisions",
+    "venue": "Thomas & Mack Center",
+    "location": "Las Vegas, United States",
+    "organization": "ADCC",
+    "source": "https://en.wikipedia.org/w/index.php?title=2022_ADCC_World_Championship&oldid=1388207461",
+    "officialSource": "https://adcombat.com/adcc-events/adcc-submission-fighting-world-championship-2022/",
+    "rounds": 1,
+    "bouts": [
+      [
+        "Gold medal match",
+        {
+          "name": "Yuri Simões",
+          "key": "Yuri_Simões",
+          "country": "Brazil",
+          "code": "Brazil",
+          "wikipedia": true
+        },
+        {
+          "name": "Nicholas Meregali",
+          "key": "Nicholas_Meregali",
+          "country": "Brazil",
+          "code": "Brazil",
+          "wikipedia": true
+        },
+        null,
+        null,
+        0,
+        "Victory",
+        "Men's Absolute",
+        null,
+        null,
+        true
+      ],
+      [
+        "Gold medal match",
+        {
+          "name": "Gordon Ryan",
+          "key": "Gordon_Ryan",
+          "country": "United States",
+          "code": "United States",
+          "wikipedia": true
+        },
+        {
+          "name": "Nick Rodriguez",
+          "key": "Nick_Rodriguez",
+          "country": "United States",
+          "code": "United States",
+          "wikipedia": true
+        },
+        null,
+        null,
+        0,
+        "Victory",
+        "Men's +99 kg",
+        null,
+        null,
+        true
+      ],
+      [
+        "Gold medal match",
+        {
+          "name": "Kaynan Duarte",
+          "key": "Kaynan_Duarte",
+          "country": "Brazil",
+          "code": "Brazil",
+          "wikipedia": true
+        },
+        {
+          "name": "Craig Jones",
+          "key": "Craig_Jones_(BJJ)",
+          "country": "Australia",
+          "code": "Australia",
+          "wikipedia": true
+        },
+        null,
+        null,
+        0,
+        "Victory",
+        "Men's -99 kg",
+        null,
+        null,
+        true
+      ],
+      [
+        "Gold medal match",
+        {
+          "name": "Giancarlo Bodoni",
+          "key": "Giancarlo_Bodoni",
+          "country": "United States",
+          "code": "United States",
+          "wikipedia": true
+        },
+        {
+          "name": "Lucas Barbosa",
+          "key": "Lucas_Barbosa_(martial_artist)",
+          "country": "Brazil",
+          "code": "Brazil",
+          "wikipedia": true
+        },
+        null,
+        null,
+        0,
+        "Victory",
+        "Men's -88 kg",
+        null,
+        null,
+        true
+      ],
+      [
+        "Gold medal match",
+        {
+          "name": "Kade Ruotolo",
+          "key": "Kade_Ruotolo",
+          "country": "United States",
+          "code": "United States",
+          "wikipedia": true
+        },
+        {
+          "name": "Micael Galvâo",
+          "key": "Mica_Galvão",
+          "country": "Brazil",
+          "code": "Brazil",
+          "wikipedia": true
+        },
+        null,
+        null,
+        0,
+        "Victory",
+        "Men's -77 kg",
+        null,
+        null,
+        true
+      ],
+      [
+        "Gold medal match",
+        {
+          "name": "Diogo Reis",
+          "key": "Diogo_Reis",
+          "country": "Brazil",
+          "code": "Brazil",
+          "wikipedia": true
+        },
+        {
+          "name": "Gabriel Sousa",
+          "key": "Gabriel_Sousa",
+          "country": "Brazil",
+          "code": "Brazil",
+          "wikipedia": false
+        },
+        null,
+        null,
+        0,
+        "Victory",
+        "Men's -66 kg",
+        null,
+        null,
+        true
+      ],
+      [
+        "Gold medal match",
+        {
+          "name": "Amy Campo",
+          "key": "Amy_Campo",
+          "country": "United States",
+          "code": "United States",
+          "wikipedia": true
+        },
+        {
+          "name": "Rafaela Guedes",
+          "key": "Rafaela_Guedes",
+          "country": "Brazil",
+          "code": "Brazil",
+          "wikipedia": true
+        },
+        null,
+        null,
+        0,
+        "Victory",
+        "Women's +60 kg",
+        null,
+        null,
+        true
+      ],
+      [
+        "Gold medal match",
+        {
+          "name": "Ffion Davies",
+          "key": "Ffion_Davies",
+          "country": "Wales",
+          "code": "Wales",
+          "wikipedia": true
+        },
+        {
+          "name": "Brianna Ste-Marie",
+          "key": "Brianna_Ste-Marie",
+          "country": "Canada",
+          "code": "Canada",
+          "wikipedia": true
+        },
+        null,
+        null,
+        0,
+        "Victory",
+        "Women's -60 kg",
+        null,
+        null,
+        true
+      ],
+      [
+        "Tournament bout",
+        {
+          "name": "Gordon Ryan",
+          "key": "Gordon_Ryan",
+          "country": "United States",
+          "code": "USA",
+          "wikipedia": true
+        },
+        {
+          "name": "André Galvão",
+          "key": "André_Galvão",
+          "wikipedia": false
+        },
+        null,
+        null,
+        0,
+        "Victory",
+        "Superfight",
+        null,
+        null,
+        true,
+        {
+          "source": "https://adcombat.com/adcc-events/adcc-submission-fighting-world-championship-2022/"
+        }
+      ]
+    ]
+  },
+  {
+    "year": 2024,
+    "title": "ADCC World Championship 2024",
+    "name": "ADCC World Championship 2024",
+    "date": "2024-08-17",
+    "weight": "Multiple divisions",
+    "venue": "T-Mobile Arena",
+    "location": "Las Vegas, United States",
+    "organization": "ADCC",
+    "source": "https://en.wikipedia.org/w/index.php?title=2024_ADCC_World_Championship&oldid=1344766564",
+    "officialSource": "https://adcombat.com/adcc-events/adcc-submission-fighting-world-championship-2024/",
+    "rounds": 1,
+    "bouts": [
+      [
+        "Gold medal match",
+        {
+          "name": "Diogo Reis",
+          "key": "Diogo_Reis",
+          "country": "Brazil",
+          "code": "Brazil",
+          "wikipedia": true
+        },
+        {
+          "name": "Diego \"Pato\" Oliveira",
+          "key": "Diego_\"Pato\"_Oliveira",
+          "country": "Brazil",
+          "code": "Brazil",
+          "wikipedia": false
+        },
+        null,
+        null,
+        0,
+        "Victory",
+        "Men's -66 kg",
+        null,
+        null,
+        true
+      ],
+      [
+        "Gold medal match",
+        {
+          "name": "Micael Galvâo",
+          "key": "Mica_Galvão",
+          "country": "Brazil",
+          "code": "Brazil",
+          "wikipedia": true
+        },
+        {
+          "name": "Vagner Rocha",
+          "key": "Vagner_Rocha",
+          "country": "Brazil",
+          "code": "Brazil",
+          "wikipedia": true
+        },
+        null,
+        null,
+        0,
+        "Victory",
+        "Men's -77 kg",
+        null,
+        null,
+        true
+      ],
+      [
+        "Gold medal match",
+        {
+          "name": "Giancarlo Bodoni",
+          "key": "Giancarlo_Bodoni",
+          "country": "United States",
+          "code": "United States",
+          "wikipedia": true
+        },
+        {
+          "name": "Jay Rodriguez",
+          "key": "Jay_Rodriguez",
+          "country": "United States",
+          "code": "United States",
+          "wikipedia": false
+        },
+        null,
+        null,
+        0,
+        "Victory",
+        "Men's -88 kg",
+        null,
+        null,
+        true
+      ],
+      [
+        "Gold medal match",
+        {
+          "name": "Kaynan Duarte",
+          "key": "Kaynan_Duarte",
+          "country": "Brazil",
+          "code": "Brazil",
+          "wikipedia": true
+        },
+        {
+          "name": "Rafael Lovato Jr.",
+          "key": "Rafael_Lovato_Jr.",
+          "country": "United States",
+          "code": "United States",
+          "wikipedia": true
+        },
+        null,
+        null,
+        0,
+        "Victory",
+        "Men's -99 kg",
+        null,
+        null,
+        true
+      ],
+      [
+        "Gold medal match",
+        {
+          "name": "Felipe Pena",
+          "key": "Felipe_Pena",
+          "country": "Brazil",
+          "code": "Brazil",
+          "wikipedia": true
+        },
+        {
+          "name": "Luke Griffith",
+          "key": "Luke_Griffith",
+          "country": "South Africa",
+          "code": "South Africa",
+          "wikipedia": false
+        },
+        null,
+        null,
+        0,
+        "Victory",
+        "Men's +99 kg",
+        null,
+        null,
+        true
+      ],
+      [
+        "Gold medal match",
+        {
+          "name": "Kaynan Duarte",
+          "key": "Kaynan_Duarte",
+          "country": "Brazil",
+          "code": "Brazil",
+          "wikipedia": true
+        },
+        {
+          "name": "Cyborg Abreu",
+          "key": "Cyborg_Abreu",
+          "country": "Brazil",
+          "code": "Brazil",
+          "wikipedia": true
+        },
+        null,
+        null,
+        0,
+        "Victory",
+        "Men's Absolute",
+        null,
+        null,
+        true
+      ],
+      [
+        "Gold medal match",
+        {
+          "name": "Adele Fornarino",
+          "key": "Adele_Fornarino",
+          "country": "Australia",
+          "code": "Australia",
+          "wikipedia": true
+        },
+        {
+          "name": "Bianca Basílio",
+          "key": "Bianca_Basílio",
+          "country": "Brazil",
+          "code": "Brazil",
+          "wikipedia": true
+        },
+        null,
+        null,
+        0,
+        "Victory",
+        "Women's -55 kg",
+        null,
+        null,
+        true
+      ],
+      [
+        "Gold medal match",
+        {
+          "name": "Ana Carolina Vieira",
+          "key": "Ana_Carolina_Vieira_(fighter)",
+          "country": "Brazil",
+          "code": "Brazil",
+          "wikipedia": true
+        },
+        {
+          "name": "Helena Crevar",
+          "key": "Helena_Crevar",
+          "country": "United States",
+          "code": "United States",
+          "wikipedia": true
+        },
+        null,
+        null,
+        0,
+        "Victory",
+        "Women's -65 kg",
+        null,
+        null,
+        true
+      ],
+      [
+        "Gold medal match",
+        {
+          "name": "Rafaela Guedes",
+          "key": "Rafaela_Guedes",
+          "country": "Brazil",
+          "code": "Brazil",
+          "wikipedia": true
+        },
+        {
+          "name": "Nathiely de Jesus",
+          "key": "Nathiely_de_Jesus",
+          "country": "Brazil",
+          "code": "Brazil",
+          "wikipedia": false
+        },
+        null,
+        null,
+        0,
+        "Victory",
+        "Women's +65 kg",
+        null,
+        null,
+        true
+      ],
+      [
+        "Gold medal match",
+        {
+          "name": "Adele Fornarino",
+          "key": "Adele_Fornarino",
+          "country": "Australia",
+          "code": "Australia",
+          "wikipedia": true
+        },
+        {
+          "name": "Beatriz Mesquita",
+          "key": "Beatriz_Mesquita",
+          "country": "Brazil",
+          "code": "Brazil",
+          "wikipedia": true
+        },
+        null,
+        null,
+        0,
+        "Victory",
+        "Women's Absolute",
+        null,
+        null,
+        true
+      ],
+      [
+        "Tournament bout",
+        {
+          "name": "Gordon Ryan",
+          "key": "Gordon_Ryan",
+          "country": "United States",
+          "code": "USA",
+          "wikipedia": true
+        },
+        {
+          "name": "Felipe Pena",
+          "key": "Felipe_Pena",
+          "country": "Brazil",
+          "code": "Brazil",
+          "wikipedia": true
+        },
+        null,
+        null,
+        0,
+        "Victory",
+        null,
+        null,
+        true,
+        {
+          "source": "https://adcombat.com/adcc-events/adcc-submission-fighting-world-championship-2024/"
+        }
+      ],
+      [
+        "Tournament bout",
+        {
+          "name": "Gordon Ryan",
+          "key": "Gordon_Ryan",
+          "country": "United States",
+          "code": "USA",
+          "wikipedia": true
+        },
+        {
+          "name": "Yuri Simões",
+          "key": "Yuri_Simões",
+          "country": "Brazil",
+          "code": "Brazil",
+          "wikipedia": true
+        },
+        null,
+        null,
+        0,
+        "Victory",
+        "Superfight",
+        null,
+        null,
+        true,
+        {
+          "source": "https://adcombat.com/adcc-events/adcc-submission-fighting-world-championship-2024/"
+        }
+      ]
+    ]
+  },
+  {
+    "year": 2026,
+    "title": "ADCC World Championship 2026",
+    "name": "ADCC World Championship 2026",
+    "organization": "ADCC",
+    "date": "2026-09-12",
+    "venue": "TAURON Arena",
+    "location": "Kraków, Poland",
+    "weight": "Multiple divisions",
+    "rounds": 1,
+    "source": "https://www.flograppling.com/articles/16172111-adcc-2026-brackets-results-schedule-how-to-watch",
+    "officialSource": "https://adcombat.com/adcc-events/adcc-submission-fighting-world-championship-2026/",
+    "bouts": [
+      [
+        "Gold medal match",
+        {
+          "name": "Victor Hugo",
+          "key": "Victor_Hugo",
+          "wikipedia": false
+        },
+        {
+          "name": "Josh Saunders",
+          "key": "Josh_Saunders",
+          "wikipedia": false
+        },
+        null,
+        null,
+        0,
+        "Submission",
+        "Men's +99 kg",
+        "8:49",
+        null,
+        true,
+        {
+          "source": "https://www.flograppling.com/articles/16172111-adcc-2026-brackets-results-schedule-how-to-watch"
+        }
+      ],
+      [
+        "Gold medal match",
+        {
+          "name": "Luke Griffith",
+          "key": "Luke_Griffith",
+          "country": "South Africa",
+          "code": "South Africa",
+          "wikipedia": false
+        },
+        {
+          "name": "Kaynan Duarte",
+          "key": "Kaynan_Duarte",
+          "country": "Brazil",
+          "code": "Brazil",
+          "wikipedia": true
+        },
+        null,
+        null,
+        0,
+        "Submission",
+        "Men's -99 kg",
+        "14:47",
+        null,
+        true,
+        {
+          "source": "https://www.flograppling.com/articles/16172111-adcc-2026-brackets-results-schedule-how-to-watch"
+        }
+      ],
+      [
+        "Gold medal match",
+        {
+          "name": "Paweł Jaworski",
+          "key": "Paweł_Jaworski",
+          "wikipedia": false
+        },
+        {
+          "name": "Marlon Tajik",
+          "key": "Marlon_Tajik",
+          "wikipedia": false
+        },
+        0,
+        0,
+        0,
+        "Victory",
+        "Men's -88 kg",
+        null,
+        null,
+        true,
+        {
+          "source": "https://www.flograppling.com/articles/16172111-adcc-2026-brackets-results-schedule-how-to-watch"
+        }
+      ],
+      [
+        "Gold medal match",
+        {
+          "name": "Magomed Dzharbaev",
+          "key": "Magomed_Dzharbaev",
+          "wikipedia": false
+        },
+        {
+          "name": "PJ Barch",
+          "key": "PJ_Barch",
+          "wikipedia": false
+        },
+        null,
+        null,
+        0,
+        "Referee decision",
+        "Men's -77 kg",
+        null,
+        null,
+        true,
+        {
+          "source": "https://www.flograppling.com/articles/16172111-adcc-2026-brackets-results-schedule-how-to-watch"
+        }
+      ],
+      [
+        "Gold medal match",
+        {
+          "name": "Kennedy Maciel",
+          "key": "Kennedy_Maciel",
+          "wikipedia": false
+        },
+        {
+          "name": "Gavin Corbe",
+          "key": "Gavin_Corbe",
+          "wikipedia": false
+        },
+        null,
+        null,
+        0,
+        "Submission",
+        "Men's -66 kg",
+        "28:41",
+        null,
+        true,
+        {
+          "source": "https://www.flograppling.com/articles/16172111-adcc-2026-brackets-results-schedule-how-to-watch"
+        }
+      ],
+      [
+        "Gold medal match",
+        {
+          "name": "Felipe Pena",
+          "key": "Felipe_Pena",
+          "country": "Brazil",
+          "code": "Brazil",
+          "wikipedia": true
+        },
+        {
+          "name": "Roosevelt Sousa",
+          "key": "Roosevelt_Sousa",
+          "wikipedia": false
+        },
+        null,
+        null,
+        0,
+        "Submission",
+        "Men's Absolute",
+        "10:03",
+        null,
+        true,
+        {
+          "source": "https://www.flograppling.com/articles/16172111-adcc-2026-brackets-results-schedule-how-to-watch"
+        }
+      ],
+      [
+        "Gold medal match",
+        {
+          "name": "Helena Crevar",
+          "key": "Helena_Crevar",
+          "country": "United States",
+          "code": "United States",
+          "wikipedia": true
+        },
+        {
+          "name": "Anabel Lopez",
+          "key": "Anabel_Lopez",
+          "wikipedia": false
+        },
+        null,
+        null,
+        0,
+        "Submission",
+        "Women's +65 kg",
+        "6:04",
+        null,
+        true,
+        {
+          "source": "https://www.flograppling.com/articles/16172111-adcc-2026-brackets-results-schedule-how-to-watch"
+        }
+      ],
+      [
+        "Gold medal match",
+        {
+          "name": "Ana Carolina Vieira",
+          "key": "Ana_Carolina_Vieira_(fighter)",
+          "country": "Brazil",
+          "code": "Brazil",
+          "wikipedia": true
+        },
+        {
+          "name": "Sarah Galvão",
+          "key": "Sarah_Galvão",
+          "wikipedia": false
+        },
+        null,
+        null,
+        0,
+        "Submission",
+        "Women's -65 kg",
+        "32:29",
+        null,
+        true,
+        {
+          "source": "https://www.flograppling.com/articles/16172111-adcc-2026-brackets-results-schedule-how-to-watch"
+        }
+      ],
+      [
+        "Gold medal match",
+        {
+          "name": "Jasmine Rocha",
+          "key": "Jasmine_Rocha",
+          "wikipedia": false
+        },
+        {
+          "name": "Ana Rodrigues",
+          "key": "Ana_Rodrigues",
+          "wikipedia": false
+        },
+        null,
+        null,
+        0,
+        "Victory",
+        "Women's -55 kg",
+        null,
+        null,
+        true,
+        {
+          "source": "https://www.flograppling.com/articles/16172111-adcc-2026-brackets-results-schedule-how-to-watch"
+        }
+      ],
+      [
+        "Tournament bout",
+        {
+          "name": "Yuri Simões",
+          "key": "Yuri_Simões",
+          "country": "Brazil",
+          "code": "Brazil",
+          "wikipedia": true
+        },
+        {
+          "name": "Kaynan Duarte",
+          "key": "Kaynan_Duarte",
+          "country": "Brazil",
+          "code": "Brazil",
+          "wikipedia": true
+        },
+        null,
+        null,
+        0,
+        "Injury stoppage",
+        "Superfight",
+        "22:26",
+        null,
+        true,
+        {
+          "source": "https://www.flograppling.com/articles/16172111-adcc-2026-brackets-results-schedule-how-to-watch"
+        }
+      ]
+    ]
+  }
+]
