@@ -45,24 +45,6 @@ export default function OlympicMatchStats({ fight, division, earlierMatches }) {
         {details.takedowns && <p className="text-sm">
           Takedowns · {names[0]} {details.takedowns[0]} · {names[1]} {details.takedowns[1]}
         </p>}
-        {details.reported_actions?.length > 0 && <>
-          <h3 className="text-sm font-semibold">Selected scoring actions</h3>
-          <ol className="space-y-1 text-sm">
-            {details.reported_actions.map(([side, action, context], index) => (
-              <li key={index}>{names[side]} · {action}{context && ` · ${context}`}</li>
-            ))}
-          </ol>
-        </>}
-        {details.scorecard_actions?.length > 0 && <>
-          <h3 className="text-sm font-semibold">Scoring sequence from the match sheet</h3>
-          <ol className="space-y-1 text-sm">
-            {details.scorecard_actions.map(([side, action, period], index) => (
-              <li key={index}>{period} · {names[side]} · {action}</li>
-            ))}
-          </ol>
-          {details.scorecard_source !== details.source && <a href={details.scorecard_source}
-            target="_blank" rel="noopener noreferrer" className="text-sm text-primary underline">Match sheet</a>}
-        </>}
         {details.classification_points && <p className="text-sm">
           Classification points · {names[0]} {details.classification_points[0]} · {names[1]} {details.classification_points[1]}
         </p>}

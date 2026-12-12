@@ -40,6 +40,32 @@ export function WrestlingLivePanel({ state, names }) {
   </section>;
 }
 
+export function WrestlingPostBoutTicker({ details, names }) {
+  if (!details?.reported_actions?.length && !details?.scorecard_actions?.length) return null;
+  return <section className="space-y-2 rounded-lg border p-3 mb-3" aria-label="Recorded wrestling scoring">
+        {details.reported_actions?.length > 0 && <>
+          <h3 className="text-sm font-semibold">Selected scoring actions</h3>
+          <ol className="space-y-1 text-sm">
+            {details.reported_actions.map(([side, action, context], index) => (
+              <li key={index}>{names[side]} · {action}{context && ` · ${context}`}</li>
+            ))}
+          </ol>
+        </>}
+        {details.scorecard_actions?.length > 0 && <>
+          <h3 className="text-sm font-semibold">Scoring sequence from the match sheet</h3>
+          <ol className="space-y-1 text-sm">
+            {details.scorecard_actions.map(([side, action, period], index) => (
+              <li key={index}>{period} · {names[side]} · {action}</li>
+            ))}
+          </ol>
+          {details.scorecard_source && details.scorecard_source !== details.source && <a href={details.scorecard_source}
+            target="_blank" rel="noopener noreferrer" className="text-sm text-primary underline">Match sheet</a>}
+        </>}
+    {details.source && <a href={details.source} target="_blank" rel="noreferrer"
+      className="text-sm text-primary underline">Scoring source</a>}
+  </section>;
+}
+
 export default function WrestlingLiveTicker({ fight, names }) {
   const query = useQuery({
     queryKey: ['wrestling-live', fight],

@@ -20,7 +20,14 @@ export function createWrestlingLiveRelay({ load, now = Date.now, pollMs = 2000 }
       if (!Array.isArray(snapshot?.bouts)) throw new Error('Invalid wrestling feed snapshot.');
       const latest = new Map();
       for (const bout of snapshot.bouts) {
-        if (uuid.test(bout?.id ?? '') && phases.has(bout.phase)) latest.set(bout.id, bout);
+        if (!uuid.test(bout?.id ?? '') || !phases.has(bout.phase)) continue;
+        const timestamp = Date.parse(bout.updatedAt);
+        if (!Number.isFinite(timestamp) || timestamp - now() >= 5000) continue;
+        const previous = latest.get(bout.id) ?? bouts.get(bout.id);
+        // Late responses must never roll back a known score or reopen an official result.
+        const outdated = previous && (timestamp < Date.parse(previous.updatedAt) ||
+          (previous.result?.official === true && (bout.phase !== 'finished' || bout.result?.official !== true)));
+        latest.set(bout.id, outdated ? previous : structuredClone(bout));
       }
       bouts = latest;
       lastSuccess = now();
