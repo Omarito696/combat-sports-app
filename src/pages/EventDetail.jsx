@@ -148,11 +148,11 @@ export default function EventDetail() {
         </div>
       </div>
 
-      {event.discipline === 'Wrestling' && event.card_source_type === 'official_org'
+      {['Wrestling', 'Judo'].includes(event.discipline) && event.card_source_type === 'official_org'
         && event.card_source_url?.startsWith('https://') && (
         <a href={event.card_source_url} target="_blank" rel="noopener noreferrer"
           className="text-sm text-primary underline underline-offset-4">
-          {event.status === 'completed' ? 'Official wrestling results' : 'Official schedule and draw'}
+          {event.status === 'completed' ? 'Official results' : 'Official schedule and draw'}
         </a>
       )}
 

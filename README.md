@@ -112,3 +112,9 @@ Browser verification completed real-mode sign-in rendering and simulation onboar
 GitHub Actions runs installation, isolation tests, and a simulation build on push and pull requests. Production builds must use real-mode configuration, never the simulation build.
 
 Run the **Wrestling ticker replay** workflow to exercise the in-bout relay without an upstream account. It checks the pre-bout state, running clock, outage, penalty, and final result with synthetic observations. For a local relay, run `node server/wrestling-live-relay.js --replay=tests/fixtures/wrestling-live-replay.json`. Each frame has elapsed time `atMs` and a `bouts` snapshot, with `null` representing a simulated outage. The normal production relay uses the authorized HTTPS adapter.
+
+## Judo catalog
+
+The judo archive starts with Paris 2024 individual Olympic divisions. The snapshot contains normalized bout facts under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) from linked Wikipedia revisions. The official IJF results provide a reference for placements. Scores reflect the recorded ippon and waza-ari columns. The scoring labels leave the technique and cause of the finish unspecified. Upcoming IJF tournament dates link to the official event pages. Individual matchups depend on confirmed draws.
+
+Run `node scripts/import-paris-wrestling.js --judo` to validate the data. The **Import judo catalog** workflow publishes the snapshot. Judo records have their own identifier namespace.
