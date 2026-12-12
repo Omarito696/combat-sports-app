@@ -30,7 +30,7 @@ test('sample wrestling feed reaches the ticker and handles clocks, outages, and 
     server: { middlewareMode: true, hmr: false, ws: false, watch: null },
   });
   t.after(() => vite.close());
-  const { WrestlingLivePanel, fetchWrestlingLive } = await vite.ssrLoadModule('/src/components/shared/WrestlingLiveTicker.jsx');
+  const { WrestlingLivePanel, WrestlingPostBoutTicker, fetchWrestlingLive } = await vite.ssrLoadModule('/src/components/shared/WrestlingLiveTicker.jsx');
   const read = fight => fetchWrestlingLive(fight, undefined,
     (path, options) => fetch(`http://127.0.0.1:${server.address().port}${path}`, options));
   const panel = state => renderToStaticMarkup(createElement(WrestlingLivePanel, { state, names: ['Red', 'Blue'] }));
@@ -60,4 +60,17 @@ test('sample wrestling feed reaches the ticker and handles clocks, outages, and 
   const final = panel(await read(id));
   assert.match(final, /Official result · Blue wins/);
   assert.doesNotMatch(final, /Time remaining/);
+  bout.phase = 'wrestling';
+  bout.updatedAt = new Date(observed - 1000).toISOString();
+  await refresh();
+  assert.match(panel(await read(id)), /Official result · Blue wins/);
+
+  const recorded = renderToStaticMarkup(createElement(WrestlingPostBoutTicker, {
+    names: ['Red', 'Blue'], details: { scorecard_actions: [[1, 'Stalling warning', 'Period 2']],
+      reported_actions: [[0, 'Takedown', 'Period 1']], source: 'https://example.org/results' },
+  }));
+  assert.match(recorded, /Period 2 · Blue · Stalling warning/);
+  assert.match(recorded, /Red · Takedown · Period 1/);
+  assert.match(recorded, /https:\/\/example.org\/results/);
+
 });

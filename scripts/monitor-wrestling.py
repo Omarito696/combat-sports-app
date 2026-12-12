@@ -210,11 +210,12 @@ def main():
     parser.add_argument('--as-of', type=date.fromisoformat, default=date.today())
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--delta', type=Path, required=True)
+    parser.add_argument('--raf-results-only', action='store_true')
     args = parser.parse_args()
     events = json.loads(raf.CATALOG.read_text())
     report = {'as_of': str(args.as_of), 'sources': [], 'raf': [], 'media': []}
     delta = []
-    for name, (url, scope) in SOURCES.items():
+    for name, (url, scope) in ({} if args.raf_results_only else SOURCES).items():
         try:
             found = links(fetch(url), url, scope)
             report['sources'].append({'name': name, 'url': url, 'links': found})
@@ -232,6 +233,19 @@ def main():
     cards = [e for e in events if e['organization'] == 'RAF' and e.get('status') == 'upcoming'
              and args.as_of - timedelta(days=7) <= date.fromisoformat(e['date'])
              <= args.as_of + timedelta(days=90)]
+    if not args.raf_results_only:
+        collect_announcement_leads(report, cards, events)
+    for event in cards:
+        if args.raf_results_only and date.fromisoformat(event['date']) > args.as_of:
+            continue
+        collect_raf_card(report, delta, event, args.as_of)
+    args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + '\n')
+    args.delta.write_text(json.dumps(delta, ensure_ascii=False) + '\n')
+    print(f"Checked {len(report['sources'])} indexes and {len(report['raf'])} RAF cards. "
+          f"{sum(len(e['bouts']) for e in delta)} corroborated result(s).")
+
+
+def collect_announcement_leads(report, cards, events):
     try:
         report['media'] = raf.channel_leads(cards)
     except (OSError, ValueError, ParseError) as error:
@@ -240,36 +254,34 @@ def main():
         report['wikimedia_event_leads'] = raf.discover_cards([e for e in events if e['organization'] == 'RAF'])
     except (OSError, ValueError, KeyError) as error:
         report['wikimedia_event_error'] = str(error)
-    for event in cards:
-        card = {'name': event['name'], 'official': event.get('officialSource')}
-        report['raf'].append(card)
-        try:
-            if not event.get('officialSource'):
-                raise ValueError('No official card URL in the catalog')
-            official = raf_official(fetch(event['officialSource']))
-            if not official:
-                raise ValueError('Official card did not expose recognizable matchup rows')
-            baseline = {raf.pair_key((a['name'], b['name'])): [a['name'], b['name']]
-                        for _, a, b, *_ in event['bouts']}
-            card['possible_additions'] = [value['athletes'] for key, value in official.items()
-                                          if key not in baseline and value]
-            card['missing_from_official_card'] = [names for key, names in baseline.items() if key not in official]
-            if date.fromisoformat(event['date']) > args.as_of:
-                continue
-            page = raf.request(action='parse', format='json', formatversion=2,
-                               page=event['title'], prop='text|revid', redirects=1)['parse']
-            revision = f"https://en.wikipedia.org/w/index.php?oldid={int(page['revid'])}"
-            card['revision'] = revision
-            updates, card['results_for_review'] = matching_rows(
-                event, wikimedia_results(BeautifulSoup(page['text'], 'html.parser')), official)
-            if updates:
-                delta.append({**event, 'source': revision, 'bouts': updates})
-        except (OSError, ValueError, KeyError) as error:
-            card['error'] = str(error)
-    args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + '\n')
-    args.delta.write_text(json.dumps(delta, ensure_ascii=False) + '\n')
-    print(f"Checked {len(report['sources'])} indexes and {len(cards)} RAF cards. "
-          f"{sum(len(e['bouts']) for e in delta)} corroborated result(s).")
+
+
+def collect_raf_card(report, delta, event, as_of):
+    card = {'name': event['name'], 'official': event.get('officialSource')}
+    report['raf'].append(card)
+    try:
+        if not event.get('officialSource'):
+            raise ValueError('No official card URL in the catalog')
+        official = raf_official(fetch(event['officialSource']))
+        if not official:
+            raise ValueError('Official card did not expose recognizable matchup rows')
+        baseline = {raf.pair_key((a['name'], b['name'])): [a['name'], b['name']]
+                    for _, a, b, *_ in event['bouts']}
+        card['possible_additions'] = [value['athletes'] for key, value in official.items()
+                                      if key not in baseline and value]
+        card['missing_from_official_card'] = [names for key, names in baseline.items() if key not in official]
+        if date.fromisoformat(event['date']) > as_of:
+            return
+        page = raf.request(action='parse', format='json', formatversion=2,
+                           page=event['title'], prop='text|revid', redirects=1)['parse']
+        revision = f"https://en.wikipedia.org/w/index.php?oldid={int(page['revid'])}"
+        card['revision'] = revision
+        updates, card['results_for_review'] = matching_rows(
+            event, wikimedia_results(BeautifulSoup(page['text'], 'html.parser')), official)
+        if updates:
+            delta.append({**event, 'source': revision, 'bouts': updates})
+    except (OSError, ValueError, KeyError) as error:
+        card['error'] = str(error)
 
 
 if __name__ == '__main__':

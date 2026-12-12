@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '27 */3 * * *'
+    - cron: '13,43 * * * 5,6,0,1'
 
 permissions:
   contents: read
@@ -23,7 +24,16 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r scripts/wrestling-monitor-requirements.txt
       - name: Find cards, changes and results
-        run: python scripts/monitor-wrestling.py --output wrestling-source-report.json --delta raf-result-delta.json
+        id: scan
+        env:
+          RUN_SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          flags=()
+          if [[ "$RUN_SCHEDULE" == '13,43 * * * 5,6,0,1' ]]; then
+            flags+=(--raf-results-only)
+          fi
+          python scripts/monitor-wrestling.py --output wrestling-source-report.json --delta raf-result-delta.json "${flags[@]}"
+          python -c 'import json; print("has_results=" + str(bool(json.load(open("raf-result-delta.json")))).lower())' >> "$GITHUB_OUTPUT"
       - name: Upload evidence and verified result candidates
         if: always()
         uses: actions/upload-artifact@v4
@@ -34,12 +44,14 @@ jobs:
             raf-result-delta.json
           retention-days: 7
       - uses: actions/setup-node@v4
+        if: steps.scan.outputs.has_results == 'true'
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+        if: steps.scan.outputs.has_results == 'true'
       - name: Publish corroborated results for existing RAF bouts
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.scan.outputs.has_results == 'true'
         env:
           FIGHT_CATALOG_SERVER_KEY: ${{ secrets.FIGHT_CATALOG_SERVER_KEY }}
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
