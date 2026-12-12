@@ -192,6 +192,16 @@ export default function FighterProfile() {
   const titleFightWins = fights.filter(fight => fight.is_title_fight && fight.status === 'completed'
     && (fight.winner_id ? fight.winner_id === profile?.id : fight.winner_name === decodedName));
 
+  const judoBouts = profile?.discipline === 'Judo' ? fights.filter(fight =>
+    fight.discipline === 'Judo' && fight.status === 'completed' && fight.winner_id
+    && [fight.fighter_a_id, fight.fighter_b_id].includes(profile.id)) : [];
+  const contestedJudoBouts = judoBouts.filter(fight => fight.method?.toLowerCase() !== 'walkover');
+  const judoWins = contestedJudoBouts.filter(fight => fight.winner_id === profile.id).length;
+  const judoMedals = judoBouts.flatMap(fight => {
+    if (fight.card_section === 'Gold medal match') return [fight.winner_id === profile.id ? 'Gold' : 'Silver'];
+    return fight.card_section === 'Bronze medal match' && fight.winner_id === profile.id ? ['Bronze'] : [];
+  });
+
   const TABS = [
     { id: 'overview', label: 'Overview' },
     { id: 'fights', label: `${olympicWrestler ? 'Matches' : 'Fights'} (${fights.length})` },
@@ -259,6 +269,13 @@ export default function FighterProfile() {
               )}
             </div>
           ) : !olympicWrestler && <p className="mt-3 text-xs text-muted-foreground">Career record unavailable</p>}
+          {judoBouts.length > 0 && <div className="mt-3 space-y-1 text-xs text-muted-foreground">
+            <p>Recorded judo bouts · {judoWins} wins · {contestedJudoBouts.length - judoWins} losses</p>
+            {judoMedals.length > 0 && <p>Individual Olympic medals · {judoMedals.join(' · ')}</p>}
+          </div>}
+          {profile.discipline === 'Judo' && profile.wikidata_id && <a
+            href={`https://www.wikidata.org/wiki/${encodeURIComponent(profile.wikidata_id)}`}
+            target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs text-primary underline">Profile data source</a>}
           {/* Data source badges */}
           <div className="flex items-center gap-1.5 mt-3 flex-wrap">
             <span className="text-[10px] text-muted-foreground">Sources:</span>

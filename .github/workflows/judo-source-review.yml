@@ -1,0 +1,26 @@
+name: Review judo draws and results
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 7,19 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: judo-source-review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/monitor-judo.py > judo-source-review.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: judo-source-review
+          path: judo-source-review.json
+          retention-days: 7
