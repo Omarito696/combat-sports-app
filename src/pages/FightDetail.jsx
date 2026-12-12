@@ -354,18 +354,18 @@ export default function FightDetail() {
         </section>
       )}
       {isCompleted && Boolean(fight.statistics?.judo?.actions?.length) && (
-        <section className="rounded-xl border border-border/60 p-4" aria-label="Judo scoring timeline">
-          <h2 className="text-sm font-semibold">Scoring timeline</h2>
+        <section className="rounded-xl border border-border/60 p-4" aria-label="Judo bout timeline">
+          <h2 className="text-sm font-semibold">Recorded bout actions</h2>
           <ol className="mt-2 space-y-2 text-sm">
-            {fight.statistics.judo.actions.map(({ elapsed, side, call, technique }, index) => (
+            {fight.statistics.judo.actions.map(({ elapsed, side, call, technique, holdDuration }, index) => (
               <li key={index} className="flex gap-3">
-                <span className="tabular-nums text-muted-foreground">{elapsed}</span>
-                <span>{side === 0 ? fight.fighter_a_name : fight.fighter_b_name} · {call}{technique && ` · ${technique}`}</span>
+                {elapsed && <span className="tabular-nums text-muted-foreground">{elapsed}</span>}
+                <span>{side === 0 ? fight.fighter_a_name : fight.fighter_b_name} · {call}{technique && ` · ${technique}`}{holdDuration != null && ` · ${holdDuration}s hold`}</span>
               </li>
             ))}
           </ol>
           <a href={fight.statistics.judo.contest_report} target="_blank" rel="noreferrer"
-            className="mt-2 inline-block text-xs text-primary underline">Official contest report</a>
+            className="mt-2 inline-block text-xs text-primary underline">Bout action source</a>
         </section>
       )}
       {isCompleted && <BoutStatistics statistics={fight.statistics} names={[fight.fighter_a_name, fight.fighter_b_name]} />}

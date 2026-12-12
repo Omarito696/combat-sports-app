@@ -55,13 +55,19 @@ test('sample wrestling feed reaches the ticker and handles clocks, outages, and 
   bout.actions = [
     { side: 'a', kind: 'throw_attempt', label: 'Uchi-mata', clockRemaining: 48, points: 7 },
     { side: 'b', kind: 'submission_attempt', label: 'Juji-gatame', clockRemaining: 44 },
+    { side: 'a', kind: 'osaekomi_attempt', label: 'Kesa-gatame', clockRemaining: 40, points: 8 },
+    { side: 'a', kind: 'osaekomi_start', clockRemaining: 35 },
+    { side: 'a', kind: 'toketa', clockRemaining: 32, holdDuration: 3, points: 9 },
   ];
   await refresh();
   const attempts = await read(id);
   assert.equal(attempts.actions[0].points, null);
   assert.match(panel(attempts), /Red · Throw attempt · Uchi-mata/);
   assert.match(panel(attempts), /Blue · Submission attempt · Juji-gatame/);
-  assert.doesNotMatch(panel(attempts), /\+7/);
+  assert.match(panel(attempts), /Red · Osae-komi attempt · Kesa-gatame/);
+  assert.match(panel(attempts), /Red · Osae-komi called/);
+  assert.match(panel(attempts), /Red · Toketa \(hold ended\) · 3s hold/);
+  assert.doesNotMatch(panel(attempts), /\+[789]/);
   bout.actions = scored;
   delete bout.judoScore;
   delete bout.goldenScore;
