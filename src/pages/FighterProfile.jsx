@@ -1,3 +1,4 @@
+import judoPortraits from '@/data/judoPortraits.json';
 import { useState, useEffect } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -198,6 +199,7 @@ export default function FighterProfile() {
   const contestedJudoBouts = judoBouts.filter(fight => fight.method?.toLowerCase() !== 'walkover');
   const judoWins = contestedJudoBouts.filter(fight => fight.winner_id === profile.id).length;
   const judoMedals = judoBouts.flatMap(fight => {
+    if (fight.statistics?.judo?.competition === 'IJF') return [];
     if (fight.card_section === 'Gold medal match') return [fight.winner_id === profile.id ? 'Gold' : 'Silver'];
     return fight.card_section === 'Bronze medal match' && fight.winner_id === profile.id ? ['Bronze'] : [];
   });
@@ -223,6 +225,7 @@ export default function FighterProfile() {
     </div>
   );
 
+  const portrait = profile.discipline === 'Judo' ? judoPortraits[profile.wikidata_id] : null;
   return (
     <div className="space-y-6 pb-24 md:pb-8 max-w-2xl mx-auto">
       <Link to="/fighters" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
@@ -231,7 +234,13 @@ export default function FighterProfile() {
 
       {/* Profile Header */}
       <div className="rounded-2xl border border-border/60 bg-card/50 p-6 flex items-start gap-5">
-        <FighterHeroImage fighter={profile} />
+        {portrait ? <figure className="w-28 shrink-0">
+          <img src={portrait.url} alt={profile.name} className="w-28 rounded-lg" loading="lazy" />
+          <figcaption className="mt-1 text-[10px] text-muted-foreground">
+            <a href={portrait.source} target="_blank" rel="noreferrer" className="underline">{portrait.credit} / Commons</a>
+            {' · '}<a href={portrait.licenseUrl} target="_blank" rel="noreferrer" className="underline">{portrait.license}</a>
+          </figcaption>
+        </figure> : <FighterHeroImage fighter={profile} />}
         <div className="flex-1 min-w-0">
           <h1 className="font-heading text-2xl md:text-3xl font-bold uppercase tracking-wide">{profile.name}</h1>
           {profile.nickname && <p className="text-sm text-muted-foreground italic mt-0.5">"{profile.nickname}"</p>}

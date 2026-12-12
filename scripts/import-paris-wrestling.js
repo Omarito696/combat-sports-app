@@ -98,6 +98,7 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
         result_source_url: winner ? resultSource : null, result_source_type: winner ? resultSourceType : null,
         result_confidence: winner ? 'medium' : 'low',
         card_source_url: cardSource, card_source_type: cardSourceType,
+        ...(judo && { statistics: { judo: { competition: organization, ...scoreDetails } } }),
         ...(!judo && { statistics: { wrestling: { score_format: Array.isArray(leftScore) ? 'periods' : 'total',
           team_a: left.code, team_b: right.code,
           ...(scoreDetails && { score_details: scoreDetails }),

@@ -36,8 +36,15 @@ test('sample wrestling feed reaches the ticker and handles clocks, outages, and 
   const read = fight => fetchWrestlingLive(fight, undefined,
     (path, options) => fetch(`http://127.0.0.1:${server.address().port}${path}`, options));
   const panel = state => renderToStaticMarkup(createElement(WrestlingLivePanel, { state, names: ['Red', 'Blue'] }));
+  bout.judoScore = { a: { ippon: 0, wazaAri: 1, yuko: 0, shido: 0 }, b: { shido: 2 } };
+  bout.goldenScore = true;
+  await refresh();
   const live = await read(id);
   assert.match(panel(live), /0:46/);
+  assert.equal(live.judoScore.a.wazaAri, 1);
+  assert.equal(live.judoScore.b.shido, 2);
+  assert.equal(live.judoScore.b.ippon, null);
+  assert.equal(live.goldenScore, true);
   assert.match(panel(live), /Red · Takedown · \+2/);
   assert.doesNotMatch(JSON.stringify(live), /private test value/);
   assert.equal(await read('wrong-bout'), null);
