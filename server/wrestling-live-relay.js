@@ -58,6 +58,11 @@ export function createWrestlingLiveRelay({ load, now = Date.now, pollMs = 2000 }
     const final = bout.phase === 'finished';
     const points = active || final ? { a: nonnegative(bout.points?.a), b: nonnegative(bout.points?.b) } : null;
     const cautions = active || final ? { a: nonnegative(bout.cautions?.a), b: nonnegative(bout.cautions?.b) } : null;
+    const judoScore = (active || final) && bout.judoScore ? Object.fromEntries(
+      ['a', 'b'].map(corner => [corner, Object.fromEntries(
+        ['ippon', 'wazaAri', 'yuko', 'shido'].map(field => [field, nonnegative(bout.judoScore[corner]?.[field])]),
+      )]),
+    ) : null;
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify({
       connected: active,
@@ -66,6 +71,7 @@ export function createWrestlingLiveRelay({ load, now = Date.now, pollMs = 2000 }
       clockRemaining: active && !final && seconds != null ? Math.max(0, seconds - offset) : null,
       points,
       cautions,
+      ...(judoScore && { judoScore, goldenScore: bout.goldenScore === true }),
       actions: (active || final) && Array.isArray(bout.actions) ? bout.actions.slice(-20).map(action => ({
         period: nonnegative(action?.period), side: side(action?.side), label: label(action?.label),
         clockRemaining: nonnegative(action?.clockRemaining), points: nonnegative(action?.points),

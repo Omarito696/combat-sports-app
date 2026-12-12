@@ -337,6 +337,18 @@ export default function FightDetail() {
         </div>
       )}
 
+      {isCompleted && fight.statistics?.judo?.penalties?.some(Boolean) && (
+        <section className="rounded-xl border border-border/60 p-4" aria-label="Judo penalties">
+          <h2 className="text-sm font-semibold">Recorded penalties</h2>
+          <ul className="mt-2 space-y-1 text-sm">
+            {[fight.fighter_a_name, fight.fighter_b_name].map((name, i) => (
+              <li key={name}>{name} · {fight.statistics.judo.penalties[i] ?? '—'}</li>
+            ))}
+          </ul>
+          <a href={fight.statistics.judo.source} target="_blank" rel="noreferrer"
+            className="mt-2 inline-block text-xs text-primary underline">Scoring source</a>
+        </section>
+      )}
       {isCompleted && <BoutStatistics statistics={fight.statistics} names={[fight.fighter_a_name, fight.fighter_b_name]} />}
       {isResultsFeed && <a className="text-xs text-muted-foreground hover:underline"
         href={fight.card_source_url} target="_blank" rel="noreferrer">Card and result source · UFCalendar</a>}
