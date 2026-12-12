@@ -18,6 +18,8 @@ spec.loader.exec_module(raf)
 
 SOURCES = {
     'Iowa': ('https://hawkeyesports.com/sports/wrestling/schedule', 'team'),
+    'Northern Iowa': ('https://unipanthers.com/sports/wrestling/schedule', 'team'),
+    'USA Wrestling Pan-Am event hub': ('https://www.themat.com/2026-senior-pan-american-championships', 'linkhub'),
     'Iowa wrestling news': ('https://hawkeyesports.com/sports/wrestling/news', 'team'),
     'Penn State': ('https://gopsusports.com/sports/wrestling/schedule', 'team'),
     'Iowa State': ('https://cyclones.com/sports/wrestling/schedule', 'team'),
@@ -51,7 +53,7 @@ LABELS = {
 LEADS = {
     'lineup_or_notes': r'\b(probable|lineup|match notes|notebook|game notes|preview|notes)\b',
     'possible_replacement': r'\b(replac\w*|withdraw\w*|scratch\w*|ruled out|steps in)\b',
-    'result_or_scorebook': r'\b(recap|results?|box score|match book|matchbook|play.by.play|scorecard|takedowns?|riding time|penalt(?:y|ies)|cautions?|scoring summary)\b',
+    'result_or_scorebook': r'\b(recap|results?|box score|match book|matchbook|play.by.play|scorecard|final book|results book|takedowns?|riding time|penalt(?:y|ies)|cautions?|scoring summary)\b',
     'media': r'\b(press conference|interview|transcript|weigh.in|podcast)\b',
     'draw_or_event': r'\b(draw|brackets?|championships?|trials|open|invitational|matchups?)\b',
 }
@@ -65,6 +67,51 @@ def fetch(url):
         return BeautifulSoup(body, 'html.parser')
 
 
+def uww_calendar_links(page):
+    # The event cards are client-rendered, but their public Schema.org listing
+    # is embedded in the page's server-rendered response.
+    metadata = list(page.select('script[type="application/ld+json"]'))
+    for script in page.find_all('script'):
+        text = script.get_text()
+        prefix = 'self.__next_f.push('
+        if not text.startswith(prefix) or 'SportsEvent' not in text:
+            continue
+        try:
+            frame, _ = json.JSONDecoder().raw_decode(text[len(prefix):])
+        except ValueError:
+            continue
+        if isinstance(frame, list) and len(frame) > 1 and isinstance(frame[1], str):
+            metadata.extend(BeautifulSoup(frame[1], 'html.parser').select('script[type="application/ld+json"]'))
+    events = {}
+    for script in metadata:
+        try:
+            data = json.loads(script.get_text())
+        except ValueError:
+            continue
+        if not isinstance(data, dict):
+            continue
+        for listing in data.get('@graph', [data]):
+            if not isinstance(listing, dict) or listing.get('@type') != 'ItemList':
+                continue
+            for row in listing.get('itemListElement', []):
+                event = row.get('item', {}) if isinstance(row, dict) else {}
+                if not isinstance(event, dict) or event.get('@type') != 'SportsEvent':
+                    continue
+                url = event.get('url', '')
+                title = event.get('name')
+                start = event.get('startDate', '')
+                if not all(isinstance(value, str) for value in (url, title, start)) or not re.fullmatch(
+                        r'https://uww\.org/events/[a-z0-9-]+', url):
+                    continue
+                try:
+                    day = date.fromisoformat(start[:10])
+                except ValueError:
+                    continue
+                events[url] = {'url': url, 'title': title, 'date': day.isoformat(),
+                               'signals': ['organizer_calendar'], 'status': 'review'}
+    return sorted(events.values(), key=lambda event: (event['date'], event['url']))
+
+
 def links(page, base, scope):
     origin = urlsplit(base).hostname
     output = {}
@@ -72,13 +119,13 @@ def links(page, base, scope):
         URL = urljoin(base, link['href']).split('#')[0]
         target = urlsplit(URL)
         if target.scheme != 'https' or (target.hostname != origin and
-                scope != 'team' and not (scope == 'linkhub' and target.hostname in LINKHUB_HOSTS)):
+                scope != 'team' and not (scope in ('linkhub', 'continental_event') and target.hostname in LINKHUB_HOSTS | {'cdn.uww.org'})):
             continue
         if scope == 'independent' and not target.path.startswith(('/articles/', '/articles.html/')):
             continue
         if scope == 'continental_event' and URL == base:
             continue
-        title = ' '.join(link.stripped_strings)[:180]
+        title = (' '.join(link.stripped_strings) or link.get('aria-label', ''))[:180]
         types = [kind for kind, pattern in LEADS.items() if re.search(pattern, title, re.I)]
         if scope == 'raf' and re.fullmatch(r'/events/raf[0-9]+', target.path):
             types.append('official_card')
@@ -211,14 +258,23 @@ IOWA_ROW = re.compile(
 IOWA_ROW_START = re.compile(r'(?<!\S)(?:1[2-9]\d|285)\s*[–—-]\s+')
 
 
+UNI_ROW = re.compile(
+    r'^(1[2-9]\d|285|HWT)\s*\|\s*(?:#[\d/NR]+ )?(.+?) \(([A-Z]{1,8})\) '
+    r'(dec\.|maj(?:or)?\.? dec\.|tech\.? falls?|fall) (?:over )?(?:#[\d/NR]+ )?(.+?) \(([A-Z]{1,8})\)'
+    r'\s*,?\s*(.+)$', re.I,
+)
+
 def ncaa_results(page, host=None):
     output = []
-    for line in page.select('p'):
+    for line in page.select('li' if host == 'unipanthers.com' else 'p'):
         if host == 'hawkeyesports.com':
             article_line = line.get_text(' ', strip=True)
             offsets = [m.start() for m in IOWA_ROW_START.finditer(article_line)] + [len(article_line)]
             texts = [article_line[a:b].strip() for a, b in zip(offsets, offsets[1:])]
             pattern = IOWA_ROW
+        elif host == 'unipanthers.com':
+            texts = [line.get_text(' ', strip=True)]
+            pattern = UNI_ROW
         else:
             texts = line.stripped_strings
             pattern = NCAA_ROW
@@ -229,7 +285,7 @@ def ncaa_results(page, host=None):
             weight, winner, team, method, opponent, other_team, raw_stats = match.groups()
             score = re.search(r'\b(\d+)\s*[–-]\s*(\d+)\b', raw_stats)
             clock = re.search(r'\b\d{1,2}:[0-5]\d\b', raw_stats)
-            output.append({'weight_lb': int(weight), 'winner': winner, 'winner_team': team,
+            output.append({'weight_lb': 285 if weight.upper() == 'HWT' else int(weight), 'winner': winner, 'winner_team': team,
                            'opponent': opponent, 'opponent_team': other_team, 'method': method,
                            'score': list(map(int, score.groups())) if score else None,
                            'recorded_time': clock[0] if clock else None})
@@ -256,6 +312,44 @@ def iowa_probable_lineups(page):
     return lineups
 
 
+def ncaa_disagreements(sources, events):
+    historical = {}
+    for event in events:
+        if event['organization'] != 'NCAA':
+            continue
+        for row in event['bouts']:
+            if len(row) > 7 and row[5] in (0, 1):
+                historical.setdefault((event['date'], row[7]), []).append(row)
+    conflicts = []
+    for source in sources:
+        for lead in source.get('links', []):
+            match = re.match(r'/news/(\d{4})/(\d{1,2})/(\d{1,2})/', urlsplit(lead['url']).path)
+            if not match:
+                continue
+            try:
+                day = date(*map(int, match.groups())).isoformat()
+            except ValueError:
+                continue
+            for row in lead.get('bout_results_for_review', []):
+                weight = f"{row['weight_lb']} lb"
+                pair = set(raf.pair_key((row['winner'], row['opponent'])))
+                candidates = [bout for bout in historical.get((day, weight), [])
+                              if set(raf.pair_key((bout[1]['name'], bout[2]['name']))) & pair]
+                if len(candidates) != 1:
+                    continue
+                bout = candidates[0]
+                winner, loser = (bout[1], bout[2]) if bout[5] == 0 else (bout[2], bout[1])
+                scores = [bout[3 + bout[5]], bout[4 - bout[5]]]
+                different_pair_or_winner = (raf.pair_key([winner['name']]) != raf.pair_key([row['winner']]) or
+                                            raf.pair_key([loser['name']]) != raf.pair_key([row['opponent']]))
+                if different_pair_or_winner or (row['score'] and all(isinstance(n, int) for n in scores)
+                                                and row['score'] != scores):
+                    conflicts.append({'date': day, 'weight': weight, 'source': lead['url'], 'status': 'review',
+                                      'catalog': {'winner': winner['name'], 'opponent': loser['name'], 'score': scores},
+                                      'reported': row})
+    return conflicts
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--as-of', type=date.fromisoformat, default=date.today())
@@ -275,9 +369,18 @@ def main():
                     args.as_of - timedelta(days=7) <= date.fromisoformat(event['date'])
                     <= args.as_of + timedelta(days=21)):
                 sources.setdefault(event['name'], (url, 'continental_event'))
-    for name, (url, scope) in sources.items():
+    queue = list(sources.items())
+    for name, (url, scope) in queue:
         try:
-            found = links(fetch(url), url, scope)
+            page = fetch(url)
+            found = links(page, url, scope)
+            if scope == 'continental':
+                found = uww_calendar_links(page) or found
+                near = [lead for lead in found if lead.get('date') and
+                        args.as_of - timedelta(days=7) <= date.fromisoformat(lead['date'])
+                        <= args.as_of + timedelta(days=21)]
+                for lead in [lead for lead in near if lead['url'] not in {value[0] for value in sources.values()}][:8]:
+                    queue.append((f"{lead['title']} ({lead['date']})", (lead['url'], 'continental_event')))
             origin = 'independent' if scope == 'independent' else 'official'
             report['sources'].append({'name': name, 'url': url, 'source_kind': origin,
                                       'status': 'review' if found else 'no_links_found', 'links': found})
@@ -285,7 +388,7 @@ def main():
                 recaps = [lead for lead in found if 'result_or_scorebook' in lead['signals']
                           and urlsplit(lead['url']).hostname == urlsplit(url).hostname
                           and urlsplit(lead['url']).path.startswith('/news/')]
-                for lead in recaps[:3]:
+                for lead in (recaps[-3:] if name == 'Northern Iowa' else recaps[:3]):
                     try:
                         lead['bout_results_for_review'] = ncaa_results(fetch(lead['url']), urlsplit(url).hostname)
                     except (OSError, ValueError) as error:
@@ -306,6 +409,7 @@ def main():
              <= args.as_of + timedelta(days=90)]
     if not args.raf_results_only:
         collect_announcement_leads(report, cards, events)
+        report['ncaa_disagreements'] = ncaa_disagreements(report['sources'], events)
     for event in cards:
         if args.raf_results_only and date.fromisoformat(event['date']) > args.as_of:
             continue
