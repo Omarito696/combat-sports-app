@@ -1,7 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 
 const judoFields = [['Ippon', 'ippon'], ['Waza-ari', 'wazaAri'], ['Yuko', 'yuko'], ['Shido', 'shido']];
-const attempts = { throw_attempt: 'Throw attempt', submission_attempt: 'Submission attempt' };
+const actionLabels = {
+  throw_attempt: 'Throw attempt',
+  submission_attempt: 'Submission attempt',
+  osaekomi_attempt: 'Osae-komi attempt',
+  osaekomi_start: 'Osae-komi called',
+  toketa: 'Toketa (hold ended)',
+};
 
 const clock = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
@@ -44,7 +50,8 @@ export function WrestlingLivePanel({ state, names }) {
     {actions.length > 0 && <ol aria-label={judoScore ? 'Recorded actions' : 'Scoring actions'} className="space-y-1 text-sm">
       {actions.map((action, index) => <li key={index}>
         {[action.period != null ? `P${action.period}` : null,
-          action.clockRemaining != null ? clock(action.clockRemaining) : null, name(action.side), attempts[action.kind], action.label,
+          action.clockRemaining != null ? clock(action.clockRemaining) : null, name(action.side), actionLabels[action.kind], action.label,
+          action.holdDuration != null ? `${action.holdDuration}s hold` : null,
           action.points != null ? `+${action.points}` : null].filter(Boolean).join(' · ')}
       </li>)}
     </ol>}
