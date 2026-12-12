@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { createWrestlingReplay } from '../server/wrestling-live-replay.js';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import test from 'node:test';
@@ -73,4 +75,27 @@ test('sample wrestling feed reaches the ticker and handles clocks, outages, and 
   assert.match(recorded, /Red · Takedown · Period 1/);
   assert.match(recorded, /https:\/\/example.org\/results/);
 
+});
+
+test('replay advances through scheduled observations, an outage and final scoring', async t => {
+  let now = Date.UTC(2026, 0, 1);
+  const start = now;
+  const frames = JSON.parse(readFileSync(new URL('./fixtures/wrestling-live-replay.json', import.meta.url)));
+  const { server, refresh } = createWrestlingLiveRelay({
+    load: createWrestlingReplay(frames, () => now), now: () => now, pollMs: 60_000,
+  });
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const id = frames[0].bouts[0].id;
+  const read = async atMs => {
+    now = start + atMs;
+    await refresh();
+    return fetch(`http://127.0.0.1:${server.address().port}/api/wrestling-live?fight=${id}`).then(res => res.json());
+  };
+  assert.equal((await read(0)).phase, 'waiting');
+  assert.equal((await read(6000)).clockRemaining, 148);
+  assert.equal((await read(8000)).clockRemaining, null);
+  assert.equal((await read(12000)).actions[1].label, 'Penalty point');
+  assert.equal((await read(16000)).result.official, true);
 });

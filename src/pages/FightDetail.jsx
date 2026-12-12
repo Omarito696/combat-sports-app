@@ -313,8 +313,6 @@ export default function FightDetail() {
           </div>
         )}
       </div>
-      {wrestlingMatch && isCompleted && <OlympicMatchStats fight={fight} division={olympicDivision(event)}
-        earlierMatches={olympicMeetings.filter(match => match.id !== fight.id)} />}
 
       {/* Fighter Stats Comparison */}
       {(fighterA || fighterB) && (
@@ -364,11 +362,13 @@ export default function FightDetail() {
           names={[fight.fighter_a_name, fight.fighter_b_name]} />}
         {showWrestlingLive && <WrestlingLiveTicker fight={fight.id}
           names={[fight.fighter_a_name, fight.fighter_b_name]} />}
+        {wrestlingMatch && isCompleted && <OlympicMatchStats fight={fight} division={olympicDivision(event)}
+          earlierMatches={olympicMeetings.filter(match => match.id !== fight.id)} />}
         {hasRecordedActions && <WrestlingPostBoutTicker details={postBoutDetails}
           names={[fight.fighter_a_name, fight.fighter_b_name]} />}
         {fightEvents.length > 0 ? (
           <CommentaryTicker events={[...fightEvents].reverse()} />
-        ) : !hasRecordedActions && !showLiveTicker && !showWrestlingLive && (
+        ) : !(wrestlingMatch && isCompleted) && !showLiveTicker && !showWrestlingLive && (
           <div className="flex flex-col items-center justify-center py-10 gap-2 rounded-xl border border-border/40 bg-card/30">
             <Radio className="w-8 h-8 text-muted-foreground/20" />
             <p className="text-sm text-muted-foreground">{isResultsFeed
