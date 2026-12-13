@@ -222,7 +222,7 @@ export default function FighterProfile() {
   const judoCategories = new Set(judoCareer.flatMap(({ fight, event }) => [fight.weight_class, event?.name])
     .map(value => value?.match(/\b(Women|Men)'s\s/i)?.[1]?.toLowerCase()).filter(Boolean));
   const judoGender = judoCategories.size === 1 ? (judoCategories.has('women') ? 'Women' : 'Men') : null;
-  const contestedJudoBouts = judoBouts.filter(fight => fight.method?.toLowerCase() !== 'walkover');
+  const contestedJudoBouts = judoBouts.filter(fight => !/walkover|fusen.gachi/i.test(fight.method ?? ''));
   const judoWins = contestedJudoBouts.filter(fight => fight.winner_id === profile.id).length;
   const judoMedals = judoBouts.flatMap(fight => {
     if (fight.statistics?.judo?.competition === 'IJF') return [];
@@ -414,6 +414,10 @@ export default function FighterProfile() {
                   <dd>{weighIn ? <>{weighIn.kg} kg · <a className="text-primary underline"
                     href={weighIn.source} target="_blank" rel="noreferrer">{weighIn.event} {weighIn.type}</a>
                     {' · '}{weighIn.date}</> : 'Unavailable'}</dd>
+                  {weighIn && judoCareer[0]?.event?.date &&
+                    Date.parse(judoCareer[0].event.date) - Date.parse(weighIn.date) > 2 * 86400000 && (
+                    <dd className="text-xs text-muted-foreground">Recorded before the latest bout in this catalog.</dd>
+                  )}
                 </div>
               </dl>
             </section>
@@ -427,7 +431,7 @@ export default function FighterProfile() {
                   {judoCareer.map(({ fight, event, opponent, medal }) => (
                     <li key={fight.id} className="py-2 text-sm">
                       <Link className="font-medium text-primary hover:underline" to={`/fights/${fight.id}`}>
-                        {fight.winner_id === profile.id ? 'Won' : 'Lost'} vs. {opponent}
+                        {/walkover|fusen.gachi/i.test(fight.method ?? '') ? 'Walkover' : fight.winner_id === profile.id ? 'Won' : 'Lost'} vs. {opponent}
                       </Link>
                       <p className="text-xs text-muted-foreground">
                         {[event?.date?.slice(0, 10), event?.name, medal ?? fight.card_section, fight.weight_class, fight.method]
