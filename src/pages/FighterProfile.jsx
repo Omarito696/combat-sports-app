@@ -169,10 +169,16 @@ export default function FighterProfile() {
     },
   });
   const judoka = profile?.discipline === 'Judo';
-  const { data: judoWeighIns } = useQuery({
-    queryKey: ['judo-weigh-ins'],
+  const { data: judoMeasurements } = useQuery({
+    queryKey: ['judo-measurements'],
     enabled: judoka && Boolean(profile?.wikipedia_url),
-    queryFn: () => import('../data/judoWeighIns.json').then(module => module.default),
+    queryFn: async () => {
+      const [weights, heights] = await Promise.all([
+        import('../data/judoWeighIns.json'),
+        import('../data/judoRecordedHeights.json'),
+      ]);
+      return { weights: weights.default, heights: heights.default };
+    },
   });
   const olympicWrestler = profile?.discipline === 'Wrestling' && profile.organization === 'Olympics';
   const archiveWrestler = profile?.discipline === 'Wrestling' && ['Olympics', 'UWW', 'NCAA', 'RAF'].includes(profile.organization);
@@ -248,12 +254,14 @@ export default function FighterProfile() {
   const ijfId = profile.discipline === 'Judo' ? judoRecordLinks[profile.wikidata_id] : null;
   const portrait = profile.discipline === 'Judo' ? judoPortraits[profile.wikidata_id] : null;
   let weighIn;
+  let recordedHeight;
   if (judoka && profile.wikipedia_url) {
     try {
       const article = new URL(profile.wikipedia_url);
       if (article.hostname === 'en.wikipedia.org' && article.pathname.startsWith('/wiki/')) {
         const key = decodeURIComponent(article.pathname.slice('/wiki/'.length)).replaceAll(' ', '_');
-        weighIn = judoWeighIns?.[key];
+        weighIn = judoMeasurements?.weights[key];
+        recordedHeight = judoMeasurements?.heights[key];
       }
     } catch {
       // Old profiles may have an invalid article link.
@@ -283,7 +291,7 @@ export default function FighterProfile() {
             {profile.weight_class && <span className="text-xs text-muted-foreground">{profile.weight_class}</span>}
             {profile.nationality && <span className="text-xs text-muted-foreground">· {profile.nationality}</span>}
           </div>
-          {[profile.height_cm, profile.reach_cm, profile.profile_weight_lbs].some(value => value != null) && (
+          {!judoka && [profile.height_cm, profile.reach_cm, profile.profile_weight_lbs].some(value => value != null) && (
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
               {profile.height_cm != null && <span>Height {profile.height_cm} cm</span>}
               {profile.reach_cm != null && <span>Reach {profile.reach_cm} cm</span>}
@@ -384,24 +392,29 @@ export default function FighterProfile() {
                 {[
                   ['Gender division', judoGender],
                   ['Nationality', profile.nationality],
-                  ['Height', profile.height_cm != null ? `${profile.height_cm} cm` : null],
                   ['Competition weight classes', judoDivisions.join(', ') || null],
-                  ['Listed body weight', profile.profile_weight_lbs != null ? `${profile.profile_weight_lbs} lb` : null],
                 ].map(([label, value]) => (
                   <div key={label}>
                     <dt className="text-xs text-muted-foreground">{label}</dt>
                     <dd>{value ?? 'Unavailable'}</dd>
                   </div>
                 ))}
-                {weighIn && (
-                  <div>
-                    <dt className="text-xs text-muted-foreground">Paris 2024 weigh-in</dt>
-                    <dd>
-                      {weighIn.kg} kg · <a className="text-primary underline" href={weighIn.source}
-                        target="_blank" rel="noreferrer">{weighIn.date}</a>
-                    </dd>
-                  </div>
-                )}
+                <div>
+                  <dt className="text-xs text-muted-foreground">Latest dated height on file</dt>
+                  <dd>{recordedHeight ? <>{recordedHeight.cm} cm · <a
+                    className="text-primary underline" href={recordedHeight.source} target="_blank"
+                    rel="noreferrer">{recordedHeight.event} entry list</a> · {recordedHeight.date}</>
+                    : 'Unavailable'}</dd>
+                  {!recordedHeight && profile.height_cm != null && (
+                    <dd className="text-xs text-muted-foreground">Undated listed height · {profile.height_cm} cm</dd>
+                  )}
+                </div>
+                <div>
+                  <dt className="text-xs text-muted-foreground">Latest dated body weight on file</dt>
+                  <dd>{weighIn ? <>{weighIn.kg} kg · <a className="text-primary underline"
+                    href={weighIn.source} target="_blank" rel="noreferrer">{weighIn.event} {weighIn.type}</a>
+                    {' · '}{weighIn.date}</> : 'Unavailable'}</dd>
+                </div>
               </dl>
             </section>
           )}
