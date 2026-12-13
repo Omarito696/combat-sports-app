@@ -168,12 +168,13 @@ export default function FighterProfile() {
         .sort((a, b) => String(b.created_date).localeCompare(String(a.created_date)));
     },
   });
+  const judoka = profile?.discipline === 'Judo';
   const olympicWrestler = profile?.discipline === 'Wrestling' && profile.organization === 'Olympics';
   const archiveWrestler = profile?.discipline === 'Wrestling' && ['Olympics', 'UWW', 'NCAA', 'RAF'].includes(profile.organization);
   const olympicEventIds = [...new Set(fights.map(fight => fight.event_id).filter(Boolean))].sort();
   const { data: olympicEvents = [], isLoading: olympicEventsLoading } = useQuery({
     queryKey: ['olympic-appearances', olympicEventIds],
-    enabled: archiveWrestler && olympicEventIds.length > 0,
+    enabled: (archiveWrestler || judoka) && olympicEventIds.length > 0,
     queryFn: () => base44.entities.Event.byIds(olympicEventIds),
   });
   const { data: olympicData } = useQuery({
@@ -194,9 +195,20 @@ export default function FighterProfile() {
   const titleFightWins = fights.filter(fight => fight.is_title_fight && fight.status === 'completed'
     && (fight.winner_id ? fight.winner_id === profile?.id : fight.winner_name === decodedName));
 
-  const judoBouts = profile?.discipline === 'Judo' ? fights.filter(fight =>
+  const judoBouts = judoka ? fights.filter(fight =>
     fight.discipline === 'Judo' && fight.status === 'completed' && fight.winner_id
     && [fight.fighter_a_id, fight.fighter_b_id].includes(profile.id)) : [];
+  const judoEvents = new Map(judoka ? olympicEvents.map(event => [event.id, event]) : []);
+  const judoCareer = judoBouts.map(fight => ({
+    fight,
+    event: judoEvents.get(fight.event_id),
+    opponent: fight.fighter_a_id === profile.id ? fight.fighter_b_name : fight.fighter_a_name,
+  })).sort((a, b) => String(b.event?.date ?? '').localeCompare(String(a.event?.date ?? '')));
+  const judoDivisions = [...new Set(judoBouts.map(fight => fight.weight_class?.replace(/^(Men|Women)'s\s+/i, ''))
+    .filter(weight => /^[+-]?\d+\s*kg$/i.test(weight ?? '')))];
+  const judoCategories = new Set(judoCareer.flatMap(({ fight, event }) => [fight.weight_class, event?.name])
+    .map(value => value?.match(/\b(Women|Men)'s\s/i)?.[1]?.toLowerCase()).filter(Boolean));
+  const judoGender = judoCategories.size === 1 ? (judoCategories.has('women') ? 'Women' : 'Men') : null;
   const contestedJudoBouts = judoBouts.filter(fight => fight.method?.toLowerCase() !== 'walkover');
   const judoWins = contestedJudoBouts.filter(fight => fight.winner_id === profile.id).length;
   const judoMedals = judoBouts.flatMap(fight => {
@@ -345,6 +357,45 @@ export default function FighterProfile() {
           {olympicHistory && ((fightsLoading || olympicEventsLoading) ? <Skeleton className="h-40 rounded-xl" />
             : <OlympicWrestlerProfile history={olympicHistory} biography={olympicData?.athletes[profile.id]} />)}
           {worldsHistory && <OlympicWrestlerProfile history={worldsHistory} worlds />}
+          {judoka && (
+            <section className="rounded-xl border border-border/40 bg-card/40 p-4">
+              <h2 className="text-sm font-semibold">Athlete details</h2>
+              <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
+                {[
+                  ['Gender division', judoGender],
+                  ['Nationality', profile.nationality],
+                  ['Height', profile.height_cm != null ? `${profile.height_cm} cm` : null],
+                  ['Competition weight classes', judoDivisions.join(', ') || null],
+                  ['Listed body weight', profile.profile_weight_lbs != null ? `${profile.profile_weight_lbs} lb` : null],
+                ].map(([label, value]) => (
+                  <div key={label}>
+                    <dt className="text-xs text-muted-foreground">{label}</dt>
+                    <dd>{value ?? 'Unavailable'}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+          {judoka && (
+            <section className="rounded-xl border border-border/40 bg-card/40 p-4">
+              <h2 className="text-sm font-semibold">Recorded career history</h2>
+              {fightsLoading || olympicEventsLoading ? <Skeleton className="mt-3 h-24 rounded-lg" />
+                : judoCareer.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">No verified bouts available.</p>
+                : <ul className="mt-2 divide-y divide-border/40">
+                  {judoCareer.map(({ fight, event, opponent }) => (
+                    <li key={fight.id} className="py-2 text-sm">
+                      <Link className="font-medium text-primary hover:underline" to={`/fights/${fight.id}`}>
+                        {fight.winner_id === profile.id ? 'Won' : 'Lost'} vs. {opponent}
+                      </Link>
+                      <p className="text-xs text-muted-foreground">
+                        {[event?.date?.slice(0, 10), event?.name, fight.card_section, fight.weight_class, fight.method]
+                          .filter(Boolean).join(' · ')}
+                      </p>
+                    </li>
+                  ))}
+                </ul>}
+            </section>
+          )}
           {titleFightWins.length > 0 && (
             <section className="rounded-xl border border-border/40 bg-card/40 p-4">
               <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Recorded Title Fight Wins</h2>
