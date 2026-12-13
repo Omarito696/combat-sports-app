@@ -169,6 +169,11 @@ export default function FighterProfile() {
     },
   });
   const judoka = profile?.discipline === 'Judo';
+  const { data: judoWeighIns } = useQuery({
+    queryKey: ['judo-weigh-ins'],
+    enabled: judoka && Boolean(profile?.wikipedia_url),
+    queryFn: () => import('../data/judoWeighIns.json').then(module => module.default),
+  });
   const olympicWrestler = profile?.discipline === 'Wrestling' && profile.organization === 'Olympics';
   const archiveWrestler = profile?.discipline === 'Wrestling' && ['Olympics', 'UWW', 'NCAA', 'RAF'].includes(profile.organization);
   const olympicEventIds = [...new Set(fights.map(fight => fight.event_id).filter(Boolean))].sort();
@@ -203,6 +208,8 @@ export default function FighterProfile() {
     fight,
     event: judoEvents.get(fight.event_id),
     opponent: fight.fighter_a_id === profile.id ? fight.fighter_b_name : fight.fighter_a_name,
+    medal: fight.card_section === 'Gold medal match' ? (fight.winner_id === profile.id ? 'Gold' : 'Silver')
+      : fight.card_section === 'Bronze medal match' && fight.winner_id === profile.id ? 'Bronze' : null,
   })).sort((a, b) => String(b.event?.date ?? '').localeCompare(String(a.event?.date ?? '')));
   const judoDivisions = [...new Set(judoBouts.map(fight => fight.weight_class?.replace(/^(Men|Women)'s\s+/i, ''))
     .filter(weight => /^[+-]?\d+\s*kg$/i.test(weight ?? '')))];
@@ -240,6 +247,19 @@ export default function FighterProfile() {
 
   const ijfId = profile.discipline === 'Judo' ? judoRecordLinks[profile.wikidata_id] : null;
   const portrait = profile.discipline === 'Judo' ? judoPortraits[profile.wikidata_id] : null;
+  let weighIn;
+  if (judoka && profile.wikipedia_url) {
+    try {
+      const article = new URL(profile.wikipedia_url);
+      if (article.hostname === 'en.wikipedia.org' && article.pathname.startsWith('/wiki/')) {
+        const key = decodeURIComponent(article.pathname.slice('/wiki/'.length)).replaceAll(' ', '_');
+        weighIn = judoWeighIns?.[key];
+      }
+    } catch {
+      // Old profiles may have an invalid article link.
+    }
+  }
+
   return (
     <div className="space-y-6 pb-24 md:pb-8 max-w-2xl mx-auto">
       <Link to="/fighters" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
@@ -373,6 +393,15 @@ export default function FighterProfile() {
                     <dd>{value ?? 'Unavailable'}</dd>
                   </div>
                 ))}
+                {weighIn && (
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Paris 2024 weigh-in</dt>
+                    <dd>
+                      {weighIn.kg} kg · <a className="text-primary underline" href={weighIn.source}
+                        target="_blank" rel="noreferrer">{weighIn.date}</a>
+                    </dd>
+                  </div>
+                )}
               </dl>
             </section>
           )}
@@ -382,13 +411,13 @@ export default function FighterProfile() {
               {fightsLoading || olympicEventsLoading ? <Skeleton className="mt-3 h-24 rounded-lg" />
                 : judoCareer.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">No verified bouts available.</p>
                 : <ul className="mt-2 divide-y divide-border/40">
-                  {judoCareer.map(({ fight, event, opponent }) => (
+                  {judoCareer.map(({ fight, event, opponent, medal }) => (
                     <li key={fight.id} className="py-2 text-sm">
                       <Link className="font-medium text-primary hover:underline" to={`/fights/${fight.id}`}>
                         {fight.winner_id === profile.id ? 'Won' : 'Lost'} vs. {opponent}
                       </Link>
                       <p className="text-xs text-muted-foreground">
-                        {[event?.date?.slice(0, 10), event?.name, fight.card_section, fight.weight_class, fight.method]
+                        {[event?.date?.slice(0, 10), event?.name, medal ?? fight.card_section, fight.weight_class, fight.method]
                           .filter(Boolean).join(' · ')}
                       </p>
                     </li>
