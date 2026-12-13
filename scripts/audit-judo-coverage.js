@@ -5,6 +5,7 @@ const archive = read('./data/judo.json');
 const profiles = read('./data/judo-profiles.json');
 const careerLinks = read('../src/data/judoRecordLinks.json');
 const portraits = read('../src/data/judoPortraits.json');
+const weighIns = read('../src/data/judoWeighIns.json');
 const athletes = new Set();
 const events = archive.map(event => {
   const coverage = {
@@ -26,6 +27,7 @@ const events = archive.map(event => {
 const linkedProfiles = [...athletes].map(key => profiles[key]);
 const profileCoverage = {
   athletes: athletes.size,
+  withPublishedWeighIn: [...athletes].filter(key => Object.hasOwn(weighIns, key)).length,
   withWikidata: linkedProfiles.filter(profile => profile?.qid).length,
   withBirthDate: linkedProfiles.filter(profile => profile?.birth).length,
   withHeight: linkedProfiles.filter(profile => profile?.height != null).length,
