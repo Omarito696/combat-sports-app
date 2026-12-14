@@ -199,6 +199,12 @@ export default function FightDetail() {
   const showWrestlingLive = import.meta.env.VITE_WRESTLING_LIVE_ENABLED === 'true' && fight.discipline === 'Wrestling'
     && (isLive || fight.status === 'scheduled' && Math.abs(Date.now() - cardTime) < 36 * 3600000)
     && !fightEvents.some(entry => entry.type === 'fight_end');
+  const judoEventSource = fight.discipline === 'Judo'
+    ? /^https:\/\/ijf\.org\/events\/[a-z0-9_]+$/.exec(fight.card_source_url ?? '')?.[0]
+    : null;
+  const showJudoLive = import.meta.env.VITE_JUDO_LIVE_ENABLED === 'true' && fight.discipline === 'Judo'
+    && !isCompleted && (isLive || watchUpdates)
+    && !fightEvents.some(entry => entry.type === 'fight_end');
   const outcome = fightOutcome(fight);
   const postBoutDetails = isCompleted ? fight.statistics?.wrestling?.score_details : null;
   const hasRecordedActions = Boolean(postBoutDetails?.reported_actions?.length || postBoutDetails?.scorecard_actions?.length);
@@ -387,13 +393,17 @@ export default function FightDetail() {
         <div className="flex items-center gap-2 mb-3">
           <Radio className={cn("w-4 h-4", isLive ? "text-red-400" : "text-muted-foreground")} />
           <h2 className="font-heading text-lg font-bold uppercase tracking-wide">
-            {(showWrestlingLive || wrestlingMatch) ? 'Match Updates' : isResultsFeed ? 'Fight Updates' : isLive ? 'Live Commentary' : 'Fight Commentary'}
+            {(showWrestlingLive || showJudoLive || wrestlingMatch || judoEventSource) ? 'Match Updates' : isResultsFeed ? 'Fight Updates' : isLive ? 'Live Commentary' : 'Fight Commentary'}
           </h2>
           {isLive && <span className="text-[10px] font-bold bg-red-500/20 text-red-400 px-2 py-0.5 rounded-full border border-red-500/30 animate-pulse">LIVE</span>}
         </div>
 
         {tickerError && <p role="status" className="mb-2 text-sm text-muted-foreground">Fight updates are temporarily unavailable.</p>}
         {showLiveTicker && <UfcLiveTicker event={liveEvent} fight={fight.id}
+          names={[fight.fighter_a_name, fight.fighter_b_name]} />}
+        {!isCompleted && judoEventSource && <a href={`${judoEventSource}/contests`} target="_blank" rel="noreferrer"
+          className="mb-3 inline-block text-sm text-primary underline">Official IJF contest centre</a>}
+        {showJudoLive && <WrestlingLiveTicker fight={fight.id} discipline="judo"
           names={[fight.fighter_a_name, fight.fighter_b_name]} />}
         {showWrestlingLive && <WrestlingLiveTicker fight={fight.id}
           names={[fight.fighter_a_name, fight.fighter_b_name]} />}
@@ -403,12 +413,13 @@ export default function FightDetail() {
           names={[fight.fighter_a_name, fight.fighter_b_name]} />}
         {fightEvents.length > 0 ? (
           <CommentaryTicker events={[...fightEvents].reverse()} />
-        ) : !(wrestlingMatch && isCompleted) && !showLiveTicker && !showWrestlingLive && (
+        ) : !(wrestlingMatch && isCompleted) && !showLiveTicker && !showWrestlingLive && !showJudoLive && (
           <div className="flex flex-col items-center justify-center py-10 gap-2 rounded-xl border border-border/40 bg-card/30">
             <Radio className="w-8 h-8 text-muted-foreground/20" />
             <p className="text-sm text-muted-foreground">{isResultsFeed
               ? 'Confirmed results appear after the next catalog refresh.'
-              : watchUpdates ? 'Waiting for fight updates.' : 'No commentary recorded for this fight.'}</p>
+              : judoEventSource && !isCompleted ? 'Check the official contest centre for updates.'
+                : watchUpdates ? 'Waiting for fight updates.' : 'No commentary recorded for this fight.'}</p>
           </div>
         )}
 

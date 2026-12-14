@@ -6,6 +6,9 @@ const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const phases = new Set(['waiting', 'wrestling', 'break', 'finished']);
 const nonnegative = value => Number.isInteger(value) && value >= 0 ? value : null;
 const side = value => ['a', 'b'].includes(value) ? value : null;
+const judoHoldKinds = new Set(['osaekomi_attempt', 'osaekomi_start', 'toketa', 'osaekomi_scored']);
+const unscoredJudoKinds = new Set(['throw_attempt', 'submission_attempt', 'osaekomi_attempt', 'osaekomi_start', 'toketa']);
+const scoredJudoKinds = new Set(['throw_scored', 'submission_finished', 'osaekomi_scored']);
 const label = value => typeof value === 'string' ? value.slice(0, 140) : null;
 
 export function createWrestlingLiveRelay({ load, now = Date.now, pollMs = 2000 }) {
@@ -73,10 +76,9 @@ export function createWrestlingLiveRelay({ load, now = Date.now, pollMs = 2000 }
       cautions,
       ...(judoScore && { judoScore, goldenScore: bout.goldenScore === true }),
       actions: (active || final) && Array.isArray(bout.actions) ? bout.actions.slice(-20).map(action => {
-        const hold = judoScore && ['osaekomi_attempt', 'osaekomi_start', 'toketa'].includes(action?.kind);
-        const kind = hold || (judoScore && ['throw_attempt', 'submission_attempt'].includes(action?.kind))
+        const kind = judoScore && (unscoredJudoKinds.has(action?.kind) || scoredJudoKinds.has(action?.kind))
           ? action.kind : null;
-        const holdDuration = hold ? nonnegative(action.holdDuration) : null;
+        const holdDuration = judoHoldKinds.has(kind) ? nonnegative(action.holdDuration) : null;
         return {
           period: nonnegative(action?.period), side: side(action?.side), label: label(action?.label),
           clockRemaining: nonnegative(action?.clockRemaining), points: kind ? null : nonnegative(action?.points),

@@ -3,6 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 const judoFields = [['Ippon', 'ippon'], ['Waza-ari', 'wazaAri'], ['Yuko', 'yuko'], ['Shido', 'shido']];
 const actionLabels = {
   throw_attempt: 'Throw attempt',
+  throw_scored: 'Scoring throw',
+  submission_finished: 'Submission finish',
+  osaekomi_scored: 'Scoring hold',
   submission_attempt: 'Submission attempt',
   osaekomi_attempt: 'Osae-komi attempt',
   osaekomi_start: 'Osae-komi called',
@@ -17,11 +20,11 @@ export async function fetchWrestlingLive(fight, signal, request = fetch) {
   return response.json();
 }
 
-export function WrestlingLivePanel({ state, names }) {
-  if (!state) return <p className="text-sm text-muted-foreground">Waiting for live wrestling updates.</p>;
+export function WrestlingLivePanel({ state, names, discipline = 'wrestling' }) {
+  if (!state) return <p className="text-sm text-muted-foreground">Waiting for live {discipline} updates.</p>;
   const { connected, result, points, cautions, period, clockRemaining, judoScore, goldenScore, actions = [] } = state;
   const name = value => ({ a: names[0], b: names[1] })[value];
-  if (!connected && !result) return <p role="status" className="text-sm text-muted-foreground">Live wrestling feed disconnected.</p>;
+  if (!connected && !result) return <p role="status" className="text-sm text-muted-foreground">Live {discipline} feed disconnected.</p>;
   if (state.phase === 'waiting') return <p className="text-sm text-muted-foreground">Waiting for this match to start.</p>;
   return <section className="space-y-2 rounded-lg border p-3" aria-label={judoScore ? 'Live judo scoring' : 'Live wrestling scoring'}>
     {result ? <p role="status">
@@ -84,7 +87,7 @@ export function WrestlingPostBoutTicker({ details, names }) {
   </section>;
 }
 
-export default function WrestlingLiveTicker({ fight, names }) {
+export default function WrestlingLiveTicker({ fight, names, discipline }) {
   const query = useQuery({
     queryKey: ['wrestling-live', fight],
     queryFn: ({ signal }) => fetchWrestlingLive(fight, signal),
@@ -93,5 +96,5 @@ export default function WrestlingLiveTicker({ fight, names }) {
   });
   const state = query.isError && !query.data?.result
     ? { connected: false } : query.data;
-  return <WrestlingLivePanel state={state} names={names} />;
+  return <WrestlingLivePanel state={state} names={names} discipline={discipline} />;
 }
