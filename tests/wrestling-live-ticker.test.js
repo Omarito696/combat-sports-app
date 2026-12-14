@@ -72,6 +72,13 @@ test('sample wrestling feed reaches the ticker and handles clocks, outages, and 
   assert.match(panel(attempts), /Red · Toketa \(hold ended\) · 3s hold/);
   assert.match(panel(attempts), /Blue · Scoring throw · O-uchi-gari.*Blue · Scoring hold · Kesa-gatame · 10s hold.*Red · Submission finish · Juji-gatame/);
   assert.doesNotMatch(panel(attempts), /\+[789]/);
+  bout.actions.push(...Array.from({ length: 24 }, (_, index) => ({
+    side: 'a', kind: 'throw_attempt', label: 'Uchi-mata', clockRemaining: 4 - Math.floor(index / 6),
+  })));
+  await refresh();
+  const fullSequence = (await read(id)).actions;
+  assert.equal(fullSequence.length, 32);
+  assert.deepEqual(fullSequence.slice(0, 8), attempts.actions);
   bout.actions = scored;
   delete bout.judoScore;
   delete bout.goldenScore;
