@@ -3,7 +3,7 @@ name: Review judo draws and results
 on:
   workflow_dispatch:
   schedule:
-    - cron: '37 7,19 * * *'
+    - cron: '37 7,10,19 * * *'
 
 permissions:
   contents: read

@@ -11,7 +11,7 @@ const athletes = new Set();
 const events = archive.map(event => {
   const coverage = {
     bouts: event.bouts.length, completed: 0, withScores: 0, withFinishTimes: 0,
-    withReportedPenalties: 0, withRecordedActions: 0,
+    withReportedPenalties: 0, withRecordedActions: 0, withTimedFinishTechnique: 0,
   };
   for (const [, left, right, leftScore, rightScore, winner, , , finishTime, , , details] of event.bouts) {
     athletes.add(left.key);
@@ -22,6 +22,10 @@ const events = archive.map(event => {
     if (finishTime != null) coverage.withFinishTimes++;
     if (details?.penalties?.some(Boolean)) coverage.withReportedPenalties++;
     if (details?.actions?.length) coverage.withRecordedActions++;
+    const finalAction = details?.actions?.at(-1);
+    if (finishTime && finalAction?.technique && finalAction.side === winner &&
+      finalAction.elapsed?.replace(/ GS$/, '') === finishTime &&
+      /^(Ippon|Waza-ari)/i.test(finalAction.call)) coverage.withTimedFinishTechnique++;
   }
   return { name: event.name ?? event.title, date: event.date, ...coverage };
 });
@@ -37,4 +41,8 @@ const profileCoverage = {
   withCareerLink: linkedProfiles.filter(profile => careerLinks[profile?.qid]).length,
   withLicensedPortrait: linkedProfiles.filter(profile => portraits[profile?.qid]).length,
 };
-console.log(JSON.stringify({ profileCoverage, events }, null, 2));
+const boutCoverage = Object.fromEntries(
+  ['bouts', 'completed', 'withScores', 'withFinishTimes', 'withReportedPenalties', 'withRecordedActions', 'withTimedFinishTechnique']
+    .map(field => [field, events.reduce((total, event) => total + event[field], 0)]),
+);
+console.log(JSON.stringify({ profileCoverage, boutCoverage, events }, null, 2));

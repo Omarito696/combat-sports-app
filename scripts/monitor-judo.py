@@ -1,6 +1,6 @@
 """Check open judo event revisions and report official references for review."""
 import json
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
@@ -10,12 +10,19 @@ API = 'https://en.wikipedia.org/w/api.php'
 HEADERS = {'User-Agent': 'CombatSportsCatalog/1.0 (Judo source review; https://github.com/Omarito696/combat-sports-app)'}
 
 
-def event_report(event):
+def event_report(event, now):
     url = event['officialSource']
     if urlsplit(url).hostname != 'ijf.org':
         raise ValueError('Expected a direct IJF event link')
     report = {'event': event['name'], 'date': event['date'], 'status': 'review',
               'official': {tab: f'{url}/{tab}' for tab in ('draw', 'judoka', 'contests', 'results')}}
+    report['catalog_bouts'] = len(event['bouts'])
+    report['catalog_completed_bouts'] = sum(bout[5] in (0, 1) for bout in event['bouts'])
+    if event.get('drawAt'):
+        draw_at = datetime.fromisoformat(event['drawAt'])
+        report['scheduled_draw'] = {'at': event['drawAt'], 'source': event['drawScheduleSource']}
+        if not report['catalog_bouts']:
+            report['status'] = 'awaiting_official_draw' if now < draw_at else 'verify_official_draw'
     params = urlencode({'action': 'query', 'prop': 'revisions', 'rvprop': 'ids|timestamp',
                         'titles': event['reviewArticle'], 'redirects': 1, 'format': 'json', 'formatversion': 2})
     try:
@@ -37,9 +44,10 @@ def event_report(event):
 
 
 def main():
-    today = date.today()
+    now = datetime.now(timezone.utc)
+    today = now.date()
     events = json.loads(ARCHIVE.read_text(encoding='utf-8'))
-    report = [event_report(event) for event in events if event.get('reviewArticle') and
+    report = [event_report(event, now) for event in events if event.get('reviewArticle') and
               today - timedelta(days=14) <= date.fromisoformat(event['date']) <= today + timedelta(days=90)]
     print(json.dumps({'as_of': today.isoformat(), 'events': report}, indent=2, ensure_ascii=False))
 
