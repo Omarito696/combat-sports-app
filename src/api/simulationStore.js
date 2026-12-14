@@ -10,7 +10,7 @@ export function createSimulationEntities(storage, tables) {
         .every(([key, value]) => Array.isArray(value) ? value.includes(row[key]) : row[key] === value) && matches(row));
       const descending = sort.startsWith('-'); const field = sort.replace(/^-/, '');
       rows.sort((a,b) => (a[field] > b[field] ? 1 : a[field] < b[field] ? -1 : 0) * (descending ? -1 : 1));
-      return rows.slice(0, limit);
+      return limit === null ? rows : rows.slice(0, limit);
     };
     return [name, {
       list: (sort, limit) => filter({}, sort, limit), filter,

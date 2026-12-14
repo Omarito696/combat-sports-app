@@ -157,10 +157,13 @@ export default function FighterProfile() {
     retry: 1,
   });
 
+  const judoka = profile?.discipline === 'Judo';
   const { data: fights = [], isLoading: fightsLoading } = useQuery({
     queryKey: ['fighter-fights', profile?.id, decodedName],
     queryFn: async () => {
-      const groups = await Promise.all(['a', 'b'].flatMap(corner => [
+      const groups = await Promise.all(['a', 'b'].flatMap(corner => judoka && profile?.id
+        ? [base44.entities.Fight.filter({ [`fighter_${corner}_id`]: profile.id, discipline: 'Judo' }, '-created_date', null)]
+        : [
         base44.entities.Fight.filter({ [`fighter_${corner}_name`]: decodedName }, '-created_date', 100),
         ...(profile?.id ? [base44.entities.Fight.filter({ [`fighter_${corner}_id`]: profile.id }, '-created_date', 100)] : []),
       ]));
@@ -168,7 +171,6 @@ export default function FighterProfile() {
         .sort((a, b) => String(b.created_date).localeCompare(String(a.created_date)));
     },
   });
-  const judoka = profile?.discipline === 'Judo';
   const { data: judoMeasurements } = useQuery({
     queryKey: ['judo-measurements'],
     enabled: judoka && Boolean(profile?.wikipedia_url),
@@ -207,14 +209,14 @@ export default function FighterProfile() {
     && (fight.winner_id ? fight.winner_id === profile?.id : fight.winner_name === decodedName));
 
   const judoBouts = judoka ? fights.filter(fight =>
-    fight.discipline === 'Judo' && fight.status === 'completed' && fight.winner_id
+    fight.discipline === 'Judo' && fight.status === 'completed' && (fight.winner_id || fight.statistics?.judo?.shared_win)
     && [fight.fighter_a_id, fight.fighter_b_id].includes(profile.id)) : [];
   const judoEvents = new Map(judoka ? olympicEvents.map(event => [event.id, event]) : []);
   const judoCareer = judoBouts.map(fight => ({
     fight,
     event: judoEvents.get(fight.event_id),
     opponent: fight.fighter_a_id === profile.id ? fight.fighter_b_name : fight.fighter_a_name,
-    medal: fight.card_section === 'Gold medal match' ? (fight.winner_id === profile.id ? 'Gold' : 'Silver')
+    medal: fight.card_section === 'Gold medal match' ? (fight.statistics?.judo?.shared_win || fight.winner_id === profile.id ? 'Gold' : 'Silver')
       : fight.card_section === 'Bronze medal match' && fight.winner_id === profile.id ? 'Bronze' : null,
   })).sort((a, b) => String(b.event?.date ?? '').localeCompare(String(a.event?.date ?? '')));
   const judoDivisions = [...new Set(judoBouts.map(fight => fight.weight_class?.replace(/^(Men|Women)'s\s+/i, ''))
@@ -224,11 +226,11 @@ export default function FighterProfile() {
   const judoGender = judoCategories.size === 1 ? (judoCategories.has('women') ? 'Women' : 'Men') : null;
   const contestedJudoBouts = judoBouts.filter(fight => !/walkover|fusen.gachi/i.test(fight.method ?? ''));
   const judoWins = contestedJudoBouts.filter(fight => fight.winner_id === profile.id).length;
-  const judoMedals = judoBouts.flatMap(fight => {
-    if (fight.statistics?.judo?.competition === 'IJF') return [];
-    if (fight.card_section === 'Gold medal match') return [fight.winner_id === profile.id ? 'Gold' : 'Silver'];
-    return fight.card_section === 'Bronze medal match' && fight.winner_id === profile.id ? ['Bronze'] : [];
-  });
+  const judoLosses = contestedJudoBouts.filter(fight => fight.winner_id && fight.winner_id !== profile.id).length;
+  const judoJointWins = contestedJudoBouts.filter(fight => fight.statistics?.judo?.shared_win).length;
+  const judoTitles = judoCareer.filter(({ medal }) => medal === 'Gold');
+  const judoMedals = judoCareer.filter(({ medal, event }) => medal && event?.organization === 'Olympics')
+    .map(({ medal }) => medal);
 
   const TABS = [
     { id: 'overview', label: 'Overview' },
@@ -322,7 +324,7 @@ export default function FighterProfile() {
             </div>
           ) : !olympicWrestler && <p className="mt-3 text-xs text-muted-foreground">Career record unavailable</p>}
           {judoBouts.length > 0 && <div className="mt-3 space-y-1 text-xs text-muted-foreground">
-            <p>Recorded judo bouts · {judoWins} wins · {contestedJudoBouts.length - judoWins} losses</p>
+            <p>Recorded judo bouts · {judoWins} wins · {judoLosses} losses{judoJointWins > 0 && ` · ${judoJointWins} joint wins`}</p>
             {judoMedals.length > 0 && <p>Individual Olympic medals · {judoMedals.join(' · ')}</p>}
           </div>}
           {profile.discipline === 'Judo' && profile.wikidata_id && <a
@@ -427,18 +429,45 @@ export default function FighterProfile() {
           {judoka && (
             <section className="rounded-xl border border-border/40 bg-card/40 p-4">
               <h2 className="text-sm font-semibold">Recorded career history</h2>
+              {judoTitles.length > 0 && <details className="mt-3 rounded-md border p-3" open>
+                <summary className="cursor-pointer text-sm font-medium">Recorded tournament titles ({judoTitles.length})</summary>
+                <ul className="mt-2 space-y-1 text-sm">
+                  {judoTitles.map(({ fight, event }) => <li key={fight.id}>
+                    <Link className="text-primary hover:underline" to={`/fights/${fight.id}`}>
+                      {[event?.name, fight.weight_class, fight.statistics?.judo?.shared_win && 'Joint gold'].filter(Boolean).join(' · ')}
+                    </Link>
+                  </li>)}
+                </ul>
+              </details>}
               {fightsLoading || olympicEventsLoading ? <Skeleton className="mt-3 h-24 rounded-lg" />
                 : judoCareer.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">No verified bouts available.</p>
                 : <ul className="mt-2 divide-y divide-border/40">
                   {judoCareer.map(({ fight, event, opponent, medal }) => (
                     <li key={fight.id} className="py-2 text-sm">
                       <Link className="font-medium text-primary hover:underline" to={`/fights/${fight.id}`}>
-                        {/walkover|fusen.gachi/i.test(fight.method ?? '') ? 'Walkover' : fight.winner_id === profile.id ? 'Won' : 'Lost'} vs. {opponent}
+                        {fight.statistics?.judo?.shared_win ? 'Joint win' : /walkover|fusen.gachi/i.test(fight.method ?? '') ? 'Walkover' : fight.winner_id === profile.id ? 'Won' : 'Lost'} vs. {opponent}
                       </Link>
                       <p className="text-xs text-muted-foreground">
-                        {[event?.date?.slice(0, 10), event?.name, medal ?? fight.card_section, fight.weight_class, fight.method]
+                        {[event?.date?.slice(0, 10), event?.name, medal ?? fight.card_section, fight.weight_class, fight.method, fight.finish_time]
                           .filter(Boolean).join(' · ')}
                       </p>
+                      {(fight.fighter_a_score != null || fight.fighter_b_score != null) && <p className="text-xs">
+                        {fight.fighter_a_name} {fight.fighter_a_score ?? '—'} · {fight.fighter_b_name} {fight.fighter_b_score ?? '—'}
+                      </p>}
+                      {fight.statistics?.judo?.penalties?.some(Boolean) && <p className="text-xs text-muted-foreground">
+                        {fight.statistics.judo.penalties.map((penalty, side) =>
+                          penalty && `${side ? fight.fighter_b_name : fight.fighter_a_name} · ${penalty}`).filter(Boolean).join(' · ')}
+                      </p>}
+                      {fight.statistics?.judo?.actions?.length > 0 && <details className="mt-1 text-xs">
+                        <summary className="cursor-pointer text-primary">Scoring and techniques</summary>
+                        <ol className="mt-1 space-y-1">
+                          {fight.statistics.judo.actions.map((action, index) => <li key={index}>
+                            {[action.elapsed, action.side === 0 ? fight.fighter_a_name : fight.fighter_b_name,
+                              action.call, action.technique, action.holdDuration != null && `${action.holdDuration}s hold`]
+                              .filter(Boolean).join(' · ')}
+                          </li>)}
+                        </ol>
+                      </details>}
                     </li>
                   ))}
                 </ul>}

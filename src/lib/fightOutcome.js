@@ -1,5 +1,6 @@
 export function fightOutcome(fight) {
   if (fight.status !== 'completed') return null;
+  if (fight.discipline === 'Judo' && fight.statistics?.judo?.shared_win === true) return { label: 'Joint winners' };
   const words = (fight.method || '').toLowerCase().replace(/[_-]/g, ' ');
   if (/\b(?:no contest|overturned|nc)\b/.test(words)) return { label: 'No contest' };
   if (/\bdraw\b/.test(words)) return { label: 'Draw' };

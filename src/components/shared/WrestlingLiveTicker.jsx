@@ -56,6 +56,8 @@ export function WrestlingLivePanel({ state, names, discipline = 'wrestling' }) {
           action.clockRemaining != null ? clock(action.clockRemaining) : null, name(action.side), actionLabels[action.kind], action.label,
           action.holdDuration != null ? `${action.holdDuration}s hold` : null,
           action.points != null ? `+${action.points}` : null].filter(Boolean).join(' · ')}
+        {action.source && <a className="ml-2 text-primary underline" target="_blank" rel="noreferrer"
+          href={action.source}>Source</a>}
       </li>)}
     </ol>}
   </section>;

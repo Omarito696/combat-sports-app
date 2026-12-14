@@ -1,5 +1,6 @@
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
+import { normalizeJudoTextSnapshot } from './judo-text-feed.js';
 import { loadWrestlingReplay } from './wrestling-live-replay.js';
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -85,6 +86,7 @@ export function createWrestlingLiveRelay({ load, now = Date.now, pollMs = 2000 }
         return {
           period: nonnegative(action?.period), side: side(action?.side), label: label(action?.label),
           clockRemaining: nonnegative(action?.clockRemaining), points: kind ? null : nonnegative(action?.points),
+          ...(judoScore && /^https:\/\//.test(action?.source ?? '') && { source: action.source }),
           ...(kind && { kind }),
           ...(holdDuration != null && { holdDuration }),
         };
@@ -104,13 +106,16 @@ export function createWrestlingLiveRelay({ load, now = Date.now, pollMs = 2000 }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const url = URL.parse(process.env.WRESTLING_LIVE_FEED_URL ?? '');
+  const textUrl = process.env.JUDO_TEXT_FEED_URL;
+  const url = URL.parse(textUrl ?? process.env.WRESTLING_LIVE_FEED_URL ?? '');
+  const trustedSources = process.env.JUDO_TEXT_SOURCE_PREFIXES?.split(',').map(value => value.trim()).filter(Boolean);
+  if (textUrl && !trustedSources?.length) throw new Error('Set JUDO_TEXT_SOURCE_PREFIXES to the approved publishers or account paths.');
   const replayPath = process.argv.find(arg => arg.startsWith('--replay='))?.slice('--replay='.length);
   if (replayPath && (process.env.NODE_ENV === 'production' || url)) {
     throw new Error('Wrestling replay is for local testing and cannot use an upstream feed.');
   }
   if (!replayPath && url?.protocol !== 'https:') throw new Error('Set WRESTLING_LIVE_FEED_URL to an authorized HTTPS source adapter.');
-  const token = process.env.WRESTLING_LIVE_FEED_TOKEN;
+  const token = textUrl ? process.env.JUDO_TEXT_FEED_TOKEN : process.env.WRESTLING_LIVE_FEED_TOKEN;
   const { server } = createWrestlingLiveRelay({
     load: replayPath ? loadWrestlingReplay(replayPath) : async () => {
       const res = await fetch(url, {
@@ -119,7 +124,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         redirect: 'error',
       });
       if (!res.ok) throw new Error('Wrestling feed unavailable.');
-      return res.json();
+      const payload = await res.json();
+      return textUrl ? normalizeJudoTextSnapshot(payload, trustedSources) : payload;
     },
   });
   server.listen(3003, '127.0.0.1');

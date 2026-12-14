@@ -39,7 +39,7 @@ const today = new Date().toISOString().slice(0, 10);
 
 for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
   const { year, title, weight, date, venue, source, bouts } = bracket;
-  const hasResults = bouts.some(bout => bout[5] === 0 || bout[5] === 1);
+  const hasResults = bouts.some(bout => bout[5] === 0 || bout[5] === 1 || (judo && bout[11]?.shared_win === true));
   if (bracket.status === 'upcoming' && date < today && !hasResults) {
     console.log(`Skipped expired schedule snapshot: ${bracket.name}.`);
     continue;
@@ -63,7 +63,12 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
       if (adcc && ((finishPeriod != null && !Number.isInteger(finishPeriod)) || typeof titleBout !== 'boolean')) {
         throw new Error(`Invalid ADCC bout fields in ${event.name}: ${left.name} vs ${right.name}`);
       }
+      const sharedWin = judo && scoreDetails?.shared_win === true;
+      if (sharedWin && (winnerIndex != null || !scoreDetails.source || !scoreDetails.result_code)) {
+        throw new Error(`Invalid joint judo result in ${event.name}`);
+      }
       const winner = [left, right][winnerIndex];
+      const completed = Boolean(winner || sharedWin);
       const legacyMedal = legacy && stage.includes('medal match') && legacyMedalKeys.get(winner?.name);
       if (legacyMedal && winnerIndex === 1) {
         [left, right] = [right, left];
@@ -95,15 +100,15 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
           : `match:${event.id}:${stage}:${[left.key, right.key].sort().join('|')}`),
         event_id: event.id, discipline, weight_class: boutWeight ?? weight,
         fighter_a_id: ids[0], fighter_b_id: ids[1], fighter_a_name: left.name, fighter_b_name: right.name,
-        status: winner ? 'completed' : 'scheduled', winner_id: winnerId ?? null, winner_name: winner?.name ?? null, method,
+        status: completed ? 'completed' : 'scheduled', winner_id: winnerId ?? null, winner_name: winner?.name ?? null, method,
         is_main_event: stage === 'Gold medal match' || (organization === 'RAF' && index === 0),
         is_title_fight: Boolean(titleBout), order: index + 1, card_section: stage,
         rounds: bracket.rounds ?? (['NCAA', 'RAF'].includes(organization) || (organization === 'Olympics' && [1968, 1972, 1976].includes(year)) || Array.isArray(leftScore) ? 3 : 2),
         finish_time: finishTime ?? null, finish_round: finishPeriod ?? null,
         fighter_a_score: scoreA, fighter_b_score: scoreB,
-        result_source_url: winner ? resultSource : null, result_source_type: winner ? resultSourceType : null,
-        result_confidence: winner ? 'medium' : 'low',
-        card_source_url: cardSource, card_source_type: cardSourceType,
+        result_source_url: completed ? resultSource : null, result_source_type: completed ? resultSourceType : null,
+        result_confidence: completed ? 'medium' : 'low',
+        card_source_url: judo && !completed ? (bracket.officialDraw ?? cardSource) : cardSource, card_source_type: cardSourceType,
         ...(judo && { statistics: { judo: { competition: organization, ...scoreDetails } } }),
         ...(!judo && !adcc && { statistics: { wrestling: { score_format: Array.isArray(leftScore) ? 'periods' : 'total',
           team_a: left.code, team_b: right.code,
@@ -111,9 +116,10 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
           ...(additional && { competition: organization, style: bracket.style ?? title.replace(/ \d+ kg$/, '') }),
         } } }),
       };
-      if (winner) updates.push({
-        id: uuid(`result:${fight.id}`), fight_id: fight.id, type: 'fight_end', fighter_name: winner.name,
-        description: `${winner.name} won · ${method}${scoreA != null && scoreB != null ? ` · ${left.name} ${scoreA} — ${right.name} ${scoreB}` : ''}`,
+      if (completed) updates.push({
+        id: uuid(`result:${fight.id}`), fight_id: fight.id, type: 'fight_end', fighter_name: winner?.name ?? null,
+        description: sharedWin ? `${left.name} and ${right.name} declared joint winners`
+          : `${winner.name} won · ${method}${scoreA != null && scoreB != null ? ` · ${left.name} ${scoreA} — ${right.name} ${scoreB}` : ''}`,
       });
       return fight;
     });
@@ -179,6 +185,28 @@ if (deltaArgument && fights.length && process.argv.includes('--publish')) {
         defaultToNull: false, ignoreDuplicates,
       });
       if (error) throw new Error(`Cannot import ${table} at row ${offset + 1}: ${error.message}`);
+    }
+  }
+  if (judo) {
+    for (const draw of archive.filter(bracket => bracket.status === 'upcoming' && bracket.officialDraw && bracket.bouts.length)) {
+      const eventId = uuid(`bracket:${draw.year}:${draw.title}`);
+      const visible = new Set(fights.filter(fight => fight.event_id === eventId).map(fight => fight.id));
+      if (!visible.size) continue;
+      const { data: rows, error: readError } = await client.from('fight').select('id,status,statistics')
+        .eq('event_id', eventId).in('status', ['scheduled', 'cancelled']);
+      if (readError) throw readError;
+      const restored = rows.filter(row => row.status === 'cancelled' && row.statistics?.judo?.draw_source && visible.has(row.id)).map(row => row.id);
+      for (let offset = 0; offset < restored.length; offset += 100) {
+        const { error } = await client.from('fight').update({ status: 'scheduled' })
+          .eq('event_id', eventId).eq('status', 'cancelled').in('id', restored.slice(offset, offset + 100));
+        if (error) throw error;
+      }
+      const superseded = rows.filter(row => row.status === 'scheduled' && row.statistics?.judo?.draw_source && !visible.has(row.id)).map(row => row.id);
+      for (let offset = 0; offset < superseded.length; offset += 100) {
+        const { error } = await client.from('fight').update({ status: 'cancelled' })
+          .eq('event_id', eventId).eq('status', 'scheduled').in('id', superseded.slice(offset, offset + 100));
+        if (error) throw error;
+      }
     }
   }
   console.log(`Published the ${judo ? 'judo' : adcc ? 'ADCC' : additional ? 'additional wrestling' : 'Olympic wrestling'} archive.`);
