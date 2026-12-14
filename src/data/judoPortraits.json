@@ -138,5 +138,19 @@
     "credit": "Noriko Kudo, U.S. Army",
     "license": "U.S. public domain",
     "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-USGov-Military-Army"
+  },
+  "Q536992": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Anton_Geesink_1961.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Anton_Geesink_1961.jpg",
+    "credit": "Nationaal Archief / Jac. de Nijs (cropped on Wikimedia Commons)",
+    "license": "Nationaal Archief attribution",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Anton_Geesink_1961.jpg#Licensing"
+  },
+  "Q272469": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Yasuhiro_Yamashita_%282016-12-16%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Yasuhiro_Yamashita_%282016-12-16%29.jpg",
+    "credit": "Press Service of the President of Russia",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
   }
 }

@@ -23,6 +23,9 @@ def event_report(event, now):
         report['scheduled_draw'] = {'at': event['drawAt'], 'source': event['drawScheduleSource']}
         if not report['catalog_bouts']:
             report['status'] = 'awaiting_official_draw' if now < draw_at else 'verify_official_draw'
+    if not event.get('reviewArticle'):
+        report['open_source_status'] = 'article_not_configured'
+        return report
     params = urlencode({'action': 'query', 'prop': 'revisions', 'rvprop': 'ids|timestamp',
                         'titles': event['reviewArticle'], 'redirects': 1, 'format': 'json', 'formatversion': 2})
     try:
@@ -47,7 +50,8 @@ def main():
     now = datetime.now(timezone.utc)
     today = now.date()
     events = json.loads(ARCHIVE.read_text(encoding='utf-8'))
-    report = [event_report(event, now) for event in events if event.get('reviewArticle') and
+    report = [event_report(event, now) for event in events if (event.get('reviewArticle') or
+               (event.get('status') == 'upcoming' and event.get('organization') == 'IJF' and event.get('officialSource'))) and
               today - timedelta(days=14) <= date.fromisoformat(event['date']) <= today + timedelta(days=90)]
     print(json.dumps({'as_of': today.isoformat(), 'events': report}, indent=2, ensure_ascii=False))
 
