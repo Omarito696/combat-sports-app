@@ -17,7 +17,18 @@ export function createRealEntities(client, tables) {
         }
       }
       if (search) query = query.ilike(search.column, search.pattern);
-      return unwrap(query.order(sort.replace(/^-/, ''), { ascending: !sort.startsWith('-') }).limit(limit));
+      query = query.order(sort.replace(/^-/, ''), { ascending: !sort.startsWith('-') });
+      if (limit !== null) return unwrap(query.limit(limit));
+      return (async () => {
+        const rows = [];
+        const pageSize = 500;
+        query = query.order('id');
+        for (let offset = 0; ; offset += pageSize) {
+          const page = await unwrap(query.range(offset, offset + pageSize - 1));
+          rows.push(...page);
+          if (page.length < pageSize) return rows;
+        }
+      })();
     };
     return [name, {
       list: (sort, limit) => filter({}, sort, limit), filter,
@@ -28,7 +39,13 @@ export function createRealEntities(client, tables) {
         return [...new Map(matches.flat().map(row => [row.id, row])).values()]
           .sort((a, b) => a.name.localeCompare(b.name)).slice(0, limit);
       },
-      byIds: ids => ids.length ? unwrap(client.from(table).select('*').in('id', ids)) : Promise.resolve([]),
+      async byIds(ids) {
+        const requests = [];
+        for (let offset = 0; offset < ids.length; offset += 100) {
+          requests.push(unwrap(client.from(table).select('*').in('id', ids.slice(offset, offset + 100))));
+        }
+        return (await Promise.all(requests)).flat();
+      },
       create(input) { rejectSimulation(input); return unwrap(client.from(table).insert(input).select().single()); },
       update(id, input) { rejectSimulation(input); return unwrap(client.from(table).update(input).eq('id', id).select().single()); },
     }];

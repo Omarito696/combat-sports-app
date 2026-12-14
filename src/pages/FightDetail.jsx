@@ -200,7 +200,7 @@ export default function FightDetail() {
     && (isLive || fight.status === 'scheduled' && Math.abs(Date.now() - cardTime) < 36 * 3600000)
     && !fightEvents.some(entry => entry.type === 'fight_end');
   const judoEventSource = fight.discipline === 'Judo'
-    ? /^https:\/\/ijf\.org\/events\/[a-z0-9_]+$/.exec(fight.card_source_url ?? '')?.[0]
+    ? /^(https:\/\/ijf\.org\/events\/[a-z0-9_]+)(?:\/draw)?$/.exec(fight.card_source_url ?? '')?.[1]
     : null;
   const showJudoLive = import.meta.env.VITE_JUDO_LIVE_ENABLED === 'true' && fight.discipline === 'Judo'
     && !isCompleted && (isLive || watchUpdates)

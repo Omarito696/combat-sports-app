@@ -1,3 +1,4 @@
+import JudoBracket from '@/components/shared/JudoBracket';
 import FloWrestlingLinks from '@/components/shared/FloWrestlingLinks';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -38,8 +39,9 @@ export default function EventDetail() {
   });
 
   const { data: fights = [], isLoading: fightsLoading } = useQuery({
-    queryKey: ['event-fights', id],
-    queryFn: () => base44.entities.Fight.filter({ event_id: id }, 'order', 50),
+    queryKey: ['event-fights', id, event?.discipline],
+    enabled: Boolean(event),
+    queryFn: () => base44.entities.Fight.filter({ event_id: id }, 'order', event.discipline === 'Judo' ? null : 50),
     refetchInterval: event?.status === 'live' ? 30000 : false,
   });
 
@@ -233,6 +235,8 @@ export default function EventDetail() {
         </select>
       </label>}
 
+      {event.discipline === 'Judo' && <JudoBracket key={id} fights={displayableFights.map(({ fight }) => fight)} />}
+
       {/* Fight Card */}
       {displayableFights.length > 0 ? (
         <div className="space-y-6">
@@ -252,7 +256,8 @@ export default function EventDetail() {
           ))}
         </div>
       ) : (
-        <EmptyState message="No fights announced yet" />
+        <EmptyState message={event.discipline === 'Judo' && event.status === 'upcoming'
+          ? 'Matchups appear after the published draw is loaded.' : 'No fights announced yet'} />
       )}
     </div>
   );

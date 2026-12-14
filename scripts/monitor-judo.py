@@ -17,7 +17,10 @@ def event_report(event, now):
     report = {'event': event['name'], 'date': event['date'], 'status': 'review',
               'official': {tab: f'{url}/{tab}' for tab in ('draw', 'judoka', 'contests', 'results')}}
     report['catalog_bouts'] = len(event['bouts'])
-    report['catalog_completed_bouts'] = sum(bout[5] in (0, 1) for bout in event['bouts'])
+    report['catalog_completed_bouts'] = sum(bout[5] in (0, 1) or (len(bout) > 11 and (bout[11] or {}).get('shared_win', False))
+                                         for bout in event['bouts'])
+    if event.get('officialDraw') and event['bouts']:
+        report['status'] = 'official_pairings_loaded'
     if event.get('drawAt'):
         draw_at = datetime.fromisoformat(event['drawAt'])
         report['scheduled_draw'] = {'at': event['drawAt'], 'source': event['drawScheduleSource']}

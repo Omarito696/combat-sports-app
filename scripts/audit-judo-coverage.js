@@ -8,16 +8,21 @@ const portraits = read('../src/data/judoPortraits.json');
 const weighIns = read('../src/data/judoWeighIns.json');
 const recordedHeights = read('../src/data/judoRecordedHeights.json');
 const athletes = new Set();
+const titleHolders = new Set();
 const events = archive.map(event => {
   const coverage = {
     bouts: event.bouts.length, completed: 0, withScores: 0, withFinishTimes: 0,
     withReportedPenalties: 0, withRecordedActions: 0, withTimedFinishTechnique: 0,
   };
-  for (const [, left, right, leftScore, rightScore, winner, , , finishTime, , , details] of event.bouts) {
+  for (const [stage, left, right, leftScore, rightScore, winner, , , finishTime, , , details] of event.bouts) {
     athletes.add(left.key);
     athletes.add(right.key);
-    if (winner !== 0 && winner !== 1) continue;
+    if (winner !== 0 && winner !== 1 && !details?.shared_win) continue;
     coverage.completed++;
+    if (stage === 'Gold medal match') {
+      if (winner === 0 || details?.shared_win) titleHolders.add(left.key);
+      if (winner === 1 || details?.shared_win) titleHolders.add(right.key);
+    }
     if (leftScore != null && rightScore != null) coverage.withScores++;
     if (finishTime != null) coverage.withFinishTimes++;
     if (details?.penalties?.some(Boolean)) coverage.withReportedPenalties++;
@@ -35,6 +40,9 @@ const profileCoverage = {
   withDatedBodyWeight: [...athletes].filter(key => Object.hasOwn(weighIns, key)).length,
   withPublishedWeighIn: [...athletes].filter(key => weighIns[key]?.type === 'weigh-in').length,
   withDatedHeight: [...athletes].filter(key => Object.hasOwn(recordedHeights, key)).length,
+  withWeighInAndListedHeight: [...athletes].filter(key => weighIns[key]?.type === 'weigh-in' &&
+    (profiles[key]?.height != null || Object.hasOwn(recordedHeights, key))).length,
+  withCataloguedTitle: titleHolders.size,
   withWikidata: linkedProfiles.filter(profile => profile?.qid).length,
   withBirthDate: linkedProfiles.filter(profile => profile?.birth).length,
   withHeight: linkedProfiles.filter(profile => profile?.height != null).length,

@@ -1,3 +1,4 @@
+import { normalizeJudoTextSnapshot } from '../server/judo-text-feed.js';
 import { readFileSync } from 'node:fs';
 import { createWrestlingReplay } from '../server/wrestling-live-replay.js';
 import assert from 'node:assert/strict';
@@ -139,4 +140,28 @@ test('replay advances through scheduled observations, an outage and final scorin
   assert.equal((await read(8000)).clockRemaining, null);
   assert.equal((await read(12000)).actions[1].label, 'Penalty point');
   assert.equal((await read(16000)).result.official, true);
+});
+
+test('judo text snapshots separate sourced announcements from unsupported text', () => {
+  const source = 'https://example.test/judo-live/contest-42';
+  const snapshot = { bouts: [{
+    id: '10000000-0000-4000-8000-100000000001', phase: 'wrestling',
+    source, judoka: ['White', 'Blue'], updatedAt: '2026-12-18T10:00:00Z',
+    updates: [
+      { sequence: 3, source, judoka: 'Blue', text: 'Scoring hold: Kesa-gatame' },
+      { sequence: 1, source, judoka: 'White', text: 'Throw attempt: Uchi-mata' },
+      { sequence: 2, source, judoka: 'Blue', text: 'Maybe it was Ippon' },
+      { sequence: 4, source: 'https://example.test/judo-live-copy/a', judoka: 'Blue', text: 'Ippon' },
+      { sequence: 5, source, judoka: 'Someone else', text: 'Ippon' },
+    ],
+  }] };
+  const trusted = ['https://example.test/judo-live'];
+  const [{ actions, judoScore }] = normalizeJudoTextSnapshot(snapshot, trusted).bouts;
+  assert.deepEqual(actions.map(({ side, kind, label, source }) => ({ side, kind, label, source })), [
+    { side: 'a', kind: 'throw_attempt', label: 'Uchi-mata', source },
+    { side: 'b', kind: 'osaekomi_scored', label: 'Kesa-gatame', source },
+  ]);
+  assert.deepEqual(judoScore, {});
+  snapshot.bouts[0].phase = 'finished';
+  assert.deepEqual(normalizeJudoTextSnapshot(snapshot, trusted).bouts, []);
 });
