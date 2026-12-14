@@ -66,6 +66,9 @@ export function createWrestlingLiveRelay({ load, now = Date.now, pollMs = 2000 }
         ['ippon', 'wazaAri', 'yuko', 'shido'].map(field => [field, nonnegative(bout.judoScore[corner]?.[field])]),
       )]),
     ) : null;
+    const actions = Array.isArray(bout.actions) && (active || final)
+      ? judoScore ? bout.actions : bout.actions.slice(-20)
+      : [];
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify({
       connected: active,
@@ -75,7 +78,7 @@ export function createWrestlingLiveRelay({ load, now = Date.now, pollMs = 2000 }
       points,
       cautions,
       ...(judoScore && { judoScore, goldenScore: bout.goldenScore === true }),
-      actions: (active || final) && Array.isArray(bout.actions) ? bout.actions.slice(-20).map(action => {
+      actions: actions.map(action => {
         const kind = judoScore && (unscoredJudoKinds.has(action?.kind) || scoredJudoKinds.has(action?.kind))
           ? action.kind : null;
         const holdDuration = judoHoldKinds.has(kind) ? nonnegative(action.holdDuration) : null;
@@ -85,7 +88,7 @@ export function createWrestlingLiveRelay({ load, now = Date.now, pollMs = 2000 }
           ...(kind && { kind }),
           ...(holdDuration != null && { holdDuration }),
         };
-      }) : [],
+      }),
       result: final ? { winner: side(bout.result?.winner), method: label(bout.result?.method),
         official: bout.result?.official === true } : null,
     }));
