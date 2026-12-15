@@ -1,13 +1,35 @@
 """Check open judo event revisions and report official references for review."""
 import json
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
-from urllib.request import Request, urlopen
+from urllib.error import HTTPError
+from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
 ARCHIVE = Path(__file__).with_name('data') / 'judo.json'
 API = 'https://en.wikipedia.org/w/api.php'
 HEADERS = {'User-Agent': 'CombatSportsCatalog/1.0 (Judo source review; https://github.com/Omarito696/combat-sports-app)'}
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *_args, **_kwargs):
+        return None
+
+
+def official_page_status(url):
+    # Check publication status without downloading or parsing the page.
+    try:
+        request = Request(url, headers=HEADERS, method='HEAD')
+        with build_opener(NoRedirect()).open(request, timeout=5) as response:
+            return {'status': 'reachable', 'http_status': response.status}
+    except HTTPError as error:
+        with error:
+            if error.code in (301, 302, 303, 307, 308):
+                return {'status': 'redirect', 'http_status': error.code}
+            return {'status': 'unavailable', 'http_status': error.code}
+    except OSError as error:
+        return {'status': 'unverified', 'reason': str(error)}
 
 
 def event_report(event, now):
@@ -26,6 +48,11 @@ def event_report(event, now):
         report['scheduled_draw'] = {'at': event['drawAt'], 'source': event['drawScheduleSource']}
         if not report['catalog_bouts']:
             report['status'] = 'awaiting_official_draw' if now < draw_at else 'verify_official_draw'
+    if event.get('status') == 'upcoming':
+        if event.get('drawAt') and now >= datetime.fromisoformat(event['drawAt']):
+            report['draw_page'] = official_page_status(report['official']['draw'])
+        if now.date() >= date.fromisoformat(event['date']):
+            report['results_page'] = official_page_status(report['official']['results'])
     if not event.get('reviewArticle'):
         report['open_source_status'] = 'article_not_configured'
         return report
@@ -53,9 +80,11 @@ def main():
     now = datetime.now(timezone.utc)
     today = now.date()
     events = json.loads(ARCHIVE.read_text(encoding='utf-8'))
-    report = [event_report(event, now) for event in events if (event.get('reviewArticle') or
+    tracked = [event for event in events if (event.get('reviewArticle') or
                (event.get('status') == 'upcoming' and event.get('organization') == 'IJF' and event.get('officialSource'))) and
               today - timedelta(days=14) <= date.fromisoformat(event['date']) <= today + timedelta(days=90)]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        report = list(pool.map(lambda event: event_report(event, now), tracked))
     print(json.dumps({'as_of': today.isoformat(), 'events': report}, indent=2, ensure_ascii=False))
 
 
