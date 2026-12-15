@@ -159,7 +159,7 @@ export default function FighterProfile() {
 
   const judoka = profile?.discipline === 'Judo';
   const { data: fights = [], isLoading: fightsLoading } = useQuery({
-    queryKey: ['fighter-fights', profile?.id, decodedName],
+    queryKey: ['fighter-fights', profile?.id, decodedName, judoka],
     queryFn: async () => {
       const groups = await Promise.all(['a', 'b'].flatMap(corner => judoka && profile?.id
         ? [base44.entities.Fight.filter({ [`fighter_${corner}_id`]: profile.id, discipline: 'Judo' }, '-created_date', null)]
@@ -209,7 +209,7 @@ export default function FighterProfile() {
     && (fight.winner_id ? fight.winner_id === profile?.id : fight.winner_name === decodedName));
 
   const judoBouts = judoka ? fights.filter(fight =>
-    fight.discipline === 'Judo' && fight.status === 'completed' && (fight.winner_id || fight.statistics?.judo?.shared_win)
+    fight.discipline === 'Judo' && fight.status === 'completed'
     && [fight.fighter_a_id, fight.fighter_b_id].includes(profile.id)) : [];
   const judoEvents = new Map(judoka ? olympicEvents.map(event => [event.id, event]) : []);
   const judoCareer = judoBouts.map(fight => ({
@@ -454,7 +454,7 @@ export default function FighterProfile() {
                   {judoCareer.map(({ fight, event, opponent, medal }) => (
                     <li key={fight.id} className="py-2 text-sm">
                       <Link className="font-medium text-primary hover:underline" to={`/fights/${fight.id}`}>
-                        {fight.statistics?.judo?.shared_win ? 'Joint win' : /walkover|fusen.gachi/i.test(fight.method ?? '') ? 'Walkover' : fight.winner_id === profile.id ? 'Won' : 'Lost'} vs. {opponent}
+                        {fight.statistics?.judo?.shared_win ? 'Joint win' : /walkover|fusen.gachi/i.test(fight.method ?? '') ? 'Walkover' : fight.winner_id === profile.id ? 'Won' : fight.winner_id ? 'Lost' : 'Outcome unlisted'} vs. {opponent}
                       </Link>
                       <p className="text-xs text-muted-foreground">
                         {[event?.date?.slice(0, 10), event?.name, medal ?? fight.card_section, fight.weight_class, fight.method, fight.finish_time]
@@ -515,16 +515,17 @@ export default function FighterProfile() {
           {fights.length === 0 ? (
             <NoLiveData message="No fight records in database for this fighter." />
           ) : fights.map(fight => {
-            const isA = fight.fighter_a_id === profile.id || fight.fighter_a_name === decodedName;
+            const isA = fight.fighter_a_id ? fight.fighter_a_id === profile.id : fight.fighter_a_name === decodedName;
             const opponent = isA ? fight.fighter_b_name : fight.fighter_a_name;
-            const won = fight.winner_id ? fight.winner_id === profile.id : fight.winner_name === decodedName;
+            const sharedWin = Boolean(fight.statistics?.judo?.shared_win);
+            const won = sharedWin || (fight.winner_id ? fight.winner_id === profile.id : fight.winner_name === decodedName);
             const lost = Boolean(fight.winner_id || fight.winner_name) && !won;
             return (
               <Link key={fight.id} to={`/fights/${fight.id}`}
                 className="flex items-center gap-3 p-3 rounded-xl border border-border/40 bg-card/40 hover:border-primary/30 transition-all">
                 <span className={cn('text-xs font-bold uppercase w-6 text-center',
                   won && 'text-green-400', lost && 'text-red-400', !fight.winner_name && 'text-muted-foreground')}>
-                  {won ? 'W' : lost ? 'L' : fight.status === 'scheduled' ? 'vs' : '—'}
+                  {sharedWin ? 'Joint W' : won ? 'W' : lost ? 'L' : fight.status === 'scheduled' ? 'vs' : '—'}
                 </span>
                 <div className="flex-1">
                   <p className="text-sm font-semibold">{opponent}</p>

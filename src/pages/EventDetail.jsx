@@ -158,6 +158,22 @@ export default function EventDetail() {
         </a>
       )}
 
+      {event.discipline === 'Judo' && event.card_source_type === 'official_org'
+        && /^https:\/\/(?:www\.)?ijf\.org\/events\/[a-z0-9_]+\/?$/i.test(event.card_source_url ?? '')
+        && event.status !== 'completed' && (
+        <nav className="flex flex-wrap gap-x-4 gap-y-2 text-sm" aria-label="Official judo coverage">
+          {[
+            ['Published draw', `${event.card_source_url.replace(/\/$/, '')}/draw`],
+            ['Official contests', `${event.card_source_url.replace(/\/$/, '')}/contests`],
+            ['JudoTV live coverage', 'https://judotv.com/'],
+            ['IJF announcements on Telegram', 'https://t.me/s/ijudo'],
+          ].map(([label, url]) => (
+            <a key={label} href={url} target="_blank" rel="noopener noreferrer"
+              className="text-primary underline underline-offset-4">{label}</a>
+          ))}
+        </nav>
+      )}
+
       {event.name === '2026 National Duals Invitational · Stanford vs. Ohio State'
         && event.status === 'upcoming' && Date.now() < Date.parse('2026-12-12T17:00:00Z') && (
         <section className="space-y-2 rounded-xl border p-4" aria-label="Probable starters">
