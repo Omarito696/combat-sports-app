@@ -165,3 +165,44 @@ test('judo text snapshots separate sourced announcements from unsupported text',
   snapshot.bouts[0].phase = 'finished';
   assert.deepEqual(normalizeJudoTextSnapshot(snapshot, trusted).bouts, []);
 });
+
+test('judo commentary travels through the same replay and HTTP relay as wrestling', async t => {
+  const start = Date.UTC(2026, 0, 1);
+  let now = start;
+  const source = 'https://example.test/judo-contests/42';
+  const id = '10000000-0000-4000-8000-100000000042';
+  const bout = { id, source, judoka: ['Akari Omori', 'Inbal Shemesh'] };
+  const updates = [
+    { sequence: 2, source, judoka: 'Inbal Shemesh', text: 'Osae-komi attempt: Kesa-gatame' },
+    { sequence: 1, source, judoka: 'Akari Omori', text: 'Throw attempt: Ashi-guruma' },
+    { sequence: 3, source, judoka: 'Akari Omori', text: 'Scoring throw: Ashi-guruma' },
+  ];
+  const replay = createWrestlingReplay([
+    { atMs: 0, bouts: [{ ...bout, phase: 'waiting' }] },
+    { atMs: 1000, bouts: [{ ...bout, phase: 'wrestling', updates }] },
+    { atMs: 2000, bouts: null },
+    { atMs: 3000, bouts: [{ ...bout, phase: 'finished', updates,
+      result: { source, official: true, winner: 'a', method: 'Ippon' } }] },
+  ], () => now);
+  const { server, refresh } = createWrestlingLiveRelay({
+    load: async () => normalizeJudoTextSnapshot(await replay(), ['https://example.test/judo-contests']),
+    now: () => now, pollMs: 60_000,
+  });
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const read = async offset => {
+    now = start + offset;
+    await refresh();
+    return fetch(`http://127.0.0.1:${server.address().port}/api/wrestling-live?fight=${id}`).then(res => res.json());
+  };
+  assert.equal((await read(0)).phase, 'waiting');
+  const live = await read(1000);
+  assert.deepEqual(live.actions.map(({ side, kind, label }) => [side, kind, label]), [
+    ['a', 'throw_attempt', 'Ashi-guruma'],
+    ['b', 'osaekomi_attempt', 'Kesa-gatame'],
+    ['a', 'throw_scored', 'Ashi-guruma'],
+  ]);
+  assert.deepEqual((await read(2000)).actions, []);
+  assert.equal((await read(3000)).result.official, true);
+});
