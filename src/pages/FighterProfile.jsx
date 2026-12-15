@@ -227,6 +227,14 @@ export default function FighterProfile() {
   const contestedJudoBouts = judoBouts.filter(fight => !/walkover|fusen.gachi/i.test(fight.method ?? ''));
   const judoWins = contestedJudoBouts.filter(fight => fight.winner_id === profile.id).length;
   const judoLosses = contestedJudoBouts.filter(fight => fight.winner_id && fight.winner_id !== profile.id).length;
+  const judoIpponWins = contestedJudoBouts.filter(fight => {
+    if (fight.winner_id !== profile.id) return false;
+    const wonAsA = fight.fighter_a_id === profile.id;
+    const winningScore = wonAsA ? fight.fighter_a_score : fight.fighter_b_score;
+    const opponentPenalty = fight.statistics?.judo?.penalties?.[wonAsA ? 1 : 0];
+    return /\bippon\b/i.test(winningScore ?? '') && !/hansoku.make/i.test(opponentPenalty ?? '')
+      && !/hansoku.make|disqualif/i.test(fight.method ?? '');
+  }).length;
   const judoJointWins = contestedJudoBouts.filter(fight => fight.statistics?.judo?.shared_win).length;
   const judoTitles = judoCareer.filter(({ medal }) => medal === 'Gold');
   const judoMedals = judoCareer.filter(({ medal, event }) => medal && event?.organization === 'Olympics')
@@ -325,6 +333,7 @@ export default function FighterProfile() {
           ) : !olympicWrestler && <p className="mt-3 text-xs text-muted-foreground">Career record unavailable</p>}
           {judoBouts.length > 0 && <div className="mt-3 space-y-1 text-xs text-muted-foreground">
             <p>Recorded judo bouts · {judoWins} wins · {judoLosses} losses{judoJointWins > 0 && ` · ${judoJointWins} joint wins`}</p>
+            {judoIpponWins > 0 && <p>{judoIpponWins} recorded ippon wins excluding known disqualifications</p>}
             {judoMedals.length > 0 && <p>Individual Olympic medals · {judoMedals.join(' · ')}</p>}
           </div>}
           {profile.discipline === 'Judo' && profile.wikidata_id && <a
@@ -395,8 +404,8 @@ export default function FighterProfile() {
               <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
                 {[
                   ['Gender division', judoGender],
-                  ['Nationality', profile.nationality],
-                  ['Competition weight classes', judoDivisions.join(', ') || null],
+                  ['Represented country or team', profile.nationality],
+                  ['Competition weight classes', judoDivisions.join(', ') || profile.weight_class],
                 ].map(([label, value]) => (
                   <div key={label}>
                     <dt className="text-xs text-muted-foreground">{label}</dt>
