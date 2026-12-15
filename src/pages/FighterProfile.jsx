@@ -216,7 +216,7 @@ export default function FighterProfile() {
     fight,
     event: judoEvents.get(fight.event_id),
     opponent: fight.fighter_a_id === profile.id ? fight.fighter_b_name : fight.fighter_a_name,
-    medal: fight.card_section === 'Gold medal match' ? (fight.statistics?.judo?.shared_win || fight.winner_id === profile.id ? 'Gold' : 'Silver')
+    medal: fight.card_section === 'Gold medal match' && (fight.winner_id || fight.statistics?.judo?.shared_win) ? (fight.statistics?.judo?.shared_win || fight.winner_id === profile.id ? 'Gold' : 'Silver')
       : fight.card_section === 'Bronze medal match' && fight.winner_id === profile.id ? 'Bronze' : null,
   })).sort((a, b) => String(b.event?.date ?? '').localeCompare(String(a.event?.date ?? '')));
   const judoDivisions = [...new Set(judoBouts.map(fight => fight.weight_class?.replace(/^(Men|Women)'s\s+/i, ''))
@@ -236,7 +236,7 @@ export default function FighterProfile() {
       && !/hansoku.make|disqualif/i.test(fight.method ?? '');
   }).length;
   const judoJointWins = contestedJudoBouts.filter(fight => fight.statistics?.judo?.shared_win).length;
-  const judoTitles = judoCareer.filter(({ medal }) => medal === 'Gold');
+  const judoPodiums = judoCareer.filter(({ medal }) => medal);
   const judoMedals = judoCareer.filter(({ medal, event }) => medal && event?.organization === 'Olympics')
     .map(({ medal }) => medal);
 
@@ -438,12 +438,12 @@ export default function FighterProfile() {
           {judoka && (
             <section className="rounded-xl border border-border/40 bg-card/40 p-4">
               <h2 className="text-sm font-semibold">Recorded career history</h2>
-              {judoTitles.length > 0 && <details className="mt-3 rounded-md border p-3" open>
-                <summary className="cursor-pointer text-sm font-medium">Recorded tournament titles ({judoTitles.length})</summary>
+              {judoPodiums.length > 0 && <details className="mt-3 rounded-md border p-3" open>
+                <summary className="cursor-pointer text-sm font-medium">Recorded titles and medals ({judoPodiums.length})</summary>
                 <ul className="mt-2 space-y-1 text-sm">
-                  {judoTitles.map(({ fight, event }) => <li key={fight.id}>
+                  {judoPodiums.map(({ fight, event, medal }) => <li key={fight.id}>
                     <Link className="text-primary hover:underline" to={`/fights/${fight.id}`}>
-                      {[event?.name, fight.weight_class, fight.statistics?.judo?.shared_win && 'Joint gold'].filter(Boolean).join(' · ')}
+                      {[event?.name, fight.weight_class, fight.statistics?.judo?.shared_win ? 'Joint gold' : medal].filter(Boolean).join(' · ')}
                     </Link>
                   </li>)}
                 </ul>
@@ -529,6 +529,9 @@ export default function FighterProfile() {
                 </span>
                 <div className="flex-1">
                   <p className="text-sm font-semibold">{opponent}</p>
+                  {judoka && judoEvents.has(fight.event_id) && <p className="text-xs text-muted-foreground">
+                    {[judoEvents.get(fight.event_id).date?.slice(0, 10), judoEvents.get(fight.event_id).name, fight.weight_class].filter(Boolean).join(' · ')}
+                  </p>}
                   {fight.method && <p className="text-xs text-muted-foreground">
                     {fight.method}{fight.finish_round != null && ` · R${fight.finish_round}`}
                   </p>}
