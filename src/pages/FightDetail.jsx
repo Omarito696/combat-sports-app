@@ -347,6 +347,12 @@ export default function FightDetail() {
         </div>
       )}
 
+      {isCompleted && fight.statistics?.judo?.finish_technique_status === 'not_applicable' && (
+        <p className="text-sm text-muted-foreground">
+          Finishing technique is not applicable to this result.
+        </p>
+      )}
+
       {isCompleted && fight.statistics?.judo?.penalties?.some(Boolean) && (
         <section className="rounded-xl border border-border/60 p-4" aria-label="Judo penalties">
           <h2 className="text-sm font-semibold">Recorded penalties</h2>
