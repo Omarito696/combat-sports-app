@@ -329,6 +329,10 @@ export default function FightDetail() {
                 <p className="text-xs text-muted-foreground">{fight.fighter_b_name}</p>
               </div>
             </div>
+            {fight.statistics?.judo?.scorecard_source && (
+              <a href={fight.statistics.judo.scorecard_source} target="_blank" rel="noreferrer"
+                className="mt-2 block text-center text-xs text-primary underline">Scorecard source</a>
+            )}
           </div>
         )}
       </div>
@@ -370,8 +374,8 @@ export default function FightDetail() {
               <li key={name}>{name} · {fight.statistics.judo.penalties[i] ?? '—'}</li>
             ))}
           </ul>
-          <a href={fight.statistics.judo.source} target="_blank" rel="noreferrer"
-            className="mt-2 inline-block text-xs text-primary underline">Scoring source</a>
+          <a href={fight.statistics.judo.penalties_source ?? fight.statistics.judo.source} target="_blank" rel="noreferrer"
+            className="mt-2 inline-block text-xs text-primary underline">Penalty source</a>
         </section>
       )}
       {isCompleted && Boolean(fight.statistics?.judo?.actions?.length) && (

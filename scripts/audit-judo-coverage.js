@@ -7,26 +7,37 @@ const careerLinks = read('../src/data/judoRecordLinks.json');
 const portraits = read('../src/data/judoPortraits.json');
 const weighIns = read('../src/data/judoWeighIns.json');
 const recordedHeights = read('../src/data/judoRecordedHeights.json');
-const historical = { activeBouts: 0, complete: 0, walkoversOrWithdrawals: 0, correctedPairings: 0, missing: [] };
+const historical = { activeBouts: 0, complete: 0, walkoversOrWithdrawals: 0, correctedPairings: 0, byYear: {}, missing: [] };
 for (const event of archive.filter(event => event.year < 2000)) {
+  const year = historical.byYear[event.year] ??= {
+    bouts: 0, withScores: 0, withPenalties: 0, withNamedFinish: 0, fields: [0, 0, 0, 0, 0, 0],
+  };
   for (const [, left, right, leftScore, rightScore, winner, method, , time, , , details] of event.bouts) {
     if (details?.pairing_correction_source) {
       historical.correctedPairings++;
       continue;
     }
     historical.activeBouts++;
+    year.bouts++;
     const hasWinner = winner === 0 || winner === 1;
     const noContest = hasWinner && /walkover|fusen.gachi|withdrawal|kiken.gachi/i.test(method ?? '');
-    const fields = [
-      hasWinner,
-      method && method !== 'Victory',
-      leftScore != null && rightScore != null,
-      time,
+    const hasScores = leftScore != null && rightScore != null;
+    const hasNamedFinish = Boolean(time && details?.actions?.some(action =>
+      action.side === winner && action.technique && action.elapsed === time &&
+      (/^(Finish|Winning technique|Ippon)$/i.test(action.call) ||
+        (/waza-ari.*ippon/i.test(method ?? '') && /waza-ari/i.test(action.call)))
+    ));
+    const fields = [hasWinner, method && method !== 'Victory', hasScores, time, hasNamedFinish].filter(Boolean).length;
+    if (hasScores) year.withScores++;
+    if (details?.penalties?.some(Boolean)) year.withPenalties++;
+    if (hasNamedFinish) year.withNamedFinish++;
+    if (!noContest) year.fields[fields]++;
+    if (noContest) historical.walkoversOrWithdrawals++;
+    const coverageFields = [hasWinner, method && method !== 'Victory', hasScores, time,
       details?.actions?.some(action => action.technique),
     ].filter(Boolean).length;
-    if (noContest) historical.walkoversOrWithdrawals++;
-    if (noContest || fields >= 3) historical.complete++;
-    else historical.missing.push({ event: event.name, athletes: [left.name, right.name], fields });
+    if (noContest || coverageFields >= 3) historical.complete++;
+    else historical.missing.push({ event: event.name, athletes: [left.name, right.name], fields: coverageFields });
   }
 }
 const athletes = new Set();
