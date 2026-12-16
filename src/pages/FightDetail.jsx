@@ -388,6 +388,13 @@ export default function FightDetail() {
         <a href={fight.statistics.judo.statistics_source} target="_blank" rel="noreferrer"
           className="text-xs text-muted-foreground hover:underline">Score and timing source</a>
       )}
+      {fight.statistics?.judo?.pairing_review_source && (
+        <p className="text-xs text-muted-foreground">
+          This pairing conflicts with the archived results.{' '}
+          <a href={fight.statistics.judo.pairing_review_source} target="_blank" rel="noreferrer"
+            className="underline">View archive</a>
+        </p>
+      )}
       {isCompleted && fight.statistics?.judo?.regulation_time_source && (
         <a href={fight.statistics.judo.regulation_time_source} target="_blank" rel="noreferrer"
           className="text-xs text-muted-foreground hover:underline">Historical bout duration rules</a>
