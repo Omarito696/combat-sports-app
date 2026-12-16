@@ -187,6 +187,14 @@ export default function FightDetail() {
     </div>
   );
 
+  if (fight.statistics?.judo?.pairing_correction_source) return (
+    <div className="flex flex-col items-center justify-center gap-4 py-24">
+      <p className="text-muted-foreground">This pairing was entered in error.</p>
+      <a href={fight.statistics.judo.pairing_correction_source} target="_blank" rel="noreferrer"
+        className="text-sm text-primary underline">View the archived bracket</a>
+    </div>
+  );
+
   const [fighterA, fighterB] = fighters;
   const isCompleted = fight.status === 'completed';
   const isLive = fight.status === 'live';

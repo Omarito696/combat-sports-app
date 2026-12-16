@@ -7,14 +7,38 @@ const careerLinks = read('../src/data/judoRecordLinks.json');
 const portraits = read('../src/data/judoPortraits.json');
 const weighIns = read('../src/data/judoWeighIns.json');
 const recordedHeights = read('../src/data/judoRecordedHeights.json');
+const historical = { activeBouts: 0, complete: 0, walkoversOrWithdrawals: 0, correctedPairings: 0, missing: [] };
+for (const event of archive.filter(event => event.year < 2000)) {
+  for (const [, left, right, leftScore, rightScore, winner, method, , time, , , details] of event.bouts) {
+    if (details?.pairing_correction_source) {
+      historical.correctedPairings++;
+      continue;
+    }
+    historical.activeBouts++;
+    const hasWinner = winner === 0 || winner === 1;
+    const noContest = hasWinner && /walkover|fusen.gachi|withdrawal|kiken.gachi/i.test(method ?? '');
+    const fields = [
+      hasWinner,
+      method && method !== 'Victory',
+      leftScore != null && rightScore != null,
+      time,
+      details?.actions?.some(action => action.technique),
+    ].filter(Boolean).length;
+    if (noContest) historical.walkoversOrWithdrawals++;
+    if (noContest || fields >= 3) historical.complete++;
+    else historical.missing.push({ event: event.name, athletes: [left.name, right.name], fields });
+  }
+}
 const athletes = new Set();
 const titleHolders = new Set();
 const events = archive.map(event => {
   const coverage = {
-    bouts: event.bouts.length, completed: 0, withScores: 0, withFinishTimes: 0,
+    bouts: 0, completed: 0, withScores: 0, withFinishTimes: 0,
     withReportedPenalties: 0, withRecordedActions: 0, withTimedFinishTechnique: 0,
   };
   for (const [stage, left, right, leftScore, rightScore, winner, , , finishTime, , , details] of event.bouts) {
+    if (details?.pairing_correction_source) continue;
+    coverage.bouts++;
     athletes.add(left.key);
     athletes.add(right.key);
     if (winner !== 0 && winner !== 1 && !details?.shared_win) continue;
@@ -53,4 +77,4 @@ const boutCoverage = Object.fromEntries(
   ['bouts', 'completed', 'withScores', 'withFinishTimes', 'withReportedPenalties', 'withRecordedActions', 'withTimedFinishTechnique']
     .map(field => [field, events.reduce((total, event) => total + event[field], 0)]),
 );
-console.log(JSON.stringify({ profileCoverage, boutCoverage, events }, null, 2));
+console.log(JSON.stringify({ profileCoverage, boutCoverage, historical, events }, null, 2));

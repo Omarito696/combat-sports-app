@@ -68,7 +68,8 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
         throw new Error(`Invalid joint judo result in ${event.name}`);
       }
       const winner = [left, right][winnerIndex];
-      const completed = Boolean(winner || sharedWin);
+      const withdrawnPairing = judo && Boolean(scoreDetails?.pairing_correction_source);
+      const completed = !withdrawnPairing && Boolean(winner || sharedWin);
       const legacyMedal = legacy && stage.includes('medal match') && legacyMedalKeys.get(winner?.name);
       if (legacyMedal && winnerIndex === 1) {
         [left, right] = [right, left];
@@ -100,11 +101,13 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
           : `match:${event.id}:${stage}:${[left.key, right.key].sort().join('|')}`),
         event_id: event.id, discipline, weight_class: boutWeight ?? weight,
         fighter_a_id: ids[0], fighter_b_id: ids[1], fighter_a_name: left.name, fighter_b_name: right.name,
-        status: completed ? 'completed' : 'scheduled', winner_id: winnerId ?? null, winner_name: winner?.name ?? null, method,
+        status: withdrawnPairing ? 'cancelled' : completed ? 'completed' : 'scheduled',
+        winner_id: completed ? winnerId ?? null : null, winner_name: completed ? winner?.name ?? null : null,
+        method: withdrawnPairing ? null : method,
         is_main_event: stage === 'Gold medal match' || (organization === 'RAF' && index === 0),
         is_title_fight: Boolean(titleBout), order: index + 1, card_section: stage,
         rounds: bracket.rounds ?? (['NCAA', 'RAF'].includes(organization) || (organization === 'Olympics' && [1968, 1972, 1976].includes(year)) || Array.isArray(leftScore) ? 3 : 2),
-        finish_time: finishTime ?? null, finish_round: finishPeriod ?? null,
+        finish_time: withdrawnPairing ? null : finishTime ?? null, finish_round: withdrawnPairing ? null : finishPeriod ?? null,
         fighter_a_score: scoreA, fighter_b_score: scoreB,
         result_source_url: completed ? resultSource : null, result_source_type: completed ? resultSourceType : null,
         result_confidence: completed ? 'medium' : 'low',
@@ -123,8 +126,9 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
       });
       return fight;
     });
-  const verification = verifyEvent(event, bracketFights, [...bracketAthletes.values()]);
-  if (verification.verified_fight_count !== bouts.length) {
+  const activeBracketFights = bracketFights.filter(fight => fight.status !== 'cancelled');
+  const verification = verifyEvent(event, activeBracketFights, [...bracketAthletes.values()]);
+  if (verification.verified_fight_count !== activeBracketFights.length) {
     throw new Error(`Invalid tournament bracket ${event.name}: ${JSON.stringify(verification.fight_verifications.filter(x => !x.verification.valid))}`);
   }
   events.push(event);
@@ -175,7 +179,7 @@ if (deltaArgument && fights.length && process.argv.includes('--publish')) {
     ['fighter', [...athletes.values()], additional],
     ['event', events.filter(row => row.status === 'completed')],
     ['event', events.filter(row => row.status === 'upcoming'), true],
-    ['fight', fights.filter(row => row.status === 'completed')],
+    ['fight', fights.filter(row => row.status === 'completed' || row.status === 'cancelled')],
     ['fight', fights.filter(row => row.status === 'scheduled'), true],
     ['fight_event', updates],
   ];
