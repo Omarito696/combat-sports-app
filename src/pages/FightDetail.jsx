@@ -378,11 +378,14 @@ export default function FightDetail() {
           </ol>
           <a href={fight.statistics.judo.contest_report} target="_blank" rel="noreferrer"
             className="mt-2 inline-block text-xs text-primary underline">Bout action source</a>
-          {fight.statistics.judo.statistics_source && fight.statistics.judo.statistics_source !== fight.statistics.judo.contest_report && (
-            <a href={fight.statistics.judo.statistics_source} target="_blank" rel="noreferrer"
-              className="ml-3 mt-2 inline-block text-xs text-primary underline">Score and timing source</a>
-          )}
         </section>
+      )}
+      {isCompleted && fight.statistics?.judo?.statistics_source && (
+        !fight.statistics.judo.actions?.length ||
+        fight.statistics.judo.statistics_source !== fight.statistics.judo.contest_report
+      ) && (
+        <a href={fight.statistics.judo.statistics_source} target="_blank" rel="noreferrer"
+          className="text-xs text-muted-foreground hover:underline">Score and timing source</a>
       )}
       {isCompleted && <BoutStatistics statistics={fight.statistics} names={[fight.fighter_a_name, fight.fighter_b_name]} />}
       {isResultsFeed && <a className="text-xs text-muted-foreground hover:underline"
