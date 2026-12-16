@@ -280,6 +280,7 @@ export default function FightDetail() {
                 {(fight.finish_round || fight.finish_time) && (
                   <p className="text-xs text-muted-foreground">
                     {[fight.finish_round && `R${fight.finish_round}`, fight.finish_time].filter(Boolean).join(' · ')}
+                    {fight.statistics?.judo?.regulation_time_source && ' (end of regulation)'}
                   </p>
                 )}
               </div>
@@ -386,6 +387,10 @@ export default function FightDetail() {
       ) && (
         <a href={fight.statistics.judo.statistics_source} target="_blank" rel="noreferrer"
           className="text-xs text-muted-foreground hover:underline">Score and timing source</a>
+      )}
+      {isCompleted && fight.statistics?.judo?.regulation_time_source && (
+        <a href={fight.statistics.judo.regulation_time_source} target="_blank" rel="noreferrer"
+          className="text-xs text-muted-foreground hover:underline">Historical bout duration rules</a>
       )}
       {isCompleted && <BoutStatistics statistics={fight.statistics} names={[fight.fighter_a_name, fight.fighter_b_name]} />}
       {isResultsFeed && <a className="text-xs text-muted-foreground hover:underline"
