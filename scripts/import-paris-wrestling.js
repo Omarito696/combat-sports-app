@@ -98,7 +98,7 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
           : officialResult ? 'official_org' : (source ? 'wikipedia' : cardSourceType);
       const fight = {
         id: uuid(legacyMedal ? `match:${legacyMedal}`
-          : `match:${event.id}:${stage}:${[left.key, right.key].sort().join('|')}`),
+          : `match:${event.id}:${stage}:${[left.key, right.key].sort().join('|')}${judo && boutWeight?.endsWith(' Open') ? `:${boutWeight}` : ''}`),
         event_id: event.id, discipline, weight_class: boutWeight ?? weight,
         fighter_a_id: ids[0], fighter_b_id: ids[1], fighter_a_name: left.name, fighter_b_name: right.name,
         status: withdrawnPairing ? 'cancelled' : completed ? 'completed' : 'scheduled',
