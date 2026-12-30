@@ -289,6 +289,7 @@ export default function FightDetail() {
                   <p className="text-xs text-muted-foreground">
                     {[fight.finish_round && `R${fight.finish_round}`, fight.finish_time].filter(Boolean).join(' · ')}
                     {fight.statistics?.judo?.regulation_time_source && ' (end of regulation)'}
+                    {fight.statistics?.judo?.duration_basis && ' (calculated)'}
                   </p>
                 )}
               </div>
@@ -360,9 +361,9 @@ export default function FightDetail() {
         </div>
       )}
 
-      {isCompleted && fight.statistics?.judo?.finish_technique_status === 'not_applicable' && (
+      {isCompleted && fight.statistics?.judo?.finish_method && fight.statistics.judo.finish_method !== fight.method && (
         <p className="text-sm text-muted-foreground">
-          Finishing technique is not applicable to this result.
+          {fight.statistics.judo.finish_method}
         </p>
       )}
 
