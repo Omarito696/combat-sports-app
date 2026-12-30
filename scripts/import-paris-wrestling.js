@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 import { loadEnv } from 'vite';
+import { judoFinishMethod } from '../src/lib/judoFinish.js';
 import { verifyEvent } from '../src/lib/verification.js';
 
 const deltaArgument = process.argv.find(arg => arg.startsWith('--raf-results='));
@@ -96,6 +97,9 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
       const resultSourceType = adcc && resultSource?.startsWith('https://adcombat.com/') ? 'official_org'
         : adcc && resultSource?.startsWith('https://www.flograppling.com/') ? 'sports_db'
           : officialResult ? 'official_org' : (source ? 'wikipedia' : cardSourceType);
+      const finishMethod = judo && completed && judoFinishMethod({
+        method, time: finishTime, year, division: boutWeight ?? bracket.name.split(' · ').at(-1), details: scoreDetails,
+      });
       const fight = {
         id: uuid(legacyMedal ? `match:${legacyMedal}`
           : `match:${event.id}:${stage}:${[left.key, right.key].sort().join('|')}${judo && boutWeight?.endsWith(' Open') ? `:${boutWeight}` : ''}`),
@@ -112,7 +116,7 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
         result_source_url: completed ? resultSource : null, result_source_type: completed ? resultSourceType : null,
         result_confidence: completed ? 'medium' : 'low',
         card_source_url: judo && !completed ? (bracket.officialDraw ?? cardSource) : cardSource, card_source_type: cardSourceType,
-        ...(judo && { statistics: { judo: { competition: organization, ...scoreDetails } } }),
+        ...(judo && { statistics: { judo: { competition: organization, ...scoreDetails, ...(finishMethod && { finish_method: finishMethod }) } } }),
         ...(!judo && !adcc && { statistics: { wrestling: { score_format: Array.isArray(leftScore) ? 'periods' : 'total',
           team_a: left.code, team_b: right.code,
           ...(scoreDetails && { score_details: scoreDetails }),
