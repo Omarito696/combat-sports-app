@@ -216,7 +216,7 @@ export default function FighterProfile() {
     fight,
     event: judoEvents.get(fight.event_id),
     opponent: fight.fighter_a_id === profile.id ? fight.fighter_b_name : fight.fighter_a_name,
-    medal: fight.card_section === 'Gold medal match' && (fight.winner_id || fight.statistics?.judo?.shared_win) ? (fight.statistics?.judo?.shared_win || fight.winner_id === profile.id ? 'Gold' : 'Silver')
+    medal: fight.card_section === 'Gold medal match' && fight.statistics?.judo?.no_winner ? 'Silver' : fight.card_section === 'Gold medal match' && (fight.winner_id || fight.statistics?.judo?.shared_win) ? (fight.statistics?.judo?.shared_win || fight.winner_id === profile.id ? 'Gold' : 'Silver')
       : fight.card_section === 'Bronze medal match' && fight.winner_id === profile.id ? 'Bronze' : null,
   })).sort((a, b) => String(b.event?.date ?? '').localeCompare(String(a.event?.date ?? '')));
   const judoDivisions = [...new Set(judoBouts.map(fight => fight.weight_class?.replace(/^(Men|Women)'s\s+/i, ''))
@@ -232,7 +232,7 @@ export default function FighterProfile() {
     const wonAsA = fight.fighter_a_id === profile.id;
     const winningScore = wonAsA ? fight.fighter_a_score : fight.fighter_b_score;
     const opponentPenalty = fight.statistics?.judo?.penalties?.[wonAsA ? 1 : 0];
-    return /\bippon\b/i.test(winningScore ?? '') && !/hansoku.make/i.test(opponentPenalty ?? '')
+    return (/\bippon\b/i.test(winningScore ?? '') || /^Ippon|awasete ippon/i.test(fight.method ?? '')) && !/hansoku.make/i.test(opponentPenalty ?? '')
       && !/hansoku.make|disqualif/i.test(fight.method ?? '');
   }).length;
   const judoJointWins = contestedJudoBouts.filter(fight => fight.statistics?.judo?.shared_win).length;
@@ -454,7 +454,7 @@ export default function FighterProfile() {
                   {judoCareer.map(({ fight, event, opponent, medal }) => (
                     <li key={fight.id} className="py-2 text-sm">
                       <Link className="font-medium text-primary hover:underline" to={`/fights/${fight.id}`}>
-                        {fight.statistics?.judo?.shared_win ? 'Joint win' : /walkover|fusen.gachi/i.test(fight.method ?? '') ? 'Walkover' : fight.winner_id === profile.id ? 'Won' : fight.winner_id ? 'Lost' : 'Outcome unlisted'} vs. {opponent}
+                        {fight.statistics?.judo?.no_winner ? 'Double disqualification' : fight.statistics?.judo?.shared_win ? 'Joint win' : /walkover|fusen.gachi/i.test(fight.method ?? '') ? 'Walkover' : fight.winner_id === profile.id ? 'Won' : fight.winner_id ? 'Lost' : 'Outcome unlisted'} vs. {opponent}
                       </Link>
                       <p className="text-xs text-muted-foreground">
                         {[event?.date?.slice(0, 10), event?.name, medal ?? fight.card_section, fight.weight_class, fight.method, fight.finish_time]
@@ -525,7 +525,7 @@ export default function FighterProfile() {
                 className="flex items-center gap-3 p-3 rounded-xl border border-border/40 bg-card/40 hover:border-primary/30 transition-all">
                 <span className={cn('text-xs font-bold uppercase w-6 text-center',
                   won && 'text-green-400', lost && 'text-red-400', !fight.winner_name && 'text-muted-foreground')}>
-                  {sharedWin ? 'Joint W' : won ? 'W' : lost ? 'L' : fight.status === 'scheduled' ? 'vs' : '—'}
+                  {fight.statistics?.judo?.no_winner ? 'DQ' : sharedWin ? 'Joint W' : won ? 'W' : lost ? 'L' : fight.status === 'scheduled' ? 'vs' : '—'}
                 </span>
                 <div className="flex-1">
                   <p className="text-sm font-semibold">{opponent}</p>

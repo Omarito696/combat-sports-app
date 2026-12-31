@@ -23,7 +23,7 @@ const places = { 1968: 'Mexico City, Mexico', 1972: 'Munich, West Germany', 1976
   1992: 'Barcelona, Spain', 1996: 'Atlanta, United States', 2000: 'Sydney, Australia', 2004: 'Athens, Greece', 2008: 'Beijing, China', 2012: 'London, United Kingdom',
   2016: 'Rio de Janeiro, Brazil', 2020: 'Tokyo, Japan', 2024: 'Paris, France' };
 const stages = ['Championship final', 'Gold medal match', 'Bronze medal match', 'Semifinal', 'Quarterfinal',
-  'Fifth-place match', 'Seventh-place match', 'Ninth-place match', 'Repechage', 'Round of 16', 'Round of 32', 'Round of 64', 'Qualification', 'Tournament bout', 'Final pool', 'Pool stage'];
+  'Fifth-place match', 'Seventh-place match', 'Ninth-place match', 'Repechage', 'Round of 16', 'Round of 32', 'Round of 64', 'Round of 128', 'Qualification', 'Tournament bout', 'Final pool', 'Pool stage'];
 const uuid = value => createHash('sha256').update(`${judo ? 'judo' : adcc ? 'adcc' : 'paris-wrestling'}:${value}`).digest('hex')
   .replace(/^(.{8})(.{4}).(.{3}).(.{3})(.{12}).*$/, '$1-$2-8$3-a$4-$5');
 const legacyNames = new Set(['Rei Higuchi', 'Spencer Lee', 'Gulomjon Abdullaev',
@@ -65,12 +65,16 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
         throw new Error(`Invalid ADCC bout fields in ${event.name}: ${left.name} vs ${right.name}`);
       }
       const sharedWin = judo && scoreDetails?.shared_win === true;
+      const noWinner = judo && scoreDetails?.no_winner === true;
+      if (noWinner && (sharedWin || winnerIndex != null || !scoreDetails.source || scoreDetails.result_code !== 'double_disqualification')) {
+        throw new Error(`Invalid double disqualification in ${event.name}`);
+      }
       if (sharedWin && (winnerIndex != null || !scoreDetails.source || !scoreDetails.result_code)) {
         throw new Error(`Invalid joint judo result in ${event.name}`);
       }
       const winner = [left, right][winnerIndex];
       const withdrawnPairing = judo && Boolean(scoreDetails?.pairing_correction_source);
-      const completed = !withdrawnPairing && Boolean(winner || sharedWin);
+      const completed = !withdrawnPairing && Boolean(winner || sharedWin || noWinner);
       const legacyMedal = legacy && stage.includes('medal match') && legacyMedalKeys.get(winner?.name);
       if (legacyMedal && winnerIndex === 1) {
         [left, right] = [right, left];
@@ -100,9 +104,13 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
       const finishMethod = judo && completed && judoFinishMethod({
         method, time: finishTime, year, division: boutWeight ?? bracket.name.split(' · ').at(-1), details: scoreDetails,
       });
+      // Retain the imported bout ID when a published draw corrects a round or pairing.
+      const identityStage = judo ? scoreDetails?.original_stage ?? stage : stage;
+      const identityKeys = judo && scoreDetails?.original_athlete_keys
+        ? scoreDetails.original_athlete_keys : [left.key, right.key];
       const fight = {
         id: uuid(legacyMedal ? `match:${legacyMedal}`
-          : `match:${event.id}:${stage}:${[left.key, right.key].sort().join('|')}${judo && boutWeight?.endsWith(' Open') ? `:${boutWeight}` : ''}`),
+          : `match:${event.id}:${identityStage}:${[...identityKeys].sort().join('|')}${judo && boutWeight?.endsWith(' Open') ? `:${boutWeight}` : ''}`),
         event_id: event.id, discipline, weight_class: boutWeight ?? weight,
         fighter_a_id: ids[0], fighter_b_id: ids[1], fighter_a_name: left.name, fighter_b_name: right.name,
         status: withdrawnPairing ? 'cancelled' : completed ? 'completed' : 'scheduled',
@@ -125,7 +133,8 @@ for (const bracket of archive.toSorted((a, b) => b.year - a.year)) {
       };
       if (completed) updates.push({
         id: uuid(`result:${fight.id}`), fight_id: fight.id, type: 'fight_end', fighter_name: winner?.name ?? null,
-        description: sharedWin ? `${left.name} and ${right.name} declared joint winners`
+        description: noWinner ? `${left.name} and ${right.name} both disqualified`
+          : sharedWin ? `${left.name} and ${right.name} declared joint winners`
           : `${winner.name} won · ${method}${scoreA != null && scoreB != null ? ` · ${left.name} ${scoreA} — ${right.name} ${scoreB}` : ''}`,
       });
       return fight;
