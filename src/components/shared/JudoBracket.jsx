@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fightOutcome } from '@/lib/fightOutcome';
 
-const knockoutRounds = ['Round of 64', 'Round of 32', 'Round of 16', 'Quarterfinal', 'Semifinal', 'Gold medal match'];
+const knockoutRounds = ['Round of 128', 'Round of 64', 'Round of 32', 'Round of 16', 'Quarterfinal', 'Semifinal', 'Gold medal match'];
 const medalRounds = ['Repechage', 'Bronze medal match'];
 const columnWidth = 232;
 const matchHeight = 96;

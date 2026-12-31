@@ -2,8 +2,10 @@
 export function judoFinishMethod({ method, time, year, division, details }) {
   if (!method) return null;
   if (/walkover|fusen|withdrawal|kiken|injury/i.test(method)) return method;
+  if (method === 'Double disqualification') return method;
   if (/hansoku|disqualification/i.test(method)) return 'Disqualification';
-  if (/decision/i.test(method)) return method;
+  if (/decision|victory by penalty|victory by third shido/i.test(method)) return method;
+  if (/^waza-ari at regulation$/i.test(method)) return 'Won on points';
   if (!/^(?:yuko|koka|waza-ari)(?: recorded)?$/i.test(method)) return null;
   if (details?.regulation_time_source) return 'Won on points';
   if (year < 2000 || year > 2012) return null;
